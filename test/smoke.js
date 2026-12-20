@@ -1,0 +1,112 @@
+// smoke test for wikish engine (node)
+const fs = require("fs");
+const path = require("path");
+const src = ["prng.js", "corpus.js", "article.js"]
+  .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
+  .join("\n");
+// const inside eval stays in eval scope — export explicitly
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.Article = Article;");
+
+let failures = 0;
+const ok = (label) => console.log(label + ": OK");
+const fail = (label, detail) => {
+  failures++;
+  console.log(label + ": FAIL" + (detail ? " " + detail : ""));
+};
+const BRACE_RE = /\{[A-Za-z0-9_]+\}/g;
+
+for (const w of ["bread", "luxvidia", "fax machine", "the number 7", "jbo"]) {
+  const a = Article.build(w);
+  console.log(`=== ${a.title} (${a.type}) ===`);
+  console.log("LEAD:", a.lead.slice(0, 160));
+  console.log("SECTIONS:", a.sections.map((s) => s.title).join(" | "));
+  console.log("CEO:", a.infobox.ceo, "| FATE:", a.infobox.fate);
+  console.log("SITE:", a.infobox.website, "| PRON:", a.pron);
+  console.log();
+}
+
+// --- determinism: seed AND generation word are case/whitespace-insensitive ---
+const d1 = JSON.stringify(Article.build("bread"));
+const d2 = JSON.stringify(Article.build("Bread"));
+const d3 = JSON.stringify(Article.build("FAX MACHINE"));
+const d4 = JSON.stringify(Article.build("  fax machine  "));
+d1 === d2 && d3 === d4
+  ? ok("deterministic (case-insensitive)")
+  : fail("deterministic (case-insensitive)");
+
+// --- template coverage: fill every lead + every section template + categories,
+// no raw braces may come out and no key may be unknown to the engine ---
+Article.unknownKeys.clear();
+const covRng = PRNG.makeRng("wikish-coverage");
+const covBase = { year: 1978, city: CORPUS.cities[0], w: "coverage test", pron: "/ˈbrɛd/" };
+let covLeak = null;
+const covFill = (tpl, type) => {
+  const out = Article.fill(tpl, "coverage test", covRng, type ? Object.assign({}, covBase, { type }) : covBase);
+  const m = out.match(BRACE_RE);
+  if (m && !covLeak) covLeak = m[0];
+};
+for (const t of CORPUS.types) {
+  covFill(t.lead, t);
+  for (const sid of t.sections) {
+    const def = CORPUS.sections[sid];
+    if (!def) continue;
+    for (const group of def.paras) for (const tpl of group) covFill(tpl, t);
+  }
+}
+for (const c of CORPUS.categories) covFill(c, null);
+const unknown = [...Article.unknownKeys];
+unknown.length === 0 && !covLeak
+  ? ok("template key coverage (all types + sections + categories)")
+  : fail("template key coverage", unknown.join(",") + (covLeak ? " leaked:" + covLeak : ""));
+
+// --- 50-ish random words: no unfilled placeholder may leak into any field ---
+const words = [];
+const wrng = PRNG.makeRng("wikish-smoke-words");
+const A = ["bread", "filing", "mango", "void", "sideways", "liquidation", "tophat", "reactor", "objection", "pixel", "cursed", "bureau", "loaf", "fax", "hostile", "apple", "orange", "umbrella", "elevator", "onion"];
+const B = ["corporation", "incident", "engine", "syndicate", "protocol", "foundation", "alliance", "paradox", "accord", "catastrophe", "institute", "directive", "machine", "number"];
+for (let i = 0; i < 46; i++) words.push(wrng.pick(A) + " " + wrng.pick(B));
+words.push("bread", "Bread", "BREAD", "fax machine", "the number 7", "jbo", "obj", "  spaced out  ");
+
+const leaks = [];
+const anas = [];
+const san = [];
+for (const w of words) {
+  const a = Article.build(w);
+  const m = JSON.stringify(a).match(BRACE_RE);
+  if (m) leaks.push(`${w}: ${[...new Set(m)].join(",")}`);
+
+  // output sanity — junk values or doubled spaces in rendered prose
+  const prose = [a.title, a.lead, a.pron, a.editorNote]
+    .concat(a.sections.map((s) => s.html.join(" ")))
+    .join(" ")
+    .replace(/<[^>]*>/g, "");
+  if (/undefined|NaN|\[object Object\]/.test(prose)) san.push(`${w}: junk value`);
+  if (/  +/.test(prose)) san.push(`${w}: double space`);
+
+  // a/an grammar — strip tags first so markup can't false-positive
+  const text = [a.lead, a.pron, a.editorNote]
+    .concat(a.sections.map((s) => s.html.join(" ")))
+    .join(" ")
+    .replace(/<[^>]*>/g, " ");
+  const bad1 = text.match(/\b[Aa] [aeiou]/gi);
+  const bad2 = text.match(/\b[Aa]n [^aeiou\s\d]/gi);
+  if (bad1 || bad2) anas.push(`${w}: ${(bad1 || []).concat(bad2 || []).join(",")}`);
+}
+leaks.length === 0
+  ? ok(`unfilled placeholders (${words.length} words)`)
+  : fail(`unfilled placeholders (${words.length} words)`, leaks.slice(0, 5).join(" | "));
+anas.length === 0
+  ? ok("a/an grammar")
+  : fail("a/an grammar", anas.slice(0, 5).join(" | "));
+san.length === 0
+  ? ok("output sanity (no junk values, no double spaces)")
+  : fail("output sanity (no junk values, no double spaces)", san.slice(0, 5).join(" | "));
+
+// unknown keys stay tracked across the 50 builds too
+const lateUnknown = [...Article.unknownKeys];
+lateUnknown.length === 0
+  ? ok("no unknown placeholder keys anywhere")
+  : fail("no unknown placeholder keys anywhere", lateUnknown.join(","));
+
+console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
+process.exitCode = failures === 0 ? 0 : 1;

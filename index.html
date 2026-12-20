@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wikish — the free encyclopedia anyone can edit (nobody should)</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // apply saved theme before first paint (no flash)
+    try {
+      var t = localStorage.getItem("wikish-theme");
+      if (t) document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+
+  <div id="topbar">
+    <a href="#" id="logo-link">
+      <span class="mark">W</span>
+      <span>
+        <span class="name">Wikish</span>
+        <span class="tagline">the free encyclopedia anyone can edit (nobody should)</span>
+      </span>
+    </a>
+    <form id="search-form">
+      <input id="search-input" type="text" placeholder="Search Wikish" autocomplete="off">
+      <button id="search-btn" type="submit">Search</button>
+    </form>
+    <button id="random-btn" type="button">🎲 random article</button>
+    <button id="settings-btn" type="button">⚙ settings</button>
+  </div>
+
+  <div id="tabs">
+    <a class="tab active" data-tab="article" href="#">article</a>
+    <a class="tab" data-tab="talk" href="#">talk</a>
+    <a class="tab" data-tab="edit" href="#">edit</a>
+    <a class="tab" data-tab="history" href="#">history</a>
+  </div>
+
+  <div id="page">
+
+    <div id="landing-view">
+      <h1>From Wikish, the free encyclopedia</h1>
+      <p class="sub">that absolutely nobody asked for</p>
+      <form id="search-form-lg" class="big-search">
+        <input id="search-input-lg" type="text" placeholder="Type anything. Anything at all." autocomplete="off">
+        <button type="submit">Generate</button>
+      </form>
+      <p class="hint">every article is deterministically cursed — the same word always produces the same nonsense.<br>
+      try: <a href="?q=bread">bread</a> · <a href="?q=luxvidia">luxvidia</a> · <a href="?q=fax machine">fax machine</a> · <a href="?q=the number 7">the number 7</a></p>
+    </div>
+
+    <div id="article-view" class="hidden">
+      <h1 id="article-title">—</h1>
+      <div id="infobox"></div>
+      <div id="content"></div>
+    </div>
+
+    <div id="settings-view" class="hidden">
+      <h1>Settings</h1>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Dark mode</strong>
+            <span class="setting-desc">for reading articles at 3am, like everything else on this site</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="dark-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Bread reserves</strong>
+            <span class="setting-desc">classified. do not ask again.</span>
+          </div>
+          <span class="setting-lock">🔒</span>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Notifications</strong>
+            <span class="setting-desc">the bread foundation ate the notification server</span>
+          </div>
+          <span class="setting-lock">🔒</span>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Undo last edit</strong>
+            <span class="setting-desc">there was only one edit. it was a typo. it was fixed. the typo was the content.</span>
+          </div>
+          <span class="setting-lock">🔒</span>
+        </div>
+      </div>
+      <p class="settings-note">changes are saved instantly. some settings are permanently classified by corporate.</p>
+    </div>
+
+  </div>
+
+  <div id="footer">
+    content is available under the Do What You Want Public License ·
+    <a href="#" data-toast="The FAQ has been eaten by the bread foundation.">FAQ</a> ·
+    <a href="#" data-toast="The contact form forwards to a fax machine that no longer exists.">contact</a> ·
+    <a href="#" data-toast="All revisions have been lost in a tragic reorganization.">what links here</a>
+  </div>
+
+  <script src="js/prng.js"></script>
+  <script src="js/corpus.js"></script>
+  <script src="js/article.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
