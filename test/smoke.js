@@ -38,7 +38,15 @@ d1 === d2 && d3 === d4
 // no raw braces may come out and no key may be unknown to the engine ---
 Article.unknownKeys.clear();
 const covRng = PRNG.makeRng("wikish-coverage");
-const covBase = { year: 1978, city: CORPUS.cities[0], w: "coverage test", pron: "/ˈbrɛd/" };
+// coverage fills templates outside build(), so it needs a real facts registry
+// (facts-only keys like {employees}/{Y3}/{market} exist nowhere else)
+const covBase = {
+  year: 1978,
+  city: CORPUS.cities[0],
+  w: "coverage test",
+  pron: "/ˈbrɛd/",
+  facts: Article.build("wikish-coverage").facts,
+};
 let covLeak = null;
 const covFill = (tpl, type) => {
   const out = Article.fill(tpl, "coverage test", covRng, type ? Object.assign({}, covBase, { type }) : covBase);
@@ -46,7 +54,8 @@ const covFill = (tpl, type) => {
   if (m && !covLeak) covLeak = m[0];
 };
 for (const t of CORPUS.types) {
-  covFill(t.lead, t);
+  const leads = Array.isArray(t.lead) ? t.lead : [t.lead];
+  for (const l of leads) covFill(l, t);
   for (const sid of t.sections) {
     const def = CORPUS.sections[sid];
     if (!def) continue;
@@ -107,6 +116,39 @@ const lateUnknown = [...Article.unknownKeys];
 lateUnknown.length === 0
   ? ok("no unknown placeholder keys anywhere")
   : fail("no unknown placeholder keys anywhere", lateUnknown.join(","));
+
+// --- consistency: the facts registry means ONE story per article ---
+// every founding/creation year anywhere must be identical and match the
+// infobox; the lead's founder/employees must match the infobox too.
+const conY = [], conF = [], conE = [];
+const YEAR_RE = /(?:founded|created|opened|began|formed|released) in ((?:19|20)\d\d)/gi;
+for (const w of words) {
+  const a = Article.build(w);
+  const full = JSON.stringify(a);
+  const ys = [...new Set([...full.matchAll(YEAR_RE)].map((m) => m[1]))];
+  if (ys.length > 1) conY.push(`${w}: years ${ys.join("/")}`);
+  else if (ys.length === 1 && +ys[0] !== a.infobox.founded) {
+    conY.push(`${w}: prose ${ys[0]} vs infobox ${a.infobox.founded}`);
+  }
+  const by = a.lead.match(/born in .*? in ((?:19|20)\d\d)/i);
+  if (by && +by[1] !== a.infobox.founded) {
+    conY.push(`${w}: born ${by[1]} vs infobox ${a.infobox.founded}`);
+  }
+  const fd = a.lead.match(/founded by (.+?)(?: in |,|\.)/i);
+  if (fd && fd[1].trim() !== a.infobox.founder) {
+    conF.push(`${w}: "${fd[1].trim()}" vs "${a.infobox.founder}"`);
+  }
+  const em = a.lead.match(/([\d,]+) people/);
+  if (em && +em[1].replace(/,/g, "") !== a.infobox.employees) {
+    conE.push(`${w}: ${em[1]} vs ${a.infobox.employees}`);
+  }
+}
+conY.length === 0 ? ok("consistency: years (prose == infobox, single story)")
+  : fail("consistency: years", conY.slice(0, 5).join(" | "));
+conF.length === 0 ? ok("consistency: founder (lead == infobox)")
+  : fail("consistency: founder", conF.slice(0, 5).join(" | "));
+conE.length === 0 ? ok("consistency: employees (lead == infobox)")
+  : fail("consistency: employees", conE.slice(0, 5).join(" | "));
 
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---

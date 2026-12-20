@@ -5,7 +5,10 @@ const CORPUS = {
   types: [
     {
       id: "corporation",
-      lead: "{Wc} is an American multinational conglomerate{sub} founded in {Y} in {City}. It specializes in {thing} and has a reputation for {adj} corporate culture. The company currently employs {N} people and is headquartered in {City2}.",
+      lead: [
+        "{Wc} is an American multinational conglomerate{sub} founded in {Y} in {City}. It specializes in {thing} and has a reputation for {adj} corporate culture. The company currently employs {employees} people and is headquartered in {City2}.",
+        "{Wc} is a {adj} global corporation{sub} founded in {Y} by {Founder} in {City}. Built on {thing}, it grew into an empire of {employees} people headquartered in {City2}.",
+      ],
       sub: " colloquially known as \"{Nick}\",",
       things: [
         "aggressive vertical integration",
@@ -23,7 +26,7 @@ const CORPUS = {
         "unreasonably optimistic",
         "chaotically governed",
       ],
-      sections: ["history", "products", "controversy", "seealso"],
+      sections: ["history", "products", "controversy", "legal", "legacy", "seealso"],
     },
     {
       id: "videogame",
@@ -44,7 +47,7 @@ const CORPUS = {
         "combo-based tax filing",
         "cooperative backstabbing",
       ],
-      sections: ["development", "gameplay", "reception", "controversy", "seealso"],
+      sections: ["development", "gameplay", "reception", "controversy", "legacy", "seealso"],
     },
     {
       id: "person",
@@ -58,7 +61,7 @@ const CORPUS = {
         "a 14-hour lecture on the dignity of filing cabinets",
         "founding the world's first reverse subscription service",
       ],
-      sections: ["earlylife", "career", "controversy", "seealso"],
+      sections: ["earlylife", "career", "controversy", "popular", "seealso"],
     },
     {
       id: "os",
@@ -72,14 +75,14 @@ const CORPUS = {
         "filesystem that remembers what you did",
         "screensaver with a plot",
       ],
-      sections: ["history", "features", "reception", "controversy", "seealso"],
+      sections: ["history", "features", "reception", "controversy", "design", "seealso"],
     },
     {
       id: "food",
       lead: "{Wc} is a {kind} foodstuff originating from {City}, {Country}. Traditionally served {serving}, it is a staple of {region} cuisine and was declared {year}-dish of the year by {Mag}. One serving contains approximately {N} calories, {N2} regrets.",
       kinds: ["fermented", "deep-fried", "questionably raw", "crystallized", "compressed", "artisanal"],
       servings: ["at funerals", "on Tuesdays", "upside-down", "at room temperature since 1987", "with a side of existential dread"],
-      sections: ["history", "recipe", "controversy", "seealso"],
+      sections: ["history", "recipe", "safety", "controversy", "seealso"],
     },
     {
       id: "conspiracy",
@@ -91,7 +94,109 @@ const CORPUS = {
         "time zones were invented by Big Clock to sell more clocks",
         "the number 7 does not actually exist",
       ],
+      sections: ["history", "evidence", "controversy", "legal", "seealso"],
+    },
+    {
+      id: "sportsclub",
+      lead: [
+        "{Wc} is a {adj} professional sports club based in {City}, {Country}, founded in {Y} by {Founder}. The team competes in {league} and plays home games at {stadium}. It has won {N} {trophy}, most recently in {Y2}.",
+        "{Wc} is the {adj} pride of {City}, a club founded in {Y} that battles in {league} every weekend at {stadium}. Its collection of {N} {trophy} is the envy of {Country}.",
+      ],
+      leagues: ["the National Loaf League", "the Premier Breadball Division", "the Sideways Conference", "the Mango Invitational", "the Void Regional", "the Tabula Open"],
+      stadiums: ["Crumb Park", "the Loafdome", "Sideways Stadium", "Breadbasket Field", "the Mango Bowl (legally distinct)", "Filing Cabinet Arena"],
+      trophies: ["championships", "titles", "cups that are not bread baskets", "honors", "reasons the town drinks"],
+      adj: ["beloved", "historically loud", "cursed since '97", "slightly rigged", "unreasonably funded"],
+      sections: ["history", "controversy", "legal", "seealso"],
+    },
+    {
+      id: "band",
+      lead: [
+        "{Wc} is a {genre} band formed in {Y} in {City} by {Founder} and {Founder2}. Known for their {adj} sound and the single \"{single}\", the group has released {N} albums and sold {N2} copies worldwide.",
+        "{Wc} started as a {genre} project in {Y} and became the {adj} sound of {City}. The hit \"{single}\" spent {N} weeks on the charts before anyone noticed it was four seconds long.",
+      ],
+      genres: ["bread-rock", "experimental elevator", "sideways jazz", "mango pop", "void ambient", "filing-cabinet techno", "reactor noise"],
+      singles: ["The Breadening", "Sideways (feat. Nobody)", "Mango Pipeline", "Please Panic", "Horizontal Logistics", "The Void Called"],
+      adj: ["deafening", "aggressively calm", "acoustically questionable", "legendary", "haunted"],
+      sections: ["history", "popular", "controversy", "seealso"],
+    },
+    {
+      id: "town",
+      lead: [
+        "{Wc} is a {adj} town in {Country} with a population of {employees}. Founded in {Y} by {Founder}, it is best known for {landmark} and its annual {festival}. The mayor, {Founder2}, has held office since {Y2}.",
+        "{Wc} is home to {employees} people, one {landmark}, and a {festival} that has gotten {adj} every year since {Y}. The town motto is \"{quote}\".",
+      ],
+      landmarks: ["a bread museum that is just bread", "the world's largest filing cabinet", "a statue of a fax machine", "one (1) mango pipeline", "the original sidewaysloading port"],
+      festivals: ["Loaf Festival", "Sideways Days", "The Annual Objection", "Mango Parade", "Please Panic Week"],
+      adj: ["quiet", "legally distinct", "slightly on fire", "famously confused", "structurally optimistic"],
+      sections: ["history", "etymology", "controversy", "seealso"],
+    },
+    {
+      id: "software",
+      lead: [
+        "{Wc} is a {adj} piece of software released in {Y} by {Studio}. Written for {plat}, it is known for {feature} and shipping with everything disabled. It holds {N}% of the {market} market.",
+        "{Wc} began in {Y} as a {adj} side project and became the {feature} tool that {Country} never asked for. The maintainers defend the {feature} as \"a feature\".",
+      ],
+      features: ["a package manager that argues with you", "a window manager powered by pure spite", "a filesystem that remembers what you did", "sideways clipboard support", "a boot sound with plot"],
+      markets: ["operating systems nobody installs twice", "browsers that judge you", "toast-adjacent utilities", "things your cousin compiled"],
+      adj: ["lightweight", "deliberately hostile", "handmade", "open-source (legally)", "one commit away from sentience"],
+      sections: ["history", "features", "controversy", "seealso"],
+    },
+    {
+      id: "internet",
+      lead: [
+        "{Wc} is an internet phenomenon that began in {Y} on {platform}. It started when {event} and spread to {employees} people in {N2} hours. {Mag} later called it \"{quote}\".",
+        "In {Y}, {platform} user {Crackpot} posted {event}. Within days, {Wc} had {N} followers, {N2} imitators, and one very confused lawyer.",
+      ],
+      platforms: ["a forum nobody remembers", "a now-deleted post", "the void", "a group chat that got leaked", "3am tumblr", "a wiki that argues with itself"],
+      sections: ["history", "popular", "controversy", "seealso"],
+    },
+    {
+      id: "holiday",
+      lead: [
+        "{Wc} is a {adj} holiday observed annually on {date} in {Country}. It is traditionally marked by {tradition} and commemorates {event}. The day has been {adj} since {Y}.",
+        "Every {date}, the people of {City} celebrate {Wc} by {tradition}. Officials insist it is {adj}; historians insist it got out of hand in {Y}.",
+      ],
+      traditions: ["throwing bread at each other", "a moment of silence for the CEO (missing)", "filing formal objections", "sideways gift exchange", "lighting one (1) mango"],
+      sections: ["history", "etymology", "controversy", "seealso"],
+    },
+    {
+      id: "cult",
+      lead: [
+        "{Wc} is a {adj} secret society founded in {Y} at {University} by {Founder}. Membership is capped at {N} and requires {ritual}. The group officially denies existing; {deny}.",
+        "Since {Y}, {Wc} has operated out of {City} with {N} known members. Initiates must {ritual} before learning the truth: {quote}.",
+      ],
+      rituals: ["sign a form in blood-colored ink", "memorize the entire filing code", "complete a maze without touching a tripwire", "beat the bread boss on hard", "swap their tophat for a lesser one"],
+      deny: ["the denial was filed as exhibit A", "the denial itself is a membership requirement", "they denied it twice, which is one more than innocent"],
       sections: ["history", "evidence", "controversy", "seealso"],
+    },
+    {
+      id: "appliance",
+      lead: [
+        "{Wc} is a {adj} household appliance manufactured by {Other} since {Y}. It ships with {feature} and a {adj} chassis that {f3desc}. It is found in {N}% of kitchens in {City}.",
+        "The {Wc} kitchen appliance debuted in {Y} as a {adj} solution to a problem nobody had. It {f3desc}, and buyers {mood}.",
+      ],
+      features: ["one (1) mango pipeline", "a display that only shows the weather in Void City", "a slot for sidewaysloading toast", "a panic button", "crumb recovery technology"],
+      sections: ["history", "safety", "controversy", "seealso"],
+    },
+    {
+      id: "school",
+      lead: [
+        "{Wc} is a {adj} educational institution in {City}, {Country}, founded in {Y} by {Founder}. It enrolls {N} students and is known for {mascot} and {event}. The motto reads \"{quote}\".",
+        "{Wc} opened its doors in {Y} with {N} students and one {mascot}. It has since become the {adj} school that {Country} warns its other schools about.",
+      ],
+      mascots: ["a mascot that is just a filing cabinet with googly eyes", "the Bread Knight", "a taxidermied fax machine", "an honor-bound pigeon", "obj, but only in spirit"],
+      sections: ["history", "criticism", "controversy", "seealso"],
+    },
+    {
+      id: "transit",
+      lead: [
+        "{Wc} is a {adj} transit line in {City} that opened in {Y}. It runs {N} stations between {endpoint} and {endpoint2}, and is infamous for {gripe}. Service has been {adj} since day one.",
+        "Locals call {Wc} \"{Nick}\". The line connects {endpoint} to {endpoint2} in {N} minutes, {N2} of which are spent {gripe}.",
+      ],
+      endpoints: ["the void terminus", "Breadsburgh Central", "the mango depot", "Filing District", "Platform 7 (the void's platform)"],
+      endpoint2: ["the bread museum stop", "Mango Loop", "Null Street", "the reactor", "Platform 8 (still the void)"],
+      gripes: ["delaying with purpose", "arriving exclusively when you stop needing it", "sideways boarding disputes", "the announcements being just static", "one (1) train per lunar cycle"],
+      sections: ["history", "safety", "criticism", "seealso"],
     },
   ],
 
@@ -111,9 +216,9 @@ const CORPUS = {
           "A {Y} rebranding effort renamed the company {N} times before settling on {Wc}, chosen because, in the words of {Founder}, \"{founderquote}\".",
         ],
         [
-          "In {Y}, {Wc} merged with {Other} to form {Mega}, a {adj} supergroup that {megaout}.",
+          "In {Y2}, {Wc} merged with {Other} to form {Mega}, a {adj} supergroup that {megaout}.",
           "The merger was valued at ${N}K and completed in {N} business days, most of which were holidays.",
-          "By {Y2}, {Mega} had {megaend}, and {Wc} resumed operating independently, {mood}.",
+          "By {Y3}, {Mega} had {megaend}, and {Wc} resumed operating independently, {mood}.",
         ],
       ],
     },
@@ -221,6 +326,73 @@ const CORPUS = {
         ],
       ],
     },
+    legacy: {
+      title: "Legacy",
+      paras: [
+        [
+          "{Wc} is widely regarded as {legacydesc}.",
+          "Its influence survives in {N} works across {Country}, and {Mag} once devoted an entire issue to {quote}.",
+          "In {Y2}, {Founder} was quoted calling {W} \"the one thing we actually got right\".",
+        ],
+        [
+          "Scholars continue to debate whether {Wc} was {legacydesc2}. The debate itself has {N} citations and zero resolutions.",
+        ],
+      ],
+    },
+    popular: {
+      title: "In popular culture",
+      paras: [
+        [
+          "{Wc} has appeared in {popref}.",
+          "A {Y2} tribute by {Studio} drew {N} people, most of whom were there for the {foodjoke}.",
+        ],
+      ],
+    },
+    criticism: {
+      title: "Criticism",
+      paras: [
+        [
+          "{Mag} published a piece titled \"{critique}\", arguing that {Wc} {critaction}.",
+          "{Plaintiff} echoed the sentiment, filing a formal objection that {respout}.",
+        ],
+      ],
+    },
+    legal: {
+      title: "Legal issues",
+      paras: [
+        [
+          "In {Y2}, {Plaintiff} sued {Wc} over {legalissue}, seeking ${N} in damages. The case {casedest}.",
+          "{Wc} settled by {legalend}, a move that {statementout}.",
+        ],
+      ],
+    },
+    etymology: {
+      title: "Etymology",
+      paras: [
+        [
+          "The name {W} derives from {etym}.",
+          "Early records spell it {spelling}, which {spellout}. Linguists {respout}.",
+        ],
+      ],
+    },
+    design: {
+      title: "Design and features",
+      paras: [
+        [
+          "The design of {Wc} is defined by {designbit}.",
+          "Every unit ships with {feature1} and {feature2}; {feature3} was added in {Y2} after {disaster}.",
+        ],
+      ],
+    },
+    safety: {
+      title: "Safety",
+      paras: [
+        [
+          "Using {Wc} carries {safety}.",
+          "After {disaster}, {Other} issued a recall of {N} units, {recallreason} Regulators responded with {response}, which {respout}.",
+        ],
+      ],
+    },
   },
 
   // ---------- word pools ----------
@@ -276,6 +448,108 @@ const CORPUS = {
   ],
 
   // ---------- see also / categories / misc ----------
+  // ---------- new-section pools ----------
+  legacydesc: [
+    "the most important thing nobody asked for",
+    "a turning point disguised as a mistake",
+    "proof that consistency is optional",
+    "the reason the filing cabinets unionized",
+    "unreasonably influential for something so cursed",
+  ],
+  legacydesc2: [
+    "genius, a breakdown, or both at once",
+    "ahead of its time and behind on rent",
+    "an accident that kept paying rent",
+  ],
+  popref: [
+    "three sitcoms, one dating show, and a documentary nobody streamed",
+    "a background gag in {Wc}'s own merchandise",
+    "at least four memes and one official denial",
+    "a cutscene in a game that was never announced",
+    "the void's group chat, permanently",
+  ],
+  foodjoke: [
+    "free bread (it was not free)",
+    "commemorative mangoes",
+    "a bread fountain that has been condemned twice",
+    "the cheese wheel nobody is allowed to touch",
+  ],
+  critique: [
+    "The {W} Problem: A Thread",
+    "Why {Wc} Was a Mistake (We Asked Nobody)",
+    "Against {W}",
+    "{Wc} and the Death of Common Sense",
+  ],
+  critaction: [
+    "regularly exceeds the legal limit of nonsense",
+    "has never once read its own terms of service",
+    "operates on vibes and a prayer",
+    "cannot pass a self-check without a lawyer present",
+  ],
+  legalissue: [
+    "unauthorized use of the bread aesthetic",
+    "copyrighting a color that already existed",
+    "sidewaysloading without a license",
+    "emotional damages caused by the boot sound",
+    "filing an objection against an objection",
+  ],
+  legalend: [
+    "paying everyone in bread futures",
+    "hiring the plaintiff's lawyer and doubling the salary",
+    "settling out of court for an undisclosed loaf",
+    "promising to never do it again (they did it again)",
+  ],
+  etym: [
+    "an old word meaning \"the thing that will not leave\"",
+    "a typo in the original charter that nobody corrected",
+    "a fax transmission that arrived half-legible",
+    "the sound the void makes when it is thinking",
+    "a bread brand discontinued in {Y}",
+  ],
+  spelling: [
+    "{W} (archaic)",
+    "the original {W}",
+    "{W}e",
+    "w{W}",
+    "{W} (do not spell it like that)",
+  ],
+  spellout: [
+    "confused translators for decades",
+    "appears on no official document ever filed",
+    "is how the archivists still write it at 3am",
+  ],
+  designbit: [
+    "a chassis held together by confidence and one wercs screw",
+    "the industry-first sidewaysloading port",
+    "a mango compartment that is not a feature but ships anyway",
+    "an interface that makes sense after the third panic",
+    "bgr lighting, because rgb was too honest",
+  ],
+  safety: [
+    "moderate risk of filing a formal objection at yourself",
+    "a nonzero chance of becoming the CEO's problem",
+    "enough side effects to fill a warning label twice",
+    "the standard amount of dread",
+  ],
+  books: [
+    "The Breadening: A Memoir — Half a Braincell",
+    "Sideways: The Oral History of Nobody — Woya",
+    "Please Panic: A Field Guide — The Bread Foundation",
+    "Horizontal Logistics for Beginners — Lux",
+    "The CEO's Whereabouts (Vol. 12) — Unresolved",
+    "Filing Cabinets and Me — a filing clerk",
+    "Mango Pipeline: Flow State — Glaçir",
+    "Objection! The Autobiography — Applesoft",
+  ],
+  banners: [
+    "This article needs additional citations for verification.",
+    "The neutrality of this article is disputed.",
+    "This article's factual accuracy is disputed.",
+    "This article may be too long to read comfortably.",
+    "This article is written from the point of view of the void.",
+    "This article relies excessively on vibes.",
+  ],
+
   seealso: [
     "Bread", "The Breadening", "Sidewaysloading", "Luxvidia", "Tabula Mines",
     "Brain Liquidation Inc.", "Mango pipeline", "BGR (color space)", "Obj",

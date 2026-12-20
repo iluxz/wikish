@@ -367,6 +367,63 @@ a.new, a.red { color: #d33; }
 }
 #wikish-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* ---------- wikipedia furniture (banners, hatnotes, stubs, navboxes) ---------- */
+.mstab {
+  background: #fee7e6;
+  border: 1px solid #f2b8b5;
+  border-left: 4px solid #d33;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #202122;
+}
+.hatnote {
+  font-size: 13px;
+  font-style: italic;
+  color: #54595d;
+  margin: 2px 0 8px;
+}
+.stubbox {
+  margin-top: 16px;
+  padding: 10px 14px;
+  background: #f8f9fa;
+  border: 1px dashed #a2a9b1;
+  font-size: 13px;
+  font-style: italic;
+  color: #54595d;
+}
+.navbox {
+  border: 1px solid #a2a9b1;
+  background: #f8f9fa;
+  margin: 14px 0;
+  font-size: 13px;
+}
+.navbox-title {
+  background: #eaecf0;
+  padding: 6px 10px;
+  font-weight: bold;
+  text-align: center;
+}
+.navbox-links {
+  padding: 8px 10px;
+  margin: 0;
+  text-align: center;
+}
+[data-theme="dark"] .mstab {
+  background: #3a1f1f;
+  border-color: #5c3030;
+  border-left-color: #ff6b6b;
+  color: #e8eaed;
+}
+[data-theme="dark"] .hatnote { color: #9aa0a6; }
+[data-theme="dark"] .stubbox {
+  background: #202327;
+  border-color: #3a3f44;
+  color: #9aa0a6;
+}
+[data-theme="dark"] .navbox { background: #202327; border-color: #3a3f44; }
+[data-theme="dark"] .navbox-title { background: #2a2e33; }
+
 /* ---------- dark mode ---------- */
 [data-theme="dark"] body { background: #16191d; color: #e8eaed; }
 [data-theme="dark"] a { color: #7aa2f7; }

@@ -4,8 +4,40 @@ const Article = (function () {
   // empty after filling every template, so a future template typo gets caught
   const unknownKeys = new Set();
 
+  // pool field name -> fill key (type.things array serves {thing}, etc.)
+  const POOL_ALIAS = {
+    things: "thing",
+    genres: "genre",
+    mechs: "mech",
+    distros: "distro",
+    kinds: "kind",
+    servings: "serving",
+    claims: "claim",
+    features: "feature",
+    leagues: "league",
+    stadiums: "stadium",
+    trophies: "trophy",
+    singles: "single",
+    landmarks: "landmark",
+    festivals: "festival",
+    platforms: "platform",
+    traditions: "tradition",
+    rituals: "ritual",
+    mascots: "mascot",
+    gripes: "gripe",
+    endpoints: "endpoint",
+    markets: "market",
+  };
+
   function titleCase(s) {
     return s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  }
+
+  // html-escape for strings we build into markup (titles come from search input)
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])
+    );
   }
 
   // seed + generation word are always trim+lowercase, so "bread" and "Bread"
@@ -140,20 +172,20 @@ const Article = (function () {
 
     // type-specific pools win over the generic defaults above, so a person
     // article uses the person's {occ}/{notable} pools, an os uses {feature}, etc.
+    // (generic loop — any array field on the type def becomes a fill key)
     if (ttype) {
       if (typeof ttype.sub === "string") subs.sub = ttype.sub;
-      if (Array.isArray(ttype.things)) subs.thing = rng.pick(ttype.things);
-      if (Array.isArray(ttype.adj)) subs.adj = rng.pick(ttype.adj);
-      if (Array.isArray(ttype.genres)) subs.genre = rng.pick(ttype.genres);
-      if (Array.isArray(ttype.mechs)) subs.mech = rng.pick(ttype.mechs);
-      if (Array.isArray(ttype.distros)) subs.distro = rng.pick(ttype.distros);
-      if (Array.isArray(ttype.features)) subs.feature = rng.pick(ttype.features);
-      if (Array.isArray(ttype.kinds)) subs.kind = rng.pick(ttype.kinds);
-      if (Array.isArray(ttype.servings)) subs.serving = rng.pick(ttype.servings);
-      if (Array.isArray(ttype.claims)) subs.claim = rng.pick(ttype.claims);
-      if (Array.isArray(ttype.occ)) subs.occ = rng.pick(ttype.occ);
-      if (Array.isArray(ttype.occ2)) subs.occ2 = rng.pick(ttype.occ2);
-      if (Array.isArray(ttype.notable)) subs.notable = rng.pick(ttype.notable);
+      for (const tk of Object.keys(ttype)) {
+        if (Array.isArray(ttype[tk]) && tk !== "lead" && tk !== "sections") {
+          subs[POOL_ALIAS[tk] || tk] = rng.pick(ttype[tk]);
+        }
+      }
+    }
+    // facts registry wins: entity values (founder, years, cities, ceo, ...)
+    // were picked ONCE in build(), so lead/history/infobox/references all
+    // tell the same story — no more "founded by Y" vs "founded by Z"
+    if (ex.facts) {
+      for (const fk of Object.keys(ex.facts)) subs[fk] = ex.facts[fk];
     }
     // one-shot nested fill for {thing0} style refs
     subs.thing0 = subs.thing;
@@ -185,19 +217,106 @@ const Article = (function () {
     });
   }
 
+  const TYPE_LABEL = {
+    person: "Person",
+    videogame: "Video game",
+    os: "Operating system",
+    food: "Food",
+    conspiracy: "Conspiracy theory",
+    sportsclub: "Sports club",
+    band: "Musical group",
+    town: "Town",
+    software: "Software",
+    internet: "Internet phenomenon",
+    holiday: "Holiday",
+    cult: "Secret society",
+    appliance: "Household appliance",
+    school: "Educational institution",
+    transit: "Transit line",
+  };
+
   function build(word) {
     const w = normalizeWord(word);
     const rng = PRNG.makeRng(w);
     const type = rng.pick(CORPUS.types);
-    const year = rng.int(1965, 2025);
-    const city = rng.pick(CORPUS.cities);
     const pron = fakePron(w, rng);
-    const extra = { year, city, type, w, pron };
 
+    // ---- facts registry: every entity value is picked ONCE, here, before any
+    // text is generated. lead, history, infobox and references all resolve
+    // these keys, so the article can never contradict itself. timeline is
+    // monotonic: founded < rise < fate.
+    const year = rng.int(1950, 2015);            // founded / born
+    const year2 = year + rng.int(3, 15);         // rebrand / merger / peak
+    const fateYear = year2 + rng.int(2, 12);     // defunct / last seen
+    const city = rng.pick(CORPUS.cities);
+    const mag = rng.pick(CORPUS.mags);
+    const founder = rng.pick(CORPUS.founders);
+    const fate = rng.pick([
+      "Acquired by " + rng.pick(CORPUS.companies),
+      "Defunct (allegedly, " + fateYear + ")",
+      "Still operating from a basement",
+      "Merged into " + rng.pick(CORPUS.companies),
+      "Lost in the mail (" + fateYear + ")",
+    ]);
+    const isDead = /Defunct|Lost/.test(fate);
+    const employees = rng.int(1, 99999);
+    const facts = {
+      Y: year,
+      Y2: year2,
+      Y3: fateYear,
+      City: city,
+      City2: rng.pick(CORPUS.cities),
+      Country: rng.pick(CORPUS.countries),
+      Founder: founder,
+      Founder2: rng.pick(CORPUS.founders),
+      Other: rng.pick(CORPUS.companies),
+      Mega: rng.pick(CORPUS.companies),
+      Plaintiff: rng.pick(CORPUS.plaintiffs),
+      Mag: mag,
+      Studio: rng.pick(CORPUS.studios),
+      Publisher: rng.pick(CORPUS.publishers),
+      Director: rng.pick(CORPUS.directors),
+      Crackpot: rng.pick(CORPUS.crackpots),
+      Nick: rng.pick(CORPUS.nicknames),
+      quote: rng.pick(CORPUS.quotes),
+      date: rng.pick(CORPUS.dates),
+      year: rng.int(1998, 2024), // release / occurrence year (the "{year}-year-old" joke)
+      score: rng.int(3, 10),
+      employees,
+      fate,
+      ceo: isDead
+        ? "Nobody since " + fateYear
+        : rng.pick([...CORPUS.founders, "Unknown (see CEO disappearance)", "A cat (unconfirmed)"]),
+    };
+    // every array pool on the type def becomes a fact too ({genre}, {occ},
+    // {league}, {stadium}, ...) — picked once, same value everywhere
+    for (const tk of Object.keys(type)) {
+      if (Array.isArray(type[tk]) && tk !== "lead" && tk !== "sections") {
+        facts[POOL_ALIAS[tk] || tk] = rng.pick(type[tk]);
+      }
+      if (tk === "sub" && typeof type.sub === "string") facts.sub = type.sub;
+    }
+    // fact VALUES may themselves hold placeholders ({sub} holds "{Nick}",
+    // {notable} holds "{Y}") — expand them against the other facts so the
+    // returned registry never contains a raw brace
+    for (const fk of Object.keys(facts)) {
+      let v = facts[fk];
+      if (typeof v === "string" && v.indexOf("{") >= 0) {
+        for (let p = 0; p < 3; p++) {
+          const nv = v.replace(/\{(\w+)\}/g, (m, k) => (k in facts ? String(facts[k]) : m));
+          if (nv === v) break;
+          v = nv;
+        }
+        facts[fk] = v;
+      }
+    }
+
+    const extra = { type, w, pron, facts };
     const sections = [];
 
-    // type-specific lead is the type's own template
-    const lead = fill(type.lead, w, rng, extra);
+    // type-specific lead (string, or array of variants — rng picks one)
+    const leadTpl = Array.isArray(type.lead) ? rng.pick(type.lead) : type.lead;
+    const lead = fill(leadTpl, w, rng, extra);
 
     for (const sid of type.sections) {
       if (CORPUS.sections[sid]) {
@@ -207,6 +326,31 @@ const Article = (function () {
           html: paras(def.paras, w, rng, extra),
         });
       }
+    }
+
+    // wikipedia furniture — deterministic per word (same word = same banners)
+    const title = titleCase(w);
+    const hatnote = rng.chance(0.35)
+      ? 'For other uses, see <a href="?q=' +
+        encodeURIComponent(w.split(" ")[0] + " (disambiguation)") +
+        '">' + esc(title) + " (disambiguation)</a>."
+      : null;
+    const banner = rng.chance(0.3)
+      ? rng.pick(CORPUS.banners || ["This article needs additional citations for verification."])
+      : null;
+    const stub = rng.chance(0.25);
+    if (rng.chance(0.3)) {
+      const seriesPicks = rng.sample(CORPUS.seealso, 4);
+      sections.push({
+        title: "",
+        isNavbox: true,
+        html: [
+          '<div class="navbox"><div class="navbox-title">Part of a series on <a href="?q=' +
+            encodeURIComponent(w) + '">' + esc(title) + "</a></div><p class=\"navbox-links\">" +
+            seriesPicks.map((t) => `<a href="?q=${encodeURIComponent(t.split(" ")[0])}">${t}</a>`).join(" · ") +
+            "</p></div>",
+        ],
+      });
     }
 
     // see also (always, generated links)
@@ -223,18 +367,27 @@ const Article = (function () {
       ],
     });
 
-    // references (always)
+    // references (always) — same magazine as the lead cites (facts.Mag)
     const refCount = rng.int(3, 6);
     const refs = [];
     for (let i = 0; i < refCount; i++) {
       refs.push(
-        `<li>${rng.pick(CORPUS.mags)}, "${fill("{quote}", w, rng, extra)}" (${rng.int(1990, 2026)}).</li>`
+        `<li>${facts.Mag}, "${fill("{quote}", w, rng, extra)}" (${rng.int(Math.max(1990, year), 2026)}).</li>`
       );
     }
     sections.push({
       title: "References",
       html: ['<ol class="refs">' + refs.join("") + "</ol>"],
     });
+
+    // further reading (sometimes) — real books from the pool
+    if (rng.chance(0.4) && Array.isArray(CORPUS.books)) {
+      const bookPicks = rng.sample(CORPUS.books, rng.int(2, 4));
+      sections.push({
+        title: "Further reading",
+        html: ['<ul class="refs">' + bookPicks.map((b) => `<li>${b}</li>`).join("") + "</ul>"],
+      });
+    }
 
     // categories (always)
     const cats = rng.sample(CORPUS.categories, rng.int(3, 5)).map((c) =>
@@ -250,36 +403,39 @@ const Article = (function () {
       isCategories: true,
     });
 
-    // infobox
+    // infobox — built from the SAME facts as the prose
     const infobox = {
       logoSeed: rng.seed,
-      type: type.id === "person" ? "Person" : type.id === "videogame" ? "Video game" : type.id === "os" ? "Operating system" : type.id === "food" ? "Food" : type.id === "conspiracy" ? "Conspiracy theory" : "Corporation",
-      founded: rng.int(1950, 2024),
-      fate: rng.pick([
-        "Acquired by " + rng.pick(CORPUS.companies),
-        "Defunct (allegedly)",
-        "Still operating from a basement",
-        "Merged into " + rng.pick(CORPUS.companies),
-        "Lost in the mail",
-      ]),
-      hq: rng.pick(CORPUS.cities),
-      founder: rng.pick(CORPUS.founders),
-      ceo: rng.pick([...CORPUS.founders, "Unknown (see CEO disappearance)", "A cat (unconfirmed)", "Nobody since 1987"]),
+      letter: title.charAt(0),
+      word: w.split(" ")[0],
+      type: TYPE_LABEL[type.id] || "Corporation",
+      founded: year,
+      fate,
+      hq: facts.City2,
+      founder,
+      ceo: facts.ceo,
       revenue: "$" + rng.int(1, 999) + "." + rng.int(0, 9) + "M",
-      employees: rng.int(1, 99999),
-      website: rng.pick(["www.", "intranet.", "old.", "definitely-not-a-virus."]) + w.replace(/\s+/g, "") + rng.pick([".com", ".inc", ".net", ".bread"]),
+      employees,
+      website:
+        rng.pick(["www.", "intranet.", "old.", "definitely-not-a-virus."]) +
+        w.replace(/\s+/g, "") +
+        rng.pick([".com", ".inc", ".net", ".bread"]),
       color: rng.int(0, 360),
       num: rng.int(1, 99),
     };
 
     return {
       word: w,
-      title: titleCase(w),
+      title,
       type: type.id,
       lead,
       sections,
       infobox,
       pron,
+      hatnote,
+      banner,
+      stub,
+      facts,
       editorNote: rng.pick([
         "This page was last edited by " + rng.pick(CORPUS.founders) + " at 3:47 AM.",
         "This article may contain traces of bread.",
