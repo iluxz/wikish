@@ -283,6 +283,7 @@ const Article = (function () {
       date: rng.pick(CORPUS.dates),
       year: rng.int(1998, 2024), // release / occurrence year (the "{year}-year-old" joke)
       score: rng.int(3, 10),
+      kernel: rng.pick(["Linux", "BSD", "ghost of Unix", "cousin-compiled mystery"]),
       employees,
       fate,
       ceo: isDead

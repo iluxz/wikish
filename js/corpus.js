@@ -8,6 +8,8 @@ const CORPUS = {
       lead: [
         "{Wc} is an American multinational conglomerate{sub} founded in {Y} in {City}. It specializes in {thing} and has a reputation for {adj} corporate culture. The company currently employs {employees} people and is headquartered in {City2}.",
         "{Wc} is a {adj} global corporation{sub} founded in {Y} by {Founder} in {City}. Built on {thing}, it grew into an empire of {employees} people headquartered in {City2}.",
+        "Best known for {thing}, {Wc} has operated out of {City2} since {Y}. It employs {employees} people, not one of whom has read the mission statement.",
+        "Founded in {Y} by {Founder}, {Wc} spent its first decade doing {thing} before pivoting hard into {thing}. Today it is the {adj} face of {Nick}.",
       ],
       sub: " colloquially known as \"{Nick}\",",
       things: [
@@ -30,7 +32,12 @@ const CORPUS = {
     },
     {
       id: "videogame",
-      lead: "{Wc} is a {year}-year-old {genre} developed by {Studio} and published by {Publisher}. Released for {plat}, the game was directed by {Director} and is notable for its {adj} art style and {mech} mechanic. It received {score}/10 from {Mag}.",
+      lead: [
+        "{Wc} is a {year}-year-old {genre} developed by {Studio} and published by {Publisher}. Released for {plat}, the game was directed by {Director} and is notable for its {adj} art style and {mech} mechanic. It received {score}/10 from {Mag}.",
+        "Nobody finished {Wc}, but everybody has an opinion about it. {Mag} gave it {score}/10; the speedrunning community gave it {N} hours and one (1) broken controller.",
+        "{Wc} is the {adj} {genre} {Director} will not stop talking about at parties. It runs on {plat} and crashes on everything else.",
+        "Shipped in {Y2} for {plat}, {Wc} pairs the {mech} mechanic with an {adj} soundtrack and a {score}/10 that {Mag} still defends.",
+      ],
       genres: [
         "survival horror metroidvania",
         "cozy roguelike deckbuilder",
@@ -59,7 +66,12 @@ const CORPUS = {
     },
     {
       id: "person",
-      lead: "{Wc} ({pron}) is a {nat} {occ} and {occ2} known for {notable}. Born in {City} in {Y}, {W} rose to prominence after {event} and has since been described by {Mag} as \"{quote}\".",
+      lead: [
+        "{Wc} ({pron}) is a {nat} {occ} and {occ2} known for {notable}. Born in {City} in {Y}, {W} rose to prominence after {event} and has since been described by {Mag} as \"{quote}\".",
+        "Before {Wc} was a household name, {W} was a {occ} from {City} who {firstjobout}. Everything since {Y} has been {adj} escalation.",
+        "{Wc}, {nat} {occ} and {occ2}, is best known for {notable}. {Mag} once put {W} on the cover with the headline \"{quote}\".",
+        "Some know {Wc} as a {occ}; others know {W} as the person behind {notable}. Both are technically correct, which is the worst kind of correct.",
+      ],
       occ: ["entrepreneur", "inventor", "philosopher", "competitive eater", "systems architect", "amateur meteorologist"],
       occ2: ["occasional troublemaker", "retired illusionist", "part-time cryptid", "reluctant public speaker"],
       notable: [
@@ -73,7 +85,12 @@ const CORPUS = {
     },
     {
       id: "os",
-      lead: "{Wc} is a {distro} operating system created by {Founder} in {Y}. Built on the {kernel} kernel, it is known for its {adj} terminal and {feature}. As of {Y2}, it holds {N}% of the desktop market share, all of which are the same person.",
+      lead: [
+        "{Wc} is a {distro} operating system created by {Founder} in {Y}. Built on the {kernel} kernel, it is known for its {adj} terminal and {feature}. As of {Y2}, it holds {N}% of the desktop market share, all of which are the same person.",
+        "{Wc} is the {distro} system you install once and then argue about online. Created by {Founder} in {Y}, it ships with {feature} and {adj} defaults.",
+        "Created in {Y} by {Founder}, {Wc} runs on the {kernel} kernel and {N} grudges. It is {adj}, it is {feature}, and it is absolutely not for everyone.",
+        "If you have ever rebuilt your machine at 2am for fun, you have used {Wc}. The {distro} OS holds {N}% of the {Country} desktop market and {N2}% of the therapy bills.",
+      ],
       distros: ["lightweight Linux", "experimental BSD", "hobbyist hobbyist", "hobbyist"],
       adj: ["blazing-fast", "handmade", "deliberately hostile", "transparent", "haunted"],
       features: [
@@ -87,7 +104,12 @@ const CORPUS = {
     },
     {
       id: "food",
-      lead: "{Wc} is a {kind} foodstuff originating from {City}, {Country}. Traditionally served {serving}, it is a staple of {region} cuisine and was declared {year}-dish of the year by {Mag}. One serving contains approximately {N} calories, {N2} regrets.",
+      lead: [
+        "{Wc} is a {kind} foodstuff originating from {City}, {Country}. Traditionally served {serving}, it is a staple of {region} cuisine and was declared {year}-dish of the year by {Mag}. One serving contains approximately {N} calories, {N2} regrets.",
+        "Legend says {Wc} was invented in {Y} by {Founder} during {disaster}. What began as an accident is now {region}'s most {adj} export, sold in {N} countries and one (1) disputed region.",
+        "{City} did not invent {Wc} — but {City} did popularize it, mostly by accident. The dish holds the {year} record for {adj} servings consumed in a single sitting.",
+        "Ask ten people how to make {Wc} and you will get {N} recipes, {N2} arguments, and one {adj} kitchen that {disaster}.",
+      ],
       kinds: ["fermented", "deep-fried", "questionably raw", "crystallized", "compressed", "artisanal"],
       servings: ["at funerals", "on Tuesdays", "upside-down", "at room temperature since 1987", "with a side of existential dread"],
       sections: ["history", "recipe", "safety", "controversy", "seealso"],
@@ -95,7 +117,12 @@ const CORPUS = {
     {
       id: "conspiracy",
       originFrom: "Crackpot",
-      lead: "{Wc} is a {adj} conspiracy theory alleging that {claim}. First documented in {Y} by {Crackpot}, the theory has {N} adherents worldwide, most of whom post exclusively at 3am.",
+      lead: [
+        "{Wc} is a {adj} conspiracy theory alleging that {claim}. First documented in {Y} by {Crackpot}, the theory has {N} adherents worldwide, most of whom post exclusively at 3am.",
+        "According to {N} {adj} forums, {Wc} proves that {claim}. {Crackpot} has been saying so since {Y} and has the {N} bookmarks to prove it.",
+        "The truth about {Wc} is out there — mostly posted at 3am by {Crackpot}. {Mag} calls it {adj}; believers call {Mag} part of the cover-up.",
+        "You have not truly researched {Wc} until you have {N} tabs open and a formal objection filed. {Crackpot} started it in {Y} with one post and zero chill.",
+      ],
       claims: [
         "the moon is a render farm and we are all background processes",
         "bread is a subscription service",
@@ -110,6 +137,8 @@ const CORPUS = {
       lead: [
         "{Wc} is a {adj} professional sports club based in {City}, {Country}, founded in {Y} by {Founder}. The team competes in {league} and plays home games at {stadium}. It has won {N} {trophy}, most recently in {Y2}.",
         "{Wc} is the {adj} pride of {City}, a club founded in {Y} that battles in {league} every weekend at {stadium}. Its collection of {N} {trophy} is the envy of {Country}.",
+        "{Wc} plays in {league} and calls {stadium} home. Since {Y2} the club has collected {N} {trophy}, and the fans have collected {N2} reasons to complain anyway.",
+        "Every {Country} child grows up watching {Wc} lose in {league}. The {adj} club from {City} has not changed its tactics since {Y}, and nobody wants them to.",
       ],
       leagues: ["the National Loaf League", "the Premier Breadball Division", "the Sideways Conference", "the Mango Invitational", "the Void Regional", "the Tabula Open"],
       stadiums: ["Crumb Park", "the Loafdome", "Sideways Stadium", "Breadbasket Field", "the Mango Bowl (legally distinct)", "Filing Cabinet Arena"],
@@ -122,6 +151,8 @@ const CORPUS = {
       lead: [
         "{Wc} is a {genre} band formed in {Y} in {City} by {Founder} and {Founder2}. Known for their {adj} sound and the single \"{single}\", the group has released {N} albums and sold {N2} copies worldwide.",
         "{Wc} started as a {genre} project in {Y} and became the {adj} sound of {City}. The hit \"{single}\" spent {N} weeks on the charts before anyone noticed it was four seconds long.",
+        "Formed in {Y} in {City}, {Wc} is the {adj} band behind \"{single}\" — played at {N} weddings and {N2} regretted decisions. Their sound is {genre} with the volume set to {adj}.",
+        "Ask anyone about {Wc} and they mention {single} first, the {adj} live shows second, and the {Y} studio incident nobody is allowed to discuss.",
       ],
       genres: ["bread-rock", "experimental elevator", "sideways jazz", "mango pop", "void ambient", "filing-cabinet techno", "reactor noise"],
       singles: ["The Breadening", "Sideways (feat. Nobody)", "Mango Pipeline", "Please Panic", "Horizontal Logistics", "The Void Called"],
@@ -133,6 +164,8 @@ const CORPUS = {
       lead: [
         "{Wc} is a {adj} town in {Country} with a population of {employees}. Founded in {Y} by {Founder}, it is best known for {landmark} and its annual {festival}. The mayor, {Founder2}, has held office since {Y2}.",
         "{Wc} is home to {employees} people, one {landmark}, and a {festival} that has gotten {adj} every year since {Y}. The town motto is \"{quote}\".",
+        "{Wc} has {employees} residents, one {landmark}, and a {festival} that has been {adj} since {Y}. The mayor, {Founder2}, runs things from a {adj} office above the bank.",
+        "Welcome to {Wc}, {Country}: population {employees}, patience {N}. Founded in {Y} by {Founder}, the town has been {adj} about it ever since. Local landmark: {landmark}.",
       ],
       landmarks: ["a bread museum that is just bread", "the world's largest filing cabinet", "a statue of a fax machine", "one (1) mango pipeline", "the original sidewaysloading port"],
       festivals: ["Loaf Festival", "Sideways Days", "The Annual Objection", "Mango Parade", "Please Panic Week"],
@@ -145,6 +178,8 @@ const CORPUS = {
       lead: [
         "{Wc} is a {adj} piece of software released in {Y} by {Studio}. Written for {plat}, it is known for {feature} and shipping with everything disabled. It holds {N}% of the {market} market.",
         "{Wc} began in {Y} as a {adj} side project and became the {feature} tool that {Country} never asked for. The maintainers defend the {feature} as \"a feature\".",
+        "{Wc} is the {adj} tool that {feature} — and yes, it does that too. Released in {Y} by {Studio}, it runs on {plat} and judges {N}% of {Country}'s machines.",
+        "If your {market} crashes, {Wc} was probably involved. The {Y} release introduced {feature} and removed {N} bugs, {N2} of which were features.",
       ],
       features: ["a package manager that argues with you", "a window manager powered by pure spite", "a filesystem that remembers what you did", "sideways clipboard support", "a boot sound with plot"],
       plats: ["x86_64", "the family computer", "a ThinkPad that remembers", "whatever your cousin compiled", "the void (experimental)"],
@@ -157,6 +192,8 @@ const CORPUS = {
       lead: [
         "{Wc} is an internet phenomenon that began in {Y} on {platform}. It started when {event} and spread to {employees} people in {N2} hours. {Mag} later called it \"{quote}\".",
         "In {Y}, {platform} user {Crackpot} posted {event}. Within days, {Wc} had {N} followers, {N2} imitators, and one very confused lawyer.",
+        "Nobody planned {Wc}. It started in {Y} on {platform}, got {employees} people invested, and never explained itself. {Mag} called it \"{quote}\"; {Crackpot} called it Tuesday.",
+        "{Wc} peaked in {Y}, survived {N} news cycles, and is now {employees} people's entire personality. Historians still argue about its origins, badly.",
       ],
       platforms: ["a forum nobody remembers", "a now-deleted post", "the void", "a group chat that got leaked", "3am tumblr", "a wiki that argues with itself"],
       sections: ["history", "popular", "controversy", "seealso"],
@@ -166,6 +203,8 @@ const CORPUS = {
       lead: [
         "{Wc} is a {adj} holiday observed annually on {date} in {Country}. It is traditionally marked by {tradition} and commemorates {event}. The day has been {adj} since {Y}.",
         "Every {date}, the people of {City} celebrate {Wc} by {tradition}. Officials insist it is {adj}; historians insist it got out of hand in {Y}.",
+        "On {date}, {Country} observes {Wc} by {tradition}. The tradition dates to {Y} and has been {adj} ever since — officials blame {Founder}, historians blame {disaster}.",
+        "{Wc} is that rare holiday: {adj}, {Country}-wide, and impossible to opt out of. Since {Y} the observance has included {tradition} and one very formal objection.",
       ],
       traditions: ["throwing bread at each other", "a moment of silence for the CEO (missing)", "filing formal objections", "sideways gift exchange", "lighting one (1) mango"],
       sections: ["history", "etymology", "controversy", "seealso"],
@@ -175,6 +214,8 @@ const CORPUS = {
       lead: [
         "{Wc} is a {adj} secret society founded in {Y} at {University} by {Founder}. Membership is capped at {N} and requires {ritual}. The group officially denies existing; {deny}.",
         "Since {Y}, {Wc} has operated out of {City} with {N} known members. Initiates must {ritual} before learning the truth: {quote}.",
+        "Nobody joins {Wc} on purpose. The {adj} society recruits from {University} alumni, requires {ritual}, and has {N} members who all insist it has {N2} members.",
+        "{Wc} keeps {N} known chapters, one {City} safehouse, and a {adj} reputation the local chamber of commerce would rather not discuss. Founded in {Y}; {deny}.",
       ],
       rituals: ["sign a form in blood-colored ink", "memorize the entire filing code", "complete a maze without touching a tripwire", "beat the bread boss on hard", "swap their tophat for a lesser one"],
       deny: ["the denial was filed as exhibit A", "the denial itself is a membership requirement", "they denied it twice, which is one more than innocent"],
@@ -186,6 +227,8 @@ const CORPUS = {
       lead: [
         "{Wc} is a {adj} household appliance manufactured by {Other} since {Y}. It ships with {feature} and a chassis that {f3desc}. It is found in {N}% of kitchens in {City}.",
         "The {Wc} kitchen appliance debuted in {Y} as a {adj} solution to a problem nobody had. It {f3desc}, and buyers {mood}.",
+        "The {Wc} has been {adj} since {Y}. Manufactured by {Other}, it features {feature} and a warranty that expires the moment you need it.",
+        "Every {City} kitchen has one {Wc}, working or not. {Other} has shipped {N} units since {Y} and recalled {N2} of them per quarter, {mood}.",
       ],
       features: ["one (1) mango pipeline", "a display that only shows the weather in Void City", "a slot for sidewaysloading toast", "a panic button", "crumb recovery technology"],
       sections: ["history", "safety", "controversy", "seealso"],
@@ -195,6 +238,8 @@ const CORPUS = {
       lead: [
         "{Wc} is a {adj} educational institution in {City}, {Country}, founded in {Y} by {Founder}. It enrolls {N} students and is known for {mascot} and {event}. The motto reads \"{quote}\".",
         "{Wc} opened its doors in {Y} with {N} students and one {mascot}. It has since become the {adj} school that {Country} warns its other schools about.",
+        "{Wc} admits {employees} students, employs {Founder} as its most {adj} faculty member, and its mascot — {mascot} — has never won a game. Founded in {Y} in {City}.",
+        "Parents send their kids to {Wc} for the {adj} reputation; the kids stay for {event}. The {Y} motto, \"{quote}\", still hangs in the hallway, crooked.",
       ],
       mascots: ["a mascot that is just a filing cabinet with googly eyes", "the Bread Knight", "a taxidermied fax machine", "an honor-bound pigeon", "obj, but only in spirit"],
       sections: ["history", "criticism", "controversy", "seealso"],
@@ -204,6 +249,8 @@ const CORPUS = {
       lead: [
         "{Wc} is a {adj} transit line in {City} that opened in {Y}. It runs {N} stations between {endpoint} and {endpoint2}, and is infamous for {gripe}. Service has been {adj} since day one.",
         "Locals call {Wc} \"{Nick}\". The line connects {endpoint} to {endpoint2} in {N} minutes, {N2} of which are spent {gripe}.",
+        "{Wc} moves {employees} people a day between {endpoint} and {endpoint2}. It opened in {Y}, it is {adj}, and it is late — those are the three facts every rider knows.",
+        "Board {Wc} at {endpoint}, get off at {endpoint2}, and spend the ride {gripe}. The line has {N} cars, {N2} delay stories, and one {adj} record nobody is proud of.",
       ],
       endpoints: ["the void terminus", "Breadsburgh Central", "the mango depot", "Filing District", "Platform 7 (the void's platform)"],
       endpoint2: ["the bread museum stop", "Mango Loop", "Null Street", "the reactor", "Platform 8 (still the void)"],
@@ -232,6 +279,16 @@ const CORPUS = {
           "The merger was valued at ${N}K and completed in {N} business days, most of which were holidays.",
           "By {Y3}, {Mega} had {megaend}, and {Wc} resumed operating independently, {mood}.",
         ],
+        [
+          "Before the name stuck, {Wc} was called {N} things, all of them {adj}. The {Y} rebrand fixed the name and absolutely nothing else.",
+          "The first months of operation were {struggle}, and {disaster} was considered a normal part of the week.",
+          "By {Y2} the company had {growth}, and {Mag} ran a cover story titled \"{quote}\".",
+        ],
+        [
+          "{Founder} started {Wc} in {Y} with ${N}K, a {adj} business plan, and {backer} who {backout}.",
+          "A {disaster} in {Y2} nearly ended it, but {rescue}.",
+          "The survivors reassembled in {City2}, {mood}, and never spoke of the {origobj} again.",
+        ],
       ],
     },
     products: {
@@ -241,6 +298,16 @@ const CORPUS = {
           "{Wc}'s flagship product is the {Product}, a {prodadj} {prodobj} released in {Y}. It retails at ${N}, or ${N2} with the {Addon} add-on.",
           "The product line also includes the {Product2} and the {Product3}, both of which have been described as \"{prodquote}\".",
           "A {Y} recall affected {N} units, {recallreason}.",
+        ],
+        [
+          "The {Product2}, unveiled in {Y2}, was described by {Mag} as \"{prodquote}\".",
+          "Sales peaked at ${N}K before {disaster} interrupted production for {N2} months.",
+          "Today the lineup is the {Product}, the {Product3}, and one {Addon} nobody has ever unboxed.",
+        ],
+        [
+          "Each {Wc} unit ships with {feature1} and {feature2} as standard; {feature3} costs extra and argues about it.",
+          "The {Y} refresh came and went; by then {Wc} had {growth} anyway.",
+          "A premium tier, the {Product} Deluxe, exists mainly so {Wc} can say it has a {Product} Deluxe.",
         ],
       ],
     },
@@ -257,6 +324,16 @@ const CORPUS = {
           "The report prompted {N} formal complaints and {N2} informal ones, mostly posted as sticky notes.",
           "{Wc} responded by {response}, a move that {respout}.",
         ],
+        [
+          "The {Y} scandal broke when {scandal2} reached the {City} offices. {Plaintiff} called it \"{claim2}\"; {Wc} called it Tuesday.",
+          "Leaked memos show {Wc} knew about {scandal} for {N} months before {Mag} published \"{critique}\".",
+          "The resulting {N}-day news cycle ended with {Wc} issuing {response} and {Plaintiff} filing again.",
+        ],
+        [
+          "Insiders describe the {Y} fallout as {disaster} with better lawyers.",
+          "{Plaintiff} demanded ${N} in damages and an apology on letterhead; {Wc} delivered the letterhead.",
+          "The whole affair {casedest}, and everyone involved {respout}.",
+        ],
       ],
     },
     reception: {
@@ -266,6 +343,16 @@ const CORPUS = {
           "{Wc} received {score}/10 from {Mag}, with the review noting \"{revquote}\".",
           "Metacritic assigned it a score of {N}, based on {N2} critics, {N3} of whom were the same person.",
           "Fan response was {fanres}; a {Y} petition to {petition} gathered {N} signatures.",
+        ],
+        [
+          "Reviewers agreed on exactly one thing: {Wc} exists. Beyond that, {Mag} said \"{revquote}\" and {N} outlets said the opposite.",
+          "User scores settled at {N} out of 10 — {N2} points of which came from {Founder} reviewing it on three separate accounts.",
+          "The {Y2} retrospective titled it \"{quote}\", a take that aged like {foodjoke}.",
+        ],
+        [
+          "Critics scored it {score}/10; players scored it {N} hours of their lives and one broken save file.",
+          "Print editions ran the review under the headline \"{critique}\", which {statementout}.",
+          "By {Y3} the consensus had softened to {legacydesc}, mostly because everyone forgot what they were angry about.",
         ],
       ],
     },
@@ -277,6 +364,16 @@ const CORPUS = {
           "The team of {N} developers {devwork}, with {Director} later recalling \"{devquote}\".",
           "A leaked {Y} build revealed the {cutfeature}, which {cutfate}.",
         ],
+        [
+          "{Studio} began {Wc} in {Y} with {N} developers, one {City} office, and {disaster} as a documented risk.",
+          "Scope crept: {cutfeature} was cut, {feature2} was added, and {Director} stopped returning calls after {N} months.",
+          "The {Y2} beta let {N} players in; {N2} of them never left.",
+        ],
+        [
+          "Development moved to {City2} in {Y2}, where the team {devwork} until the {disaster} forced a rewrite.",
+          "{Director} described the process as \"{devquote}\", which {Mag} printed without comment.",
+          "The final {N} months were {struggle}; the launch day was {mood}.",
+        ],
       ],
     },
     gameplay: {
@@ -286,6 +383,16 @@ const CORPUS = {
           "{Wc} is played from a {view} perspective. The player controls {playerobj}, who must {objective} while avoiding {hazard}.",
           "Progression is governed by the {system} system, which {sysdesc}.",
           "A {mode} mode allows {modeDesc}.",
+        ],
+        [
+          "Each run of {Wc} starts the same: {playerobj}, a clear {objective}, and {hazard} waiting around the first corner.",
+          "Combat resolves through the {system} system, which {sysdesc} and never explains itself.",
+          "A {mode} mode allows {modeDesc}, if you dare.",
+        ],
+        [
+          "Between runs, {Wc} offers {feature1} and a {feature2} that {f3desc}.",
+          "Difficulty options range from {adj} to {adj} — the labels change, the suffering does not.",
+          "Secret levels unlock after {N} hours of {hazard}, at which point {modeDesc}.",
         ],
       ],
     },
@@ -297,6 +404,15 @@ const CORPUS = {
           "{W} attended {School}, where {schoolevent}.",
           "{W} later studied {subject} at {University}, {uniout}.",
         ],
+        [
+          "{Wc} grew up in {City}, the {adj} child of {parents}. Neighbors recall {event} well before graduation.",
+          "Teachers at {School} remember {W} as the student who {firstjobout} — twice, on purpose.",
+        ],
+        [
+          "{Wc} left {City} with {parents}' blessing and one {adj} suitcase.",
+          "Admission to {University} came after {schoolevent} and a {N}-page application about {subject}.",
+          "Graduation happened in {Y2} — technically, and only technically.",
+        ],
       ],
     },
     career: {
@@ -306,6 +422,16 @@ const CORPUS = {
           "{Wc} began their career as a {firstjob} in {Y}, {firstjobout}.",
           "The breakthrough came in {Y} when {breakthrough}.",
           "Since then, {W} has {careerout}, amassing an estimated ${N} and {N2} unresolved emails.",
+        ],
+        [
+          "Before the fame, {Wc} {firstjobout} — a {firstjob} era that historians {respout} about.",
+          "The {Y2} pivot came when {breakthrough}; {Mag} called it \"{quote}\".",
+          "Today {W} {careerout}, mostly from {City2}.",
+        ],
+        [
+          "{Wc}'s career spans {N} decades and {N2} industries, most of them {adj}.",
+          "Retirement was announced in {Y2} and un-announced {N} days later.",
+          "Current projects: one {adj} podcast that {disaster} and a memoir nobody has read.",
         ],
       ],
     },
@@ -317,6 +443,16 @@ const CORPUS = {
           "Notably, the {kernel} kernel was patched {N} times during the {Y} release cycle, {patchdesc}.",
           "The default configuration {defaultdesc}, a decision the maintainers {maintainout}.",
         ],
+        [
+          "Under the hood, {Wc} ships {feature1}, {feature2}, and {feature3} behind a flag labeled \"experimental\".",
+          "The {Y2} rewrite replaced {N} modules; {N2} of them were the old modules wearing new names.",
+          "Keyboard shortcuts exist for everything except the thing you actually need.",
+        ],
+        [
+          "Documentation for {Wc} is {N} pages long, {N2} of which are warnings.",
+          "The kernel integration was patched {N} times, {patchdesc}.",
+          "Support is offered via {response} and a community forum that {respout}.",
+        ],
       ],
     },
     evidence: {
@@ -325,6 +461,16 @@ const CORPUS = {
         [
           "Proponents cite {evidence1} as proof, along with {evidence2}.",
           "Skeptics note that {debunk}, to which believers respond with {counter}, a counter-argument that {counterout}.",
+        ],
+        [
+          "The strongest evidence for {Wc} is {evidence1} — photographed, enhanced, and re-enhanced until it proved nothing.",
+          "A {Y} thread on the void compiled {N} sightings; {N2} of them were {evidence2} reposted.",
+          "Believers answer {debunk} with {counter}, which {counterout}.",
+        ],
+        [
+          "{Crackpot}'s dossier on {Wc} runs {N} pages and cites {evidence1} exactly once.",
+          "Independent verification has been promised since {Y2} and remains {legacydesc}.",
+          "The theory's only prediction came true {N2} times, to the delight of {Crackpot} and nobody else.",
         ],
       ],
     },
@@ -335,6 +481,16 @@ const CORPUS = {
           "Traditional preparation of {W} requires {ingredient1}, {ingredient2}, and {ingredient3}.",
           "The mixture is {prepstep} for {N} minutes, then {prepstep2}.",
           "Regional variants {variant}, though purists {purist}.",
+        ],
+        [
+          "Modern preparation skips the ceremony: {ingredient1} goes in, {prepstep} for {N} minutes, then {prepstep2}.",
+          "Microwave variants exist and {variant}, which purists {purist}.",
+          "The official {Mag} test kitchen rated the process \"{quote}\".",
+        ],
+        [
+          "Serving size is {N} portions, {N2} of which are regrets — see also {safety}.",
+          "Leftovers {variant} and reheat best after {N} days in {City} humidity.",
+          "The recipe card, filed under {W} in the {City} archive, ends with one instruction: {prepstep2}.",
         ],
       ],
     },
@@ -349,6 +505,10 @@ const CORPUS = {
         [
           "Scholars continue to debate whether {Wc} was {legacydesc2}. The debate itself has {N} citations and zero resolutions.",
         ],
+        [
+          "Competitors responded by {response}, which {respout}. {Wc} did not comment; {Wc} never comments.",
+          "In {Y3}, {Mag} ranked it among the {N} most {adj} things {Country} produced — a list that {disaster}.",
+        ],
       ],
     },
     popular: {
@@ -357,6 +517,14 @@ const CORPUS = {
         [
           "{Wc} has appeared in {popref}.",
           "A {Y2} tribute by {Studio} drew {N} people, most of whom were there for the {foodjoke}.",
+        ],
+        [
+          "A {Y3} episode of a show nobody remembers featured {Wc} for {N2} seconds; the wiki page for that episode is longer than this one.",
+          "Merchandise exists — {N} designs, all of them {adj}, none of them sold legally.",
+        ],
+        [
+          "Musicians have sampled {Wc} {N} times; the {Y2} remix by {Studio} {respout}.",
+          "Fan theories about {Wc} outnumber official statements {N} to {N2}, a ratio {Mag} called \"{quote}\".",
         ],
       ],
     },
@@ -367,6 +535,14 @@ const CORPUS = {
           "{Mag} published a piece titled \"{critique}\", arguing that {Wc} {critaction}.",
           "{Plaintiff} echoed the sentiment, filing a formal objection that {respout}.",
         ],
+        [
+          "The {Y} open letter, signed by {N} experts, argued that {Wc} {critaction}. {Wc} responded with {response}.",
+          "{Mag} followed up with \"{critique}\", prompting another {N} formal complaints and one apology from nobody.",
+        ],
+        [
+          "Defenders counter that {Wc} is no worse than {Other}, which {critaction} first.",
+          "The backlash reached {City} officials, who responded by {response}, which {respout}.",
+        ],
       ],
     },
     legal: {
@@ -375,6 +551,15 @@ const CORPUS = {
         [
           "In {Y2}, {Plaintiff} sued {Wc} over {legalissue}, seeking ${N} in damages. The case {casedest}.",
           "{Wc} settled by {legalend}, a move that {statementout}.",
+        ],
+        [
+          "A {Y2} class action by {Plaintiff} over {legalissue} drew {N} co-plaintiffs, {N2} of whom were pigeons.",
+          "Court documents list {Wc}'s defense as \"{statement}\", which {statementout}.",
+          "Testimony lasted {N} hours and {casedest}.",
+        ],
+        [
+          "The suit's final tally: ${N} in damages, {N2} appeals, and one {adj} courtroom sketch that {disaster}.",
+          "Regulators got involved in {Y3}, {response} — a move that {respout}.",
         ],
       ],
     },
@@ -385,6 +570,15 @@ const CORPUS = {
           "The name {W} derives from {etym}.",
           "Early records spell it {spelling}, which {spellout}. Linguists {respout}.",
         ],
+        [
+          "The earliest known use dates to {Y}, when a clerk {origin} — and spelled it {spelling}.",
+          "Etymologists are still arguing over whether {W} shares a root with {Other}; {Crackpot} has a theory about it.",
+        ],
+        [
+          "The {City} archive lists {W} under {spelling}, which {spellout}.",
+          "{Mag} has printed the name {N} times and {spellout} every time.",
+          "Official documents prefer {spelling}; unofficial ones prefer chaos.",
+        ],
       ],
     },
     design: {
@@ -394,6 +588,14 @@ const CORPUS = {
           "The design of {Wc} is defined by {designbit}.",
           "Every unit ships with {feature1} and {feature2}; {feature3} was added in {Y2} after {disaster}.",
         ],
+        [
+          "Every {Wc} unit is assembled in {City2} by {N} people and one {adj} machine that {f3desc}.",
+          "The {Y2} revision added {feature1} and removed the {feature2} everyone actually used.",
+        ],
+        [
+          "Dimensions are {N} by {N2} units; color options are {adj} and also {adj}.",
+          "Patent filings for {Wc} number {N}, including {designbit} — all granted, none enforced.",
+        ],
       ],
     },
     safety: {
@@ -402,6 +604,14 @@ const CORPUS = {
         [
           "Using {Wc} carries {safety}.",
           "After {disaster}, {Other} issued a recall of {N} units, {recallreason} Regulators responded with {response}, which {respout}.",
+        ],
+        [
+          "Warnings on the {Wc} label include {safety}; the {Y2} revision added {safety}.",
+          "In {N2} documented incidents, {disaster} was traced directly back to {Wc}.",
+        ],
+        [
+          "Regulators require a {adj} notice on every unit; {Other} ships it as a {feature3} instead.",
+          "The {Y2} safety review {casedest} after {N} hours, and the report itself {disaster}.",
         ],
       ],
     },
