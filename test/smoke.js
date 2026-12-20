@@ -108,5 +108,17 @@ lateUnknown.length === 0
   ? ok("no unknown placeholder keys anywhere")
   : fail("no unknown placeholder keys anywhere", lateUnknown.join(","));
 
+// --- every js file must at least parse (auth.js is DOM/localStorage heavy,
+// node can't run it — `node --check` is the honest test) ---
+const { spawnSync } = require("child_process");
+for (const f of ["prng.js", "corpus.js", "article.js", "auth.js", "app.js"]) {
+  const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
+    encoding: "utf8",
+  });
+  r.status === 0
+    ? ok(`node --check ${f}`)
+    : fail(`node --check ${f}`, (r.stderr || "").trim().split("\n")[0]);
+}
+
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;

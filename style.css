@@ -70,6 +70,16 @@ a.new, a.red { color: #d33; }
 }
 #random-btn:hover { background: #eaecf0; }
 
+/* account button — sits next to settings, shows avatar + name when logged in */
+#account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 190px;
+}
+.acct-avatar { width: 18px; height: 18px; border-radius: 50%; display: block; flex-shrink: 0; }
+.acct-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ---------- tabs ---------- */
 #tabs {
   display: flex;
@@ -240,6 +250,101 @@ a.new, a.red { color: #d33; }
 .switch input:checked + .slider::before { transform: translateX(20px); }
 .switch input:focus-visible + .slider { box-shadow: 0 0 0 2px #36c6; }
 
+/* ---------- login / account ---------- */
+#login-view h1 {
+  font-weight: normal;
+  font-size: 28px;
+  border-bottom: 1px solid #a2a9b1;
+  padding-bottom: 4px;
+  margin: 0 0 16px;
+}
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eaecf0;
+}
+.login-field label { font-weight: bold; font-size: 13px; }
+.login-field input {
+  padding: 7px 10px;
+  font-size: 14px;
+  font-family: inherit;
+  border: 1px solid #a2a9b1;
+  border-radius: 2px;
+  outline: none;
+  background: #fff;
+  color: #202122;
+}
+.login-field input:focus { border-color: #36c; box-shadow: inset 0 0 0 1px #36c; }
+.login-hint { font-size: 12px; color: #54595d; font-style: italic; }
+.login-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eaecf0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.login-check input { margin-top: 3px; }
+.login-submit {
+  margin: 14px 16px;
+  padding: 8px 22px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  background: #36c;
+  color: #fff;
+  border: 1px solid #36c;
+  border-radius: 2px;
+}
+.login-submit:hover { background: #447ff5; }
+.login-submit.danger { background: #fff; color: #d33; border-color: #d33; }
+.login-submit.danger:hover { background: #fee7e6; }
+.login-security {
+  margin: 0;
+  padding: 0 16px 14px;
+  font-size: 12px;
+  color: #54595d;
+  font-style: italic;
+}
+
+.account-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid #eaecf0;
+}
+#account-avatar { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #c8ccd1; flex-shrink: 0; }
+.account-id { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#account-name { font-size: 18px; word-break: break-word; }
+.account-badge {
+  align-self: flex-start;
+  background: #eaecf0;
+  border: 1px solid #c8ccd1;
+  border-radius: 12px;
+  padding: 1px 10px;
+  font-size: 11px;
+  color: #54595d;
+}
+.account-since { font-size: 12px; color: #54595d; font-style: italic; }
+.account-actions { padding: 14px 16px; }
+.account-actions .login-submit { margin: 0; }
+.mini-btn {
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  background: #f8f9fa;
+  border: 1px solid #a2a9b1;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.mini-btn:hover { background: #eaecf0; }
+.code-val { font-family: Consolas, Menlo, monospace; font-size: 12px; word-break: break-all; }
+
 /* toast (replaces alert) */
 #wikish-toast {
   position: fixed;
@@ -278,12 +383,14 @@ a.new, a.red { color: #d33; }
 [data-theme="dark"] #search-btn,
 [data-theme="dark"] #random-btn,
 [data-theme="dark"] #settings-btn,
+[data-theme="dark"] #account-btn,
 [data-theme="dark"] #landing-view button {
   background: #262a2e; color: #e8eaed; border-color: #3a3f44;
 }
 [data-theme="dark"] #search-btn:hover,
 [data-theme="dark"] #random-btn:hover,
 [data-theme="dark"] #settings-btn:hover,
+[data-theme="dark"] #account-btn:hover,
 [data-theme="dark"] #landing-view button:hover { background: #33383d; }
 [data-theme="dark"] #tabs { background: #202327; border-bottom-color: #3a3f44; }
 [data-theme="dark"] .tab { color: #7aa2f7; }
@@ -291,6 +398,7 @@ a.new, a.red { color: #d33; }
 [data-theme="dark"] .tab:not(.active):hover { background: #2a2e33; }
 [data-theme="dark"] #article-view h1,
 [data-theme="dark"] #settings-view h1,
+[data-theme="dark"] #login-view h1,
 [data-theme="dark"] .section h2 { border-bottom-color: #3a3f44; }
 [data-theme="dark"] .pron { color: #9aa0a6; }
 [data-theme="dark"] #infobox { background: #202327; border-color: #3a3f44; }
@@ -311,3 +419,21 @@ a.new, a.red { color: #d33; }
 [data-theme="dark"] .slider::before { background: #c8ccd1; }
 [data-theme="dark"] .switch input:checked + .slider { background: #7aa2f7; }
 [data-theme="dark"] #wikish-toast { background: #e8eaed; color: #16191d; }
+
+/* dark mode — login / account */
+[data-theme="dark"] .login-field { border-bottom-color: #33383d; }
+[data-theme="dark"] .login-field input { background: #101418; color: #e8eaed; border-color: #3a3f44; }
+[data-theme="dark"] .login-field input:focus { border-color: #7aa2f7; box-shadow: inset 0 0 0 1px #7aa2f7; }
+[data-theme="dark"] .login-hint,
+[data-theme="dark"] .login-security,
+[data-theme="dark"] .account-since { color: #9aa0a6; }
+[data-theme="dark"] .login-check { border-bottom-color: #33383d; }
+[data-theme="dark"] .login-submit { background: #7aa2f7; color: #16191d; border-color: #7aa2f7; }
+[data-theme="dark"] .login-submit:hover { background: #9dbdf9; }
+[data-theme="dark"] .login-submit.danger { background: transparent; color: #ff6b6b; border-color: #ff6b6b; }
+[data-theme="dark"] .login-submit.danger:hover { background: #3a2626; }
+[data-theme="dark"] .account-head { border-bottom-color: #33383d; }
+[data-theme="dark"] #account-avatar { border-color: #3a3f44; }
+[data-theme="dark"] .account-badge { background: #2a2e33; border-color: #3a3f44; color: #9aa0a6; }
+[data-theme="dark"] .mini-btn { background: #262a2e; color: #e8eaed; border-color: #3a3f44; }
+[data-theme="dark"] .mini-btn:hover { background: #33383d; }

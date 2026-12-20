@@ -8,6 +8,31 @@
     );
   }
 
+  // every view in #page, and the one helper that hides all the others —
+  // settings, login and the article all fight over the same space
+  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view"];
+  function hideViewsExcept(id) {
+    VIEWS.forEach((v) => {
+      const el = document.getElementById(v);
+      if (el) el.classList.toggle("hidden", v !== id);
+    });
+  }
+  function showPreviousView() {
+    hideViewsExcept($("#content").innerHTML ? "article-view" : "landing-view");
+  }
+
+  // the byline shown at the bottom of the article — logged in, it's always you
+  // (Auth is a top-level const in js/auth.js: script-scoped, not window.Auth)
+  let currentEditorNote = "";
+  function loggedByline() {
+    const u = typeof Auth !== "undefined" && Auth.currentUser();
+    return u ? "This page was last edited by " + u.name + " at 3:47 AM." : currentEditorNote;
+  }
+  function refreshByline() {
+    const note = document.querySelector("#content .editnote");
+    if (note) note.textContent = loggedByline();
+  }
+
   function drawLogo(canvas, seed, hue) {
     const rng = PRNG.makeRng(String(seed));
     const ctx = canvas.getContext("2d");
@@ -83,10 +108,9 @@
     html += `<div id="toc"><div class="toc-title">Contents</div><ol>${tocItems.join("")}</ol></div>`;
     html += secHtml.join("");
 
-    $("#content").innerHTML = html + `<p class="editnote">${escapeHtml(art.editorNote)}</p>`;
-    $("#article-view").classList.remove("hidden");
-    $("#landing-view").classList.add("hidden");
-    $("#settings-view").classList.add("hidden");
+    currentEditorNote = art.editorNote;
+    $("#content").innerHTML = html + `<p class="editnote">${escapeHtml(loggedByline())}</p>`;
+    hideViewsExcept("article-view");
 
     // URL sync
     const url = new URL(location);
@@ -144,9 +168,7 @@
     $("#random-btn").addEventListener("click", () => search(randomWord()));
     $("#logo-link").addEventListener("click", (e) => {
       e.preventDefault();
-      $("#article-view").classList.add("hidden");
-      $("#settings-view").classList.add("hidden");
-      $("#landing-view").classList.remove("hidden");
+      hideViewsExcept("landing-view");
       const url = new URL(location);
       url.searchParams.delete("q");
       history.replaceState(null, "", url);
@@ -157,15 +179,11 @@
         e.preventDefault();
         const k = t.dataset.tab;
         if (k === "article") {
-          // back from settings if open
-          if (!$("#settings-view").classList.contains("hidden")) {
-            $("#settings-view").classList.add("hidden");
-            if ($("#content").innerHTML) {
-              $("#article-view").classList.remove("hidden");
-            } else {
-              $("#landing-view").classList.remove("hidden");
-            }
-          }
+          // back from settings or login if either is open
+          const overlayOpen =
+            !$("#settings-view").classList.contains("hidden") ||
+            !$("#login-view").classList.contains("hidden");
+          if (overlayOpen) showPreviousView();
           return;
         }
         toast(tabMsgs[k] || "This tab is decorative.");
@@ -185,17 +203,11 @@
     const settingsView = $("#settings-view");
     themeBtn.addEventListener("click", () => {
       const opening = settingsView.classList.contains("hidden");
-      settingsView.classList.toggle("hidden", !opening);
       if (opening) {
-        $("#article-view").classList.add("hidden");
-        $("#landing-view").classList.add("hidden");
+        hideViewsExcept("settings-view");
         window.scrollTo(0, 0);
       } else {
-        if ($("#content").innerHTML) {
-          $("#article-view").classList.remove("hidden");
-        } else {
-          $("#landing-view").classList.remove("hidden");
-        }
+        showPreviousView();
       }
     });
 
@@ -220,6 +232,9 @@
       search(q);
     }
   }
+
+  // small API for js/auth.js (toast + view juggling + byline refresh)
+  window.WikishApp = { toast, hideViewsExcept, showPreviousView, refreshByline };
 
   document.addEventListener("DOMContentLoaded", init);
 })();
