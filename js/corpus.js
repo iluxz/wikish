@@ -86,6 +86,7 @@ const CORPUS = {
     },
     {
       id: "conspiracy",
+      originFrom: "Crackpot",
       lead: "{Wc} is a {adj} conspiracy theory alleging that {claim}. First documented in {Y} by {Crackpot}, the theory has {N} adherents worldwide, most of whom post exclusively at 3am.",
       claims: [
         "the moon is a render farm and we are all background processes",
@@ -132,6 +133,7 @@ const CORPUS = {
     },
     {
       id: "software",
+      originFrom: "Studio",
       lead: [
         "{Wc} is a {adj} piece of software released in {Y} by {Studio}. Written for {plat}, it is known for {feature} and shipping with everything disabled. It holds {N}% of the {market} market.",
         "{Wc} began in {Y} as a {adj} side project and became the {feature} tool that {Country} never asked for. The maintainers defend the {feature} as \"a feature\".",
@@ -171,8 +173,9 @@ const CORPUS = {
     },
     {
       id: "appliance",
+      originFrom: "Other",
       lead: [
-        "{Wc} is a {adj} household appliance manufactured by {Other} since {Y}. It ships with {feature} and a {adj} chassis that {f3desc}. It is found in {N}% of kitchens in {City}.",
+        "{Wc} is a {adj} household appliance manufactured by {Other} since {Y}. It ships with {feature} and a chassis that {f3desc}. It is found in {N}% of kitchens in {City}.",
         "The {Wc} kitchen appliance debuted in {Y} as a {adj} solution to a problem nobody had. It {f3desc}, and buyers {mood}.",
       ],
       features: ["one (1) mango pipeline", "a display that only shows the weather in Void City", "a slot for sidewaysloading toast", "a panic button", "crumb recovery technology"],

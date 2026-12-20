@@ -296,6 +296,13 @@ const Article = (function () {
       }
       if (tk === "sub" && typeof type.sub === "string") facts.sub = type.sub;
     }
+    // a type's lead may name the origin entity itself (manufacturer, studio,
+    // first documenter) — history and infobox must tell the SAME origin
+    // story, so {Founder} re-points at that entity ("appliance manufactured
+    // by X" => "founded by X", never a second random name)
+    if (type.originFrom && facts[type.originFrom]) {
+      facts.Founder = facts[type.originFrom];
+    }
     // fact VALUES may themselves hold placeholders ({sub} holds "{Nick}",
     // {notable} holds "{Y}") — expand them against the other facts so the
     // returned registry never contains a raw brace
@@ -412,7 +419,7 @@ const Article = (function () {
       founded: year,
       fate,
       hq: facts.City2,
-      founder,
+      founder: facts.Founder,
       ceo: facts.ceo,
       revenue: "$" + rng.int(1, 999) + "." + rng.int(0, 9) + "M",
       employees,

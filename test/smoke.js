@@ -138,6 +138,14 @@ for (const w of words) {
   if (fd && fd[1].trim() !== a.infobox.founder) {
     conF.push(`${w}: "${fd[1].trim()}" vs "${a.infobox.founder}"`);
   }
+  const mb = a.lead.match(/manufactured by (.+?)(?: since | in |,|\.)/i);
+  if (mb && mb[1].trim() !== a.infobox.founder) {
+    conF.push(`${w}: mfr "${mb[1].trim()}" vs "${a.infobox.founder}"`);
+  }
+  const rb = a.lead.match(/released in \d{4} by (.+?)(?:\.|,)/i);
+  if (rb && rb[1].trim() !== a.infobox.founder) {
+    conF.push(`${w}: rel "${rb[1].trim()}" vs "${a.infobox.founder}"`);
+  }
   const em = a.lead.match(/([\d,]+) people/);
   if (em && +em[1].replace(/,/g, "") !== a.infobox.employees) {
     conE.push(`${w}: ${em[1]} vs ${a.infobox.employees}`);
