@@ -47,6 +47,14 @@ const CORPUS = {
         "combo-based tax filing",
         "cooperative backstabbing",
       ],
+      plats: [
+        "PC",
+        "the Cube",
+        "a jailbroken graphing calculator",
+        "Steam Deck (unofficially)",
+        "the void",
+        "a laptop that fans",
+      ],
       sections: ["development", "gameplay", "reception", "controversy", "legacy", "seealso"],
     },
     {
@@ -139,6 +147,7 @@ const CORPUS = {
         "{Wc} began in {Y} as a {adj} side project and became the {feature} tool that {Country} never asked for. The maintainers defend the {feature} as \"a feature\".",
       ],
       features: ["a package manager that argues with you", "a window manager powered by pure spite", "a filesystem that remembers what you did", "sideways clipboard support", "a boot sound with plot"],
+      plats: ["x86_64", "the family computer", "a ThinkPad that remembers", "whatever your cousin compiled", "the void (experimental)"],
       markets: ["operating systems nobody installs twice", "browsers that judge you", "toast-adjacent utilities", "things your cousin compiled"],
       adj: ["lightweight", "deliberately hostile", "handmade", "open-source (legally)", "one commit away from sentience"],
       sections: ["history", "features", "controversy", "seealso"],
@@ -553,6 +562,21 @@ const CORPUS = {
     "This article relies excessively on vibes.",
   ],
 
+  license: [
+    "MIT (but angrier)",
+    "GPLv3 (you knew)",
+    "proprietary (legally)",
+    "bread commons",
+    "whatever the EULA says (nobody read it)",
+  ],
+  power: [
+    "one (1) mango",
+    "12 reactors",
+    "sidewaysloading",
+    "pure spite",
+    "a wall outlet (respectable)",
+    "the void (void warranty voided)",
+  ],
   seealso: [
     "Bread", "The Breadening", "Sidewaysloading", "Luxvidia", "Tabula Mines",
     "Brain Liquidation Inc.", "Mango pipeline", "BGR (color space)", "Obj",

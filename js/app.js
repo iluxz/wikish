@@ -205,6 +205,9 @@
         <tr><th>CEO</th><td>${escapeHtml(ib.ceo)}</td></tr>
         <tr><th>Revenue</th><td>${ib.revenue}</td></tr>
         <tr><th>Employees</th><td>${ib.employees.toLocaleString()}</td></tr>
+        ${(ib.extras || [])
+          .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`)
+          .join("")}
         <tr><th>Fate</th><td>${escapeHtml(ib.fate)}</td></tr>
         <tr><th>Website</th><td><a href="#">${escapeHtml(ib.website)}</a></td></tr>
       </table>`;

@@ -27,6 +27,7 @@ const Article = (function () {
     gripes: "gripe",
     endpoints: "endpoint",
     markets: "market",
+    plats: "plat",
   };
 
   function titleCase(s) {
@@ -410,6 +411,98 @@ const Article = (function () {
       isCategories: true,
     });
 
+    // type-specific infobox rows — the info should match what the thing
+    // actually IS (a band shows members/label, a transit line shows
+    // termini/ridership), built from the same facts as the prose
+    const extras = [];
+    const ex = (k, v) => {
+      if (v != null && v !== "") extras.push([k, String(v)]);
+    };
+    const fx = (k) => fill("{" + k + "}", w, rng, extra);
+    switch (type.id) {
+      case "person":
+        ex("Occupation", facts.occ);
+        ex("Known for", facts.notable);
+        ex("Nationality", facts.Country);
+        ex("Aliases", facts.Nick);
+        break;
+      case "videogame":
+        ex("Genre", facts.genre);
+        ex("Platform", facts.plat);
+        ex("Game mode", fx("mode"));
+        ex("Score", facts.score + "/10");
+        break;
+      case "os":
+        ex("Kernel", fx("kernel"));
+        ex("Platform", fx("plat"));
+        ex("License", fx("license"));
+        break;
+      case "food":
+        ex("Serving", facts.serving);
+        ex("Main ingredient", fx("ingredient1"));
+        ex("Origin", facts.City + ", " + facts.Country);
+        break;
+      case "conspiracy":
+        ex("Claim", facts.claim);
+        ex("Adherents", facts.employees);
+        ex("Region", facts.Country);
+        break;
+      case "sportsclub":
+        ex("League", facts.league);
+        ex("Stadium", facts.stadium);
+        ex("Honours", rng.int(1, 99) + " " + facts.trophy);
+        break;
+      case "band":
+        ex("Genre", facts.genre);
+        ex("Members", facts.Founder + ", " + facts.Founder2);
+        ex("Label", facts.Publisher);
+        break;
+      case "town":
+        ex("Population", facts.employees);
+        ex("Mayor", facts.Founder2);
+        ex("Landmark", facts.landmark);
+        break;
+      case "software":
+        ex("License", fx("license"));
+        ex("Platform", facts.plat);
+        ex("Users", facts.employees);
+        break;
+      case "internet":
+        ex("Platform", facts.platform);
+        ex("Peak reach", facts.employees + " accounts");
+        ex("Operator", facts.Founder);
+        break;
+      case "holiday":
+        ex("Date", facts.date);
+        ex("Observed in", facts.Country);
+        ex("Tradition", facts.tradition);
+        break;
+      case "cult":
+        ex("Leader", facts.Founder);
+        ex("Members", facts.employees);
+        ex("Last seen", facts.City2);
+        break;
+      case "appliance":
+        ex("Power", fx("power"));
+        ex("Also known as", facts.Nick);
+        ex("Availability", facts.City);
+        break;
+      case "school":
+        ex("Mascot", facts.mascot);
+        ex("Students", facts.employees);
+        ex("Motto", facts.quote);
+        break;
+      case "transit":
+        ex("Stations", facts.employees);
+        ex("Termini", facts.endpoint + " \u2013 " + facts.endpoint2);
+        ex("Ridership", rng.int(1, 999) + "k daily");
+        break;
+      default: // corporation
+        ex("Industry", facts.thing);
+        ex("Key person", facts.Founder2);
+        ex("Nickname", facts.Nick);
+    }
+
     // infobox — built from the SAME facts as the prose
     const infobox = {
       logoSeed: rng.seed,
@@ -429,6 +522,7 @@ const Article = (function () {
         rng.pick([".com", ".inc", ".net", ".bread"]),
       color: rng.int(0, 360),
       num: rng.int(1, 99),
+      extras,
     };
 
     return {
