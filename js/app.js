@@ -36,7 +36,7 @@
   // infobox logo —6 deterministic styles. the letter is the ARTICLE's
   // initial (the old version printed the first digit of the prng seed,
   // which is why every logo looked like "7 with shapes")
-  function drawLogo(canvas, seed, hue, letter, word) {
+  function drawLogo(canvas, seed, hue, letter, word, transparent) {
     const rng = PRNG.makeRng(String(seed));
     const ctx = canvas.getContext("2d");
     const w = canvas.width;
@@ -54,8 +54,10 @@
 
     if (style === 0) {
       // monogram badge — solid field, ring, big serif letter
-      ctx.fillStyle = `hsl(${hue}, 60%, 45%)`;
-      ctx.fillRect(0, 0, w, w);
+      if (!transparent) {
+        ctx.fillStyle = `hsl(${hue}, 60%, 45%)`;
+        ctx.fillRect(0, 0, w, w);
+      }
       ctx.beginPath();
       ctx.arc(w / 2, w / 2, w * 0.38, 0, Math.PI * 2);
       ctx.fillStyle = `hsl(${hue}, 45%, 93%)`;
@@ -66,11 +68,13 @@
       center(L, serif(w * 0.5), `hsl(${hue}, 60%, 28%)`);
     } else if (style === 1) {
       // geometric emblem — gradient field, scattered shapes, letter on top
-      const g = ctx.createLinearGradient(0, 0, w, w);
-      g.addColorStop(0, `hsl(${hue}, 65%, 50%)`);
-      g.addColorStop(1, `hsl(${hue2}, 70%, 38%)`);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, w);
+      if (!transparent) {
+        const g = ctx.createLinearGradient(0, 0, w, w);
+        g.addColorStop(0, `hsl(${hue}, 65%, 50%)`);
+        g.addColorStop(1, `hsl(${hue2}, 70%, 38%)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, w);
+      }
       const shapes = rng.int(5, 10);
       for (let i = 0; i < shapes; i++) {
         ctx.beginPath();
@@ -91,10 +95,30 @@
       }
       ctx.shadowColor = "rgba(0,0,0,0.5)";
       ctx.shadowBlur = 6;
+      if (transparent) {
+        // white letter needs an outline to survive a transparent bg
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "rgba(0,0,0,0.75)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = serif(w * 0.52);
+        ctx.strokeText(L, w / 2, w / 2);
+      }
       center(L, serif(w * 0.52), "#fff");
       ctx.shadowBlur = 0;
     } else if (style === 2) {
       // wordmark — clean field, full word, underline bar
+      if (transparent) {
+        // favicon variant: just the initial + bar, no tiny unreadable word
+        ctx.font = serif(w * 0.55);
+        ctx.fillStyle = `hsl(${hue}, 55%, 35%)`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(L, w / 2, w / 2 - 4);
+        ctx.fillStyle = `hsl(${hue2}, 70%, 50%)`;
+        ctx.fillRect(w * 0.2, w / 2 + w * 0.2, w * 0.6, 6);
+        return;
+      }
       ctx.fillStyle = `hsl(${hue}, 25%, 95%)`;
       ctx.fillRect(0, 0, w, w);
       const wd = String(word || L).toUpperCase().slice(0, 12);
@@ -111,8 +135,10 @@
       ctx.fillText("est. " + String(seed).slice(0, 4), w / 2, w / 2 + fs * 1.4);
     } else if (style === 3) {
       // crest — shield shape, letter, banner dots
-      ctx.fillStyle = `hsl(${hue}, 30%, 20%)`;
-      ctx.fillRect(0, 0, w, w);
+      if (!transparent) {
+        ctx.fillStyle = `hsl(${hue}, 30%, 20%)`;
+        ctx.fillRect(0, 0, w, w);
+      }
       ctx.beginPath();
       ctx.moveTo(w * 0.2, w * 0.14);
       ctx.lineTo(w * 0.8, w * 0.14);
@@ -151,8 +177,10 @@
         }
         ctx.closePath();
       };
-      ctx.fillStyle = `hsl(${hue2}, 35%, 16%)`;
-      ctx.fillRect(0, 0, w, w);
+      if (!transparent) {
+        ctx.fillStyle = `hsl(${hue2}, 35%, 16%)`;
+        ctx.fillRect(0, 0, w, w);
+      }
       hex(w / 2, w / 2, w * 0.44);
       ctx.fillStyle = `hsl(${hue}, 60%, 45%)`;
       ctx.fill();
@@ -171,11 +199,13 @@
     } else {
       // retro — stripe field, white badge, dark letter
       const stripes = rng.int(4, 6);
-      for (let i = 0; i < stripes; i++) {
-        ctx.fillStyle = i % 2
-          ? `hsl(${hue}, 70%, 55%)`
-          : `hsl(${hue2}, 70%, 45%)`;
-        ctx.fillRect(0, (w / stripes) * i, w, w / stripes + 1);
+      if (!transparent) {
+        for (let i = 0; i < stripes; i++) {
+          ctx.fillStyle = i % 2
+            ? `hsl(${hue}, 70%, 55%)`
+            : `hsl(${hue2}, 70%, 45%)`;
+          ctx.fillRect(0, (w / stripes) * i, w, w / stripes + 1);
+        }
       }
       ctx.beginPath();
       ctx.arc(w / 2, w / 2, w * 0.36, 0, Math.PI * 2);
@@ -342,9 +372,12 @@
       </table>`;
     drawLogo($("#logo"), ib.logoSeed, ib.color, ib.letter, ib.word);
     drawPhoto($("#photo"), ib.logoSeed, ib.color, art.type);
-    // tab icon = this article's logo (search FNAF, get the F shield)
+    // tab icon = this article's logo, background removed (transparent mode)
     try {
-      setFavicon($("#logo").toDataURL("image/png"));
+      const fav = document.createElement("canvas");
+      fav.width = fav.height = 128;
+      drawLogo(fav, ib.logoSeed, ib.color, ib.letter, ib.word, true);
+      setFavicon(fav.toDataURL("image/png"));
     } catch (e) {}
 
     // lead + sections
