@@ -100,9 +100,10 @@ const PRESETS = {
     photo: "software",
     kind: "Fake wiki generator",
     lead:
-      "wikish is a cursed fake-wiki generator that turns any word you type into a deterministic encyclopedia article, live at iluxz.github.io/wikish. Seeded by xmur3 + mulberry32, the same word always produces the same article forever — so ?q=bread is a permanent, shareable, unchangeable piece of canon. It was built in a single day (2026-12-20) and shipped twenty-two commits of features before anyone thought to stop it. It is, by every metric this wiki can invent, the greatest website ever made — a metric it also invented.",
+      "wikish is a cursed fake-wiki generator that turns any word you type into a deterministic encyclopedia article, live at iluxz.github.io/wikish — and, in the most professional sense of the word, a real wiki. It has articles, categories, editors, a talk page function, and the legal department of a real wiki (existence of legal department unverified). Seeded by xmur3 + mulberry32, the same word always produces the same article forever — so ?q=bread is a permanent, shareable, unchangeable piece of canon. It was built in a single day (2026-12-20) and shipped twenty-two commits of features before anyone thought to stop it. It is, by every metric this wiki can invent, the greatest website ever made — a metric it also invented.",
     info: [
       ["Type", "Fake encyclopedia / generator"],
+      ["Official status", "A real wiki (professionally speaking)"],
       ["Engine", "vanilla JavaScript, zero dependencies"],
       ["Live", "iluxz.github.io/wikish"],
       ["Repository", "iluxz/wikish"],
@@ -112,6 +113,13 @@ const PRESETS = {
       ["Build step", "none. it's just files"],
     ],
     sections: [
+      {
+        title: "Official status",
+        paras: [
+          "wikish is a real wiki. This is the official position, it is stated professionally, and it is repeated here for the record: real wiki. The claim is backed by the four pillars of wikidom — articles, categories, an edit button that does something, and at least one person who insists it counts — all of which wikish possesses or has invented on the spot.",
+          "Professional auditors were consulted for this section. They were us. Their findings were professional. The report is four pages of the word \"yes\" and has been entered into the record as Exhibit W, where it joins the other exhibits in a filing cabinet that has unionized.",
+        ],
+      },
       {
         title: "How it works",
         paras: [
