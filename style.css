@@ -529,6 +529,71 @@ body.kerfuffle .ib-photo canvas {
   100% { transform: translateY(120vh) rotate(1080deg) scale(0.9); filter: blur(0) drop-shadow(0 0 5px rgba(255, 255, 255, 0.8)); }
 }
 
+/* ---------- page history + update log ---------- */
+#history-view h1,
+#updates-view h1 {
+  font-weight: normal;
+  font-size: 28px;
+  border-bottom: 1px solid #a2a9b1;
+  padding-bottom: 4px;
+  margin: 0 0 4px;
+}
+.hist-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  max-width: 900px;
+  width: 100%;
+}
+.hist-table th,
+.hist-table td {
+  border: 1px solid #c8ccd1;
+  padding: 5px 10px;
+  text-align: left;
+}
+.hist-table th { background: #eaecf0; }
+.hist-table tr.hist-current td { background: #eaf3ff; }
+.hist-dot { color: #54595d; margin-right: 4px; }
+.hist-cur {
+  font-size: 11px;
+  color: #36c;
+  border: 1px solid #36c;
+  border-radius: 3px;
+  padding: 0 5px;
+}
+.hist-minor { color: #54595d; font-size: 11px; font-style: italic; }
+.upd-entry {
+  max-width: 680px;
+  border: 1px solid #a2a9b1;
+  background: #f8f9fa;
+  padding: 12px 16px;
+  margin: 14px 0;
+}
+.upd-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.upd-v {
+  background: #36c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+.upd-title { font-size: 17px; }
+.upd-date { color: #54595d; font-size: 12px; margin-left: auto; }
+.upd-entry ul { margin: 0; padding-left: 20px; }
+.upd-entry li { margin: 3px 0; font-size: 13px; }
+[data-theme="dark"] #history-view h1,
+[data-theme="dark"] #updates-view h1 { border-bottom-color: #3a3f44; }
+[data-theme="dark"] .hist-table th,
+[data-theme="dark"] .hist-table td { border-color: #3a3f44; }
+[data-theme="dark"] .hist-table th { background: #2a2e33; }
+[data-theme="dark"] .hist-table tr.hist-current td { background: #1a2a3a; }
+[data-theme="dark"] .hist-dot,
+[data-theme="dark"] .hist-minor { color: #9aa0a6; }
+[data-theme="dark"] .hist-cur { color: #7aa2f7; border-color: #7aa2f7; }
+[data-theme="dark"] .upd-entry { background: #202327; border-color: #3a3f44; }
+[data-theme="dark"] .upd-v { background: #7aa2f7; color: #101418; }
+[data-theme="dark"] .upd-date { color: #9aa0a6; }
+
 /* ---------- domain lookup (cursed whois) ---------- */
 #domain-view h1 {
   font-weight: normal;

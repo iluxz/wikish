@@ -10,7 +10,7 @@
 
   // every view in #page, and the one helper that hides all the others —
   // settings, login and the article all fight over the same space
-  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "talk-view", "edit-view", "user-view", "admin-view"];
+  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "updates-view", "history-view", "talk-view", "edit-view", "user-view", "admin-view"];
   function hideViewsExcept(id) {
     VIEWS.forEach((v) => {
       const el = document.getElementById(v);
@@ -583,6 +583,65 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------- page history (repurposed tab: real fake revisions) ----------
+  function showHistory() {
+    if (!currentWord) {
+      toast("no article, no history. nothing has happened here yet.");
+      return;
+    }
+    const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+    const h = HISTORY.build(currentWord, u ? u.name : null);
+    let html =
+      `<h1>${escapeHtml(h.title)}: revision history</h1>` +
+      `<p class="talk-stat">${escapeHtml(h.stat)}</p>` +
+      `<table class="hist-table"><tr><th></th><th>date</th><th>user</th><th>size</th><th>summary</th></tr>`;
+    for (const r of h.revs) {
+      html +=
+        `<tr class="${r.current ? "hist-current" : ""}">` +
+        `<td><span class="hist-dot">${r.current ? "●" : "○"}</span>${r.current ? ' <span class="hist-cur">latest</span>' : ""}</td>` +
+        `<td>${escapeHtml(r.date)}</td>` +
+        `<td><a href="#" class="talk-user">${escapeHtml(r.user)}</a></td>` +
+        `<td>${r.size.toLocaleString()} B (${r.delta >= 0 ? "+" : ""}${r.delta})</td>` +
+        `<td>${escapeHtml(r.summary)}${r.minor ? ' <span class="hist-minor">(minor)</span>' : ""}</td>` +
+        `</tr>`;
+    }
+    html += `</table><p class="edit-hint">diff and older-revision links are decorative, like everything else here.</p>`;
+    const view = document.getElementById("history-view");
+    view.innerHTML = html;
+    view.querySelectorAll(".talk-user").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        showUser(a.textContent.trim());
+      });
+    });
+    hideViewsExcept("history-view");
+    setActiveTab("history");
+    kerfCheck();
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- update log (footer link) ----------
+  function showUpdates() {
+    let html =
+      "<h1>Update log</h1>" +
+      '<p class="domain-sub">every change, newest first. wikish has existed for one (1) day and already has this log.</p>';
+    for (const e of UPDATES) {
+      html +=
+        `<div class="upd-entry"><div class="upd-head">` +
+        `<span class="upd-v">v${escapeHtml(String(e.v))}</span>` +
+        `<span class="upd-title">${escapeHtml(e.title)}</span>` +
+        `<span class="upd-date">${escapeHtml(e.date)}</span>` +
+        `</div><ul>` +
+        e.items.map((i) => `<li>${escapeHtml(i)}</li>`).join("") +
+        `</ul></div>`;
+    }
+    html += '<p class="edit-hint">this log is maintained by nobody and read by fewer.</p>';
+    document.getElementById("updates-view").innerHTML = html;
+    hideViewsExcept("updates-view");
+    kerfCheck();
+    window.scrollTo(0, 0);
+  }
+
   // ---------- domain lookup (cursed whois) ----------
   let currentDomain = null;
 
@@ -940,7 +999,7 @@
         const k = t.dataset.tab;
         if (k === "article") {
           // back from settings, login, talk or admin if any is open
-          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view", "domain-view"].some(
+          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view", "domain-view", "updates-view", "history-view"].some(
             (id) => {
               const el = document.getElementById(id);
               return el && !el.classList.contains("hidden");
@@ -950,6 +1009,10 @@
             showPreviousView();
             setActiveTab("article");
           }
+          return;
+        }
+        if (k === "history") {
+          showHistory();
           return;
         }
         if (k === "domain") {
@@ -975,6 +1038,15 @@
         toast(el.dataset.toast);
       });
     });
+
+    // update log (footer)
+    const updatesLink = document.getElementById("updates-link");
+    if (updatesLink) {
+      updatesLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        showUpdates();
+      });
+    }
 
     // settings — dark mode toggle, persisted
     const themeBtn = $("#settings-btn");

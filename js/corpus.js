@@ -10,6 +10,7 @@ const CORPUS = {
         "{Wc} is a {adj} global corporation{sub} founded in {Y} by {Founder} in {City}. Built on {thing}, it grew into an empire of {employees} people headquartered in {City2}.",
         "Best known for {thing}, {Wc} has operated out of {City2} since {Y}. It employs {employees} people, not one of whom has read the mission statement.",
         "Founded in {Y} by {Founder}, {Wc} spent its first decade doing {thing} before pivoting hard into {thing}. Today it is the {adj} face of {Nick}.",
+        "Nobody can name what {Wc} actually does, but {employees} people work there and {Founder} sleeps fine at night. Founded in {Y} in {City}, it remains {adj} about the whole thing.",
       ],
       sub: " colloquially known as \"{Nick}\",",
       things: [
@@ -37,6 +38,7 @@ const CORPUS = {
         "Nobody finished {Wc}, but everybody has an opinion about it. {Mag} gave it {score}/10; the speedrunning community gave it {N} hours and one (1) broken controller.",
         "{Wc} is the {adj} {genre} {Director} will not stop talking about at parties. It runs on {plat} and crashes on everything else.",
         "Shipped in {Y2} for {plat}, {Wc} pairs the {mech} mechanic with an {adj} soundtrack and a {score}/10 that {Mag} still defends.",
+        "If you died {N} times in {Wc}, that is a you problem — {Mag} called it \"{quote}\" and the community called it {mech}.",
       ],
       genres: [
         "survival horror metroidvania",
@@ -71,6 +73,7 @@ const CORPUS = {
         "Before {Wc} was a household name, {W} was a {occ} from {City} who {firstjobout}. Everything since {Y} has been {adj} escalation.",
         "{Wc}, {nat} {occ} and {occ2}, is best known for {notable}. {Mag} once put {W} on the cover with the headline \"{quote}\".",
         "Some know {Wc} as a {occ}; others know {W} as the person behind {notable}. Both are technically correct, which is the worst kind of correct.",
+        "There are {N} articles about {Wc} and this is the {adj} one. The subject declined to comment, which {Mag} called \"{quote}\".",
       ],
       occ: ["entrepreneur", "inventor", "philosopher", "competitive eater", "systems architect", "amateur meteorologist"],
       occ2: ["occasional troublemaker", "retired illusionist", "part-time cryptid", "reluctant public speaker"],
@@ -90,6 +93,7 @@ const CORPUS = {
         "{Wc} is the {distro} system you install once and then argue about online. Created by {Founder} in {Y}, it ships with {feature} and {adj} defaults.",
         "Created in {Y} by {Founder}, {Wc} runs on the {kernel} kernel and {N} grudges. It is {adj}, it is {feature}, and it is absolutely not for everyone.",
         "If you have ever rebuilt your machine at 2am for fun, you have used {Wc}. The {distro} OS holds {N}% of the {Country} desktop market and {N2}% of the therapy bills.",
+        "Install {Wc} if you enjoy {feature} and arguing with strangers. Created in {Y} by {Founder}, it has {N} users — all of them the same {Country} person.",
       ],
       distros: ["lightweight Linux", "experimental BSD", "hobbyist hobbyist", "hobbyist"],
       adj: ["blazing-fast", "handmade", "deliberately hostile", "transparent", "haunted"],
@@ -109,6 +113,7 @@ const CORPUS = {
         "Legend says {Wc} was invented in {Y} by {Founder} during {disaster}. What began as an accident is now {region}'s most {adj} export, sold in {N} countries and one (1) disputed region.",
         "{City} did not invent {Wc} — but {City} did popularize it, mostly by accident. The dish holds the {year} record for {adj} servings consumed in a single sitting.",
         "Ask ten people how to make {Wc} and you will get {N} recipes, {N2} arguments, and one {adj} kitchen that {disaster}.",
+        "Somewhere in {City}, {Founder} looked at {ingredient1} and said \"{quote}\". {Wc} was born, {region} wept, {Mag} celebrated.",
       ],
       kinds: ["fermented", "deep-fried", "questionably raw", "crystallized", "compressed", "artisanal"],
       servings: ["at funerals", "on Tuesdays", "upside-down", "at room temperature since 1987", "with a side of existential dread"],
@@ -122,6 +127,7 @@ const CORPUS = {
         "According to {N} {adj} forums, {Wc} proves that {claim}. {Crackpot} has been saying so since {Y} and has the {N} bookmarks to prove it.",
         "The truth about {Wc} is out there — mostly posted at 3am by {Crackpot}. {Mag} calls it {adj}; believers call {Mag} part of the cover-up.",
         "You have not truly researched {Wc} until you have {N} tabs open and a formal objection filed. {Crackpot} started it in {Y} with one post and zero chill.",
+        "The theory began in {Y} after {event}. It has {N} believers and {N2} skeptics, a ratio {Mag} calls \"{quote}\".",
       ],
       claims: [
         "the moon is a render farm and we are all background processes",
@@ -139,6 +145,7 @@ const CORPUS = {
         "{Wc} is the {adj} pride of {City}, a club founded in {Y} that battles in {league} every weekend at {stadium}. Its collection of {N} {trophy} is the envy of {Country}.",
         "{Wc} plays in {league} and calls {stadium} home. Since {Y2} the club has collected {N} {trophy}, and the fans have collected {N2} reasons to complain anyway.",
         "Every {Country} child grows up watching {Wc} lose in {league}. The {adj} club from {City} has not changed its tactics since {Y}, and nobody wants them to.",
+        "{Wc} has never won anything, but the {stadium} crowd shows up {adj} every {league} game anyway. Founded in {Y} by {Founder} — the statue is still being debated.",
       ],
       leagues: ["the National Loaf League", "the Premier Breadball Division", "the Sideways Conference", "the Mango Invitational", "the Void Regional", "the Tabula Open"],
       stadiums: ["Crumb Park", "the Loafdome", "Sideways Stadium", "Breadbasket Field", "the Mango Bowl (legally distinct)", "Filing Cabinet Arena"],
@@ -153,6 +160,7 @@ const CORPUS = {
         "{Wc} started as a {genre} project in {Y} and became the {adj} sound of {City}. The hit \"{single}\" spent {N} weeks on the charts before anyone noticed it was four seconds long.",
         "Formed in {Y} in {City}, {Wc} is the {adj} band behind \"{single}\" — played at {N} weddings and {N2} regretted decisions. Their sound is {genre} with the volume set to {adj}.",
         "Ask anyone about {Wc} and they mention {single} first, the {adj} live shows second, and the {Y} studio incident nobody is allowed to discuss.",
+        "Critics describe {Wc} as {genre} with {adj} energy. The band's {N}-hour concert in {Y2} is {legacydesc}.",
       ],
       genres: ["bread-rock", "experimental elevator", "sideways jazz", "mango pop", "void ambient", "filing-cabinet techno", "reactor noise"],
       singles: ["The Breadening", "Sideways (feat. Nobody)", "Mango Pipeline", "Please Panic", "Horizontal Logistics", "The Void Called"],
@@ -166,6 +174,7 @@ const CORPUS = {
         "{Wc} is home to {employees} people, one {landmark}, and a {festival} that has gotten {adj} every year since {Y}. The town motto is \"{quote}\".",
         "{Wc} has {employees} residents, one {landmark}, and a {festival} that has been {adj} since {Y}. The mayor, {Founder2}, runs things from a {adj} office above the bank.",
         "Welcome to {Wc}, {Country}: population {employees}, patience {N}. Founded in {Y} by {Founder}, the town has been {adj} about it ever since. Local landmark: {landmark}.",
+        "{Wc} has one traffic light, a {landmark}, and {employees} people who all know each other's {adj} business. Founded in {Y}; the {festival} handles the rest.",
       ],
       landmarks: ["a bread museum that is just bread", "the world's largest filing cabinet", "a statue of a fax machine", "one (1) mango pipeline", "the original sidewaysloading port"],
       festivals: ["Loaf Festival", "Sideways Days", "The Annual Objection", "Mango Parade", "Please Panic Week"],
@@ -180,6 +189,7 @@ const CORPUS = {
         "{Wc} began in {Y} as a {adj} side project and became the {feature} tool that {Country} never asked for. The maintainers defend the {feature} as \"a feature\".",
         "{Wc} is the {adj} tool that {feature} — and yes, it does that too. Released in {Y} by {Studio}, it runs on {plat} and judges {N}% of {Country}'s machines.",
         "If your {market} crashes, {Wc} was probably involved. The {Y} release introduced {feature} and removed {N} bugs, {N2} of which were features.",
+        "{Wc} does exactly one thing: {feature}. It does that thing to {N} users' expense, runs on {plat}, and every regulation about it has {respout}.",
       ],
       features: ["a package manager that argues with you", "a window manager powered by pure spite", "a filesystem that remembers what you did", "sideways clipboard support", "a boot sound with plot"],
       plats: ["x86_64", "the family computer", "a ThinkPad that remembers", "whatever your cousin compiled", "the void (experimental)"],
@@ -194,6 +204,7 @@ const CORPUS = {
         "In {Y}, {platform} user {Crackpot} posted {event}. Within days, {Wc} had {N} followers, {N2} imitators, and one very confused lawyer.",
         "Nobody planned {Wc}. It started in {Y} on {platform}, got {employees} people invested, and never explained itself. {Mag} called it \"{quote}\"; {Crackpot} called it Tuesday.",
         "{Wc} peaked in {Y}, survived {N} news cycles, and is now {employees} people's entire personality. Historians still argue about its origins, badly.",
+        "{Wc} was born in {Y}, peaked in {N2} hours, and now {employees} people use it as a personality. {Crackpot} takes credit; {Mag} takes notes.",
       ],
       platforms: ["a forum nobody remembers", "a now-deleted post", "the void", "a group chat that got leaked", "3am tumblr", "a wiki that argues with itself"],
       sections: ["history", "popular", "controversy", "seealso"],
@@ -205,6 +216,7 @@ const CORPUS = {
         "Every {date}, the people of {City} celebrate {Wc} by {tradition}. Officials insist it is {adj}; historians insist it got out of hand in {Y}.",
         "On {date}, {Country} observes {Wc} by {tradition}. The tradition dates to {Y} and has been {adj} ever since — officials blame {Founder}, historians blame {disaster}.",
         "{Wc} is that rare holiday: {adj}, {Country}-wide, and impossible to opt out of. Since {Y} the observance has included {tradition} and one very formal objection.",
+        "On {date}, {Country} observes {Wc} by {tradition} and pretends it has always been this way. Records from {Y} are unclear, mostly because {disaster}.",
       ],
       traditions: ["throwing bread at each other", "a moment of silence for the CEO (missing)", "filing formal objections", "sideways gift exchange", "lighting one (1) mango"],
       sections: ["history", "etymology", "controversy", "seealso"],
@@ -216,6 +228,7 @@ const CORPUS = {
         "Since {Y}, {Wc} has operated out of {City} with {N} known members. Initiates must {ritual} before learning the truth: {quote}.",
         "Nobody joins {Wc} on purpose. The {adj} society recruits from {University} alumni, requires {ritual}, and has {N} members who all insist it has {N2} members.",
         "{Wc} keeps {N} known chapters, one {City} safehouse, and a {adj} reputation the local chamber of commerce would rather not discuss. Founded in {Y}; {deny}.",
+        "{Wc} meets in {City}, requires {ritual}, and denies everything. Membership: {N} confirmed, {N2} rumored, {N3} definitely a raccoon in a trenchcoat.",
       ],
       rituals: ["sign a form in blood-colored ink", "memorize the entire filing code", "complete a maze without touching a tripwire", "beat the bread boss on hard", "swap their tophat for a lesser one"],
       deny: ["the denial was filed as exhibit A", "the denial itself is a membership requirement", "they denied it twice, which is one more than innocent"],
@@ -229,6 +242,7 @@ const CORPUS = {
         "The {Wc} kitchen appliance debuted in {Y} as a {adj} solution to a problem nobody had. It {f3desc}, and buyers {mood}.",
         "The {Wc} has been {adj} since {Y}. Manufactured by {Other}, it features {feature} and a warranty that expires the moment you need it.",
         "Every {City} kitchen has one {Wc}, working or not. {Other} has shipped {N} units since {Y} and recalled {N2} of them per quarter, {mood}.",
+        "The {Wc} won {N} awards nobody asked for. Manufactured by {Other} since {Y}, it {f3desc} and {mood} — simultaneously.",
       ],
       features: ["one (1) mango pipeline", "a display that only shows the weather in Void City", "a slot for sidewaysloading toast", "a panic button", "crumb recovery technology"],
       sections: ["history", "safety", "controversy", "seealso"],
@@ -240,6 +254,7 @@ const CORPUS = {
         "{Wc} opened its doors in {Y} with {N} students and one {mascot}. It has since become the {adj} school that {Country} warns its other schools about.",
         "{Wc} admits {employees} students, employs {Founder} as its most {adj} faculty member, and its mascot — {mascot} — has never won a game. Founded in {Y} in {City}.",
         "Parents send their kids to {Wc} for the {adj} reputation; the kids stay for {event}. The {Y} motto, \"{quote}\", still hangs in the hallway, crooked.",
+        "{Wc} ranks in the top {N} schools in {Country}, a list with {N2} entries. Founded in {Y} by {Founder}; the {mascot} mascot has seen things.",
       ],
       mascots: ["a mascot that is just a filing cabinet with googly eyes", "the Bread Knight", "a taxidermied fax machine", "an honor-bound pigeon", "obj, but only in spirit"],
       sections: ["history", "criticism", "controversy", "seealso"],
@@ -251,6 +266,7 @@ const CORPUS = {
         "Locals call {Wc} \"{Nick}\". The line connects {endpoint} to {endpoint2} in {N} minutes, {N2} of which are spent {gripe}.",
         "{Wc} moves {employees} people a day between {endpoint} and {endpoint2}. It opened in {Y}, it is {adj}, and it is late — those are the three facts every rider knows.",
         "Board {Wc} at {endpoint}, get off at {endpoint2}, and spend the ride {gripe}. The line has {N} cars, {N2} delay stories, and one {adj} record nobody is proud of.",
+        "{Wc} is {adj}, it is late, and it is the only reason {employees} people {gripe} before 9am. Opened in {Y}, still {adj} about it.",
       ],
       endpoints: ["the void terminus", "Breadsburgh Central", "the mango depot", "Filing District", "Platform 7 (the void's platform)"],
       endpoint2: ["the bread museum stop", "Mango Loop", "Null Street", "the reactor", "Platform 8 (still the void)"],
@@ -289,6 +305,11 @@ const CORPUS = {
           "A {disaster} in {Y2} nearly ended it, but {rescue}.",
           "The survivors reassembled in {City2}, {mood}, and never spoke of the {origobj} again.",
         ],
+        [
+          "By {Y2} the {City} office had {N} employees, {N2} plants, and one {adj} coffee machine that {disaster}.",
+          "The {Y} annual report was {struggle}; the {Y2} report was a napkin.",
+          "Investors described the trajectory as \"{quote}\" and stopped returning calls.",
+        ],
       ],
     },
     products: {
@@ -308,6 +329,11 @@ const CORPUS = {
           "Each {Wc} unit ships with {feature1} and {feature2} as standard; {feature3} costs extra and argues about it.",
           "The {Y} refresh came and went; by then {Wc} had {growth} anyway.",
           "A premium tier, the {Product} Deluxe, exists mainly so {Wc} can say it has a {Product} Deluxe.",
+        ],
+        [
+          "The {Product3} remains the best-selling {Wc} unit of all time, mostly because the {Product} was recalled.",
+          "Bundling the {Addon} with the {Product2} raised ${N}K and {N} eyebrows.",
+          "Every SKU shares one label: \"{prodquote}\".",
         ],
       ],
     },
@@ -334,6 +360,11 @@ const CORPUS = {
           "{Plaintiff} demanded ${N} in damages and an apology on letterhead; {Wc} delivered the letterhead.",
           "The whole affair {casedest}, and everyone involved {respout}.",
         ],
+        [
+          "A {Y2} class-action by {Plaintiff} {casedest} after {N} months of testimony about {disaster}.",
+          "{Wc} responded with \"{statement}\", which {statementout} — and then {response}, which {respout}.",
+          "The {Mag} exposé ended with {N} corrections, {N2} of which corrected the corrections.",
+        ],
       ],
     },
     reception: {
@@ -353,6 +384,11 @@ const CORPUS = {
           "Critics scored it {score}/10; players scored it {N} hours of their lives and one broken save file.",
           "Print editions ran the review under the headline \"{critique}\", which {statementout}.",
           "By {Y3} the consensus had softened to {legacydesc}, mostly because everyone forgot what they were angry about.",
+        ],
+        [
+          "Word of mouth was {fanres}; {Mag} ran a follow-up titled \"{critique}\" that {respout}.",
+          "The {Y2} remaster scored {score}/10 and drew {N} petitions to leave it alone.",
+          "Merch outsold the thing itself {N} to {N2}, a ratio nobody has explained.",
         ],
       ],
     },
@@ -374,6 +410,11 @@ const CORPUS = {
           "{Director} described the process as \"{devquote}\", which {Mag} printed without comment.",
           "The final {N} months were {struggle}; the launch day was {mood}.",
         ],
+        [
+          "{disaster} happened during the {Y} demo, but {Director} called it \"{devquote}\".",
+          "Tools were rewritten {N} times, {N2} of them in a language nobody on the team knew.",
+          "QA found {N} bugs, {N2} of which were declared features while the team was {mood}.",
+        ],
       ],
     },
     gameplay: {
@@ -394,6 +435,11 @@ const CORPUS = {
           "Difficulty options range from {adj} to {adj} — the labels change, the suffering does not.",
           "Secret levels unlock after {N} hours of {hazard}, at which point {modeDesc}.",
         ],
+        [
+          "Difficulty scales from {adj} to {adj}; the tutorial is {hazard} with a smile.",
+          "Players report the {system} system {sysdesc} — after {N} hours, of course.",
+          "A {mode} mode exists for {modeDesc}. It solves nothing.",
+        ],
       ],
     },
     earlylife: {
@@ -412,6 +458,11 @@ const CORPUS = {
           "{Wc} left {City} with {parents}' blessing and one {adj} suitcase.",
           "Admission to {University} came after {schoolevent} and a {N}-page application about {subject}.",
           "Graduation happened in {Y2} — technically, and only technically.",
+        ],
+        [
+          "{Wc} spent {Y} in {City}, where {parents} ran a household of {adj} chaos.",
+          "Report cards from {School} list {schoolevent} and one incident involving {event}.",
+          "The {subject} phase ended at {University}, {uniout}.",
         ],
       ],
     },
@@ -433,6 +484,11 @@ const CORPUS = {
           "Retirement was announced in {Y2} and un-announced {N} days later.",
           "Current projects: one {adj} podcast that {disaster} and a memoir nobody has read.",
         ],
+        [
+          "The {firstjob} years were {firstjobout}; {Mag} later called the whole arc \"{quote}\".",
+          "{breakthrough} changed the trajectory, and {N} people still claim credit.",
+          "Between {Y} and {Y2}, {W} {careerout} — the emails are still unresolved.",
+        ],
       ],
     },
     features: {
@@ -453,6 +509,11 @@ const CORPUS = {
           "The kernel integration was patched {N} times, {patchdesc}.",
           "Support is offered via {response} and a community forum that {respout}.",
         ],
+        [
+          "The {Y2} release added {feature1} and broke {feature2}; users {respout}.",
+          "Under the hood: {kernel} kernel, {N} patches, and a changelog that {disaster}.",
+          "Config files ship with {defaultdesc}; the maintainers {maintainout}.",
+        ],
       ],
     },
     evidence: {
@@ -471,6 +532,11 @@ const CORPUS = {
           "{Crackpot}'s dossier on {Wc} runs {N} pages and cites {evidence1} exactly once.",
           "Independent verification has been promised since {Y2} and remains {legacydesc}.",
           "The theory's only prediction came true {N2} times, to the delight of {Crackpot} and nobody else.",
+        ],
+        [
+          "The {Y} dossier cites {evidence1} {N} times and {evidence2} exactly once.",
+          "{Crackpot} livestreamed the investigation; {N} watched, {N2} laughed, {N3} took notes.",
+          "The theory's Wikipedia page has been edited {N} times today. This is the evidence now.",
         ],
       ],
     },
@@ -492,6 +558,11 @@ const CORPUS = {
           "Leftovers {variant} and reheat best after {N} days in {City} humidity.",
           "The recipe card, filed under {W} in the {City} archive, ends with one instruction: {prepstep2}.",
         ],
+        [
+          "Grandmother's method: {ingredient1}, {ingredient2}, and silence.",
+          "The {Mag} test kitchen {prepstep} for {N} minutes before {prepstep2}.",
+          "Serving suggestion: {variant}; ignore it, everyone does.",
+        ],
       ],
     },
     legacy: {
@@ -508,6 +579,11 @@ const CORPUS = {
         [
           "Competitors responded by {response}, which {respout}. {Wc} did not comment; {Wc} never comments.",
           "In {Y3}, {Mag} ranked it among the {N} most {adj} things {Country} produced — a list that {disaster}.",
+        ],
+        [
+          "Every retrospective since {Y2} reaches the same conclusion: {legacydesc2}.",
+          "Film school courses assign {Wc} as a {disaster}-adjacent case study.",
+          "{Founder} has not commented since {Y3}, which {Mag} calls \"{quote}\".",
         ],
       ],
     },
@@ -526,6 +602,11 @@ const CORPUS = {
           "Musicians have sampled {Wc} {N} times; the {Y2} remix by {Studio} {respout}.",
           "Fan theories about {Wc} outnumber official statements {N} to {N2}, a ratio {Mag} called \"{quote}\".",
         ],
+        [
+          "The {Y2} crossover with {Studio} introduced {Wc} to {N} people; {N2} of them {respout} immediately.",
+          "A fan wiki exists; it is {N} pages longer than this one and {N2} pages wrong.",
+          "Halloween costumes of {Wc} peaked at {N} in {Y3}, then {disaster}.",
+        ],
       ],
     },
     criticism: {
@@ -542,6 +623,11 @@ const CORPUS = {
         [
           "Defenders counter that {Wc} is no worse than {Other}, which {critaction} first.",
           "The backlash reached {City} officials, who responded by {response}, which {respout}.",
+        ],
+        [
+          "The {Y} open letter collected {N} signatures; {N2} were the same person.",
+          "{Plaintiff} called the piece \"{critique}\"; {Wc} called it \"{quote}\", which {statementout}.",
+          "After the {disaster} coverage, {Mag} apologized to {Wc} and then to {City}.",
         ],
       ],
     },
@@ -561,6 +647,11 @@ const CORPUS = {
           "The suit's final tally: ${N} in damages, {N2} appeals, and one {adj} courtroom sketch that {disaster}.",
           "Regulators got involved in {Y3}, {response} — a move that {respout}.",
         ],
+        [
+          "Depositions ran {N} days; {N2} were about bread.",
+          "The {Y3} appeal {casedest} after {N} hours; the court transcript {disaster}.",
+          "{Wc} now settles everything with {legalend}, a policy the lawyers {maintainout}.",
+        ],
       ],
     },
     etymology: {
@@ -579,6 +670,11 @@ const CORPUS = {
           "{Mag} has printed the name {N} times and {spellout} every time.",
           "Official documents prefer {spelling}; unofficial ones prefer chaos.",
         ],
+        [
+          "The {City} dialect still says {spelling}; the {Country} standard does not.",
+          "Trademark filings for the name number {N}, all rejected for {legalissue}.",
+          "Children learn it at {School} from a chalkboard that {disaster}.",
+        ],
       ],
     },
     design: {
@@ -595,6 +691,11 @@ const CORPUS = {
         [
           "Dimensions are {N} by {N2} units; color options are {adj} and also {adj}.",
           "Patent filings for {Wc} number {N}, including {designbit} — all granted, none enforced.",
+        ],
+        [
+          "The {Y} original used {feature1}; the {Y2} redesign kept the {adj} silhouette and {disaster}.",
+          "Ergonomics studies found the {Wc} \"{designbit}\" — the study {respout}.",
+          "Color options: {adj}, {adj}, and one {disaster} prototype.",
         ],
       ],
     },
@@ -613,6 +714,11 @@ const CORPUS = {
           "Regulators require a {adj} notice on every unit; {Other} ships it as a {feature3} instead.",
           "The {Y2} safety review {casedest} after {N} hours, and the report itself {disaster}.",
         ],
+        [
+          "The manual's only illustration is a {adj} triangle and a shrug.",
+          "After {N} incidents, {Other} added {feature2} and a strongly worded warning.",
+          "Certification bodies responded by {response}; the certificate itself {disaster}.",
+        ],
       ],
     },
   },
@@ -623,6 +729,8 @@ const CORPUS = {
     "Bush", "Zum", "Obj", "Jbo", "Glaçir", "Lux", "Evil Lux",
     "xul", "shapey's diary", "The Tophat Clan", "A Guy Named Steve",
     "Nobody (literally)", "Three raccoons in a trenchcoat", "The Board (it was asleep)",
+    "C00LK1DD", "the Mango that gained sentience",
+    "an unpaid intern with a dream", "Obj's evil twin", "Woya (post-sandwich)",
   ],
   companies: [
     "Brain Liquidation Inc.", "Applesoft", "Luxvidia", "Potato Computing",
@@ -630,6 +738,8 @@ const CORPUS = {
     "Silly Systems", "Jensen With His Huang Out Corp.", "Hello Co",
     "Glaçir Financial", "Sidewaysloading Logistics", "Mango Pipeline Industries",
     "Big Clock", "The Filing Cabinet Syndicate", "Pigeon Displacement Corp",
+    "Breadbox Industries", "Horizontal Logistics GmbH", "Panicking Corp",
+    "Tabula Mines Extraction Co", "Wicosoft", "The Bread Union (LLC)",
   ],
   cities: [
     "Tabula Mines, Ontario", "Mochi Springs", "Void City", "Breadsburgh",
@@ -645,10 +755,11 @@ const CORPUS = {
     "PC Gamer", "Famitsu", "Bread Monthly", "The Tabula Times",
     "Journal of Questionable Economics", "Object Weekly", "Nature (the tabloid one)",
     "CPU Monthly", "Mango Enthusiast", "The Filing Cabinet Review",
+    "The Object Daily", "Bread Enthusiast Weekly", "Journal of Sideways Studies", "Mango Monthly",
   ],
   plaintiffs: ["Applesoft", "The Bread Foundation", "a class of confused shareholders", "the state of Nevada", "Pigeons United Local 42", "Big Clock"],
   crackpots: ["Woya", "an anonymous blogger known only as 'truthseeker_1987'", "the Tabula Mines Insiders", "a fax machine that kept sending", "Celsius"],
-  nicknames: ["the Big One", "BLC", "that bread company", "the Liquidator", "Object Inc.", "the thing your dad works at"],
+  nicknames: ["the Big One", "BLC", "that bread company", "the Liquidator", "Object Inc.", "the thing your dad works at", "the loaf that won't leave", "big sideways energy", "the shareholders' mistake", "thing #4"],
   quotes: [
     "a bold strategy, let's see if it pays off",
     "technically legal, spiritually criminal",
@@ -658,6 +769,12 @@ const CORPUS = {
     "an absolute unit of a company",
     "the sideways economy is real",
     "certified classic, unfortunately",
+    "sideways at best, forward at worst",
+    "it technically works, which is worse",
+    "a masterclass in doing too much",
+    "the breadening was just the beginning",
+    "guaranteed to contain at least one idea",
+    "somebody's passion project, and it shows",
   ],
   disaster: [
     "a server room flooded with lukewarm soup",
@@ -667,6 +784,11 @@ const CORPUS = {
     "the bread reserves were found to be crumbs",
     "a shipment of mangoes arrived early and gained sentience",
     "the filing cabinet unionized",
+    "the wifi was replaced with a loaf",
+    "someone read the terms of service out loud",
+    "the roadmap was written on a napkin that got toasted",
+    "a mango gained administrative access",
+    "the backup turned out to also be the production",
   ],
 
   // ---------- see also / categories / misc ----------
@@ -795,6 +917,8 @@ const CORPUS = {
     "Celsius (weather)", "Jbo (lives in the reactor)", "MochiOS",
     "RAGE (filesystem)", "Please panic", "The CEO's whereabouts",
     "Big Clock", "Nobro", "Evil Lux (disambiguation)",
+    "Undo wars", "Talk pages", "The Mango That Gained Sentience", "Horizontal Logistics",
+    "Breadbox", "Panicking (disambiguation)", "The number 8 (does not exist)", "Obj's evil twin",
   ],
   categories: [
     "{W} stubs", "Articles with a vibes-based citation", "Unverified",

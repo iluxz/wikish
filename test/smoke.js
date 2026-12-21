@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js"]
+const src = ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.Article = Article; globalThis.TALK = TALK; globalThis.DOMAIN = DOMAIN;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.Article = Article; globalThis.TALK = TALK; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -138,7 +138,8 @@ for (const w of words) {
   if (fd && fd[1].trim() !== a.infobox.founder) {
     conF.push(`${w}: "${fd[1].trim()}" vs "${a.infobox.founder}"`);
   }
-  const mb = a.lead.match(/manufactured by (.+?)(?: since | in |,|\.)/i);
+  // anchor on " since " (not a bare period) — org names like "Corp." end in dots
+  const mb = a.lead.match(/manufactured by (.+?) since /i);
   if (mb && mb[1].trim() !== a.infobox.founder) {
     conF.push(`${w}: mfr "${mb[1].trim()}" vs "${a.infobox.founder}"`);
   }
@@ -190,10 +191,32 @@ JSON.stringify(DOMAIN.lookup("bread.com")) === JSON.stringify(DOMAIN.lookup("BRE
   ? ok("domain lookup deterministic (case-insensitive)")
   : fail("domain lookup deterministic");
 
+// --- page history: leak-free, deterministic, viewer-aware ---
+const histLeaks = [];
+for (const w of words.slice(0, 20)) {
+  const h = HISTORY.build(w, null);
+  const m = JSON.stringify(h).match(BRACE_RE);
+  if (m) histLeaks.push(`${w}: ${[...new Set(m)].join(",")}`);
+  if (h.revs.length < 3 || !h.revs[0].current) histLeaks.push(`${w}: bad revs`);
+}
+histLeaks.length === 0
+  ? ok("page history (20 words, no leaks, current-first)")
+  : fail("page history", histLeaks.slice(0, 3).join(" | "));
+JSON.stringify(HISTORY.build("bread", null)) === JSON.stringify(HISTORY.build("BREAD", null))
+  ? ok("page history deterministic")
+  : fail("page history deterministic");
+const hv = HISTORY.build("bread", "Niggity");
+hv.revs[0].user === "Niggity"
+  ? ok("page history (viewer owns latest revision)")
+  : fail("page history (viewer owns latest revision)");
+if (!Array.isArray(UPDATES) || UPDATES.length < 10 || !UPDATES[0].v)
+  fail("update log data");
+else ok("update log data (" + UPDATES.length + " entries)");
+
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js", "kerfuffle.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js", "kerfuffle.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });
