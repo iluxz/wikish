@@ -333,9 +333,11 @@ for (const f of fnFiles) {
   });
   if (r.status !== 0) fnFail = f + ": " + (r.stderr || "").trim().split("\n")[0];
 }
-fnFiles.length === 4 && !fnFail
-  ? ok("pages functions import (health/talk/stats/auth)")
-  : fail("pages functions import", fnFail || "expected4, got " + fnFiles.length);
+const EXPECTED_FNS = ["_middleware.js", "health.js", "talk.js", "stats.js", "auth.js"];
+const allPresent = EXPECTED_FNS.every((f) => fnFiles.includes(f));
+allPresent && !fnFail
+  ? ok("pages functions import (" + fnFiles.join(", ") + ")")
+  : fail("pages functions import", fnFail || "missing: " + EXPECTED_FNS.filter((f) => !fnFiles.includes(f)).join(","));
 
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---

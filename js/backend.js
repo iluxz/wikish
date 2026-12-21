@@ -7,9 +7,15 @@ const Backend = (function () {
   let ready = null;
   const TOKEN_KEY = "wikish-cloud-token";
   const TALK_KEY = "wikish-talk-local:";
+  // on github pages (no server of its own) the frontend talks to the
+  // cloudflare backend instead — one shared KV, multiplayer everywhere.
+  // anywhere else (cloudflare pages itself, localhost) = same-origin.
+  const API_BASE = /github\.io$/.test(location.hostname)
+    ? "https://wikish.pages.dev/api"
+    : "api";
 
   function init() {
-    ready = fetch("api/health", { headers: { accept: "application/json" } })
+    ready = fetch(API_BASE + "/health", { headers: { accept: "application/json" } })
       .then((r) => (r.ok ? r.json().then((j) => !!(j && j.ok)).catch(() => false) : false))
       .then((ok) => {
         online = ok;
@@ -46,7 +52,7 @@ const Backend = (function () {
     let server = [];
     if (online) {
       try {
-        const r = await fetch("api/talk?w=" + encodeURIComponent(word));
+        const r = await fetch(API_BASE + "/talk?w=" + encodeURIComponent(word));
         if (r.ok) server = ((await r.json()).messages) || [];
       } catch (e) {}
     }
@@ -63,7 +69,7 @@ const Backend = (function () {
     await whenReady();
     if (online) {
       try {
-        await fetch("api/talk", {
+        await fetch(API_BASE + "/talk", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ w: word, user, text }),
@@ -78,7 +84,7 @@ const Backend = (function () {
     await whenReady();
     if (!online) return null;
     try {
-      const r = await fetch("api/stats?inc=" + encodeURIComponent(counter));
+      const r = await fetch(API_BASE + "/stats?inc=" + encodeURIComponent(counter));
       if (r.ok) return (await r.json())[counter];
     } catch (e) {}
     return null;
@@ -88,7 +94,7 @@ const Backend = (function () {
     await whenReady();
     if (!online) return null;
     try {
-      const r = await fetch("api/stats");
+      const r = await fetch(API_BASE + "/stats");
       if (r.ok) return await r.json();
     } catch (e) {}
     return null;
@@ -101,7 +107,7 @@ const Backend = (function () {
     await whenReady();
     if (!online) return null;
     try {
-      const r = await fetch("api/auth", {
+      const r = await fetch(API_BASE + "/auth", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "login", name, password }),
