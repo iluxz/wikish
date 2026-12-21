@@ -342,6 +342,10 @@
       </table>`;
     drawLogo($("#logo"), ib.logoSeed, ib.color, ib.letter, ib.word);
     drawPhoto($("#photo"), ib.logoSeed, ib.color, art.type);
+    // tab icon = this article's logo (search FNAF, get the F shield)
+    try {
+      setFavicon($("#logo").toDataURL("image/png"));
+    } catch (e) {}
 
     // lead + sections
     let html = "";
@@ -608,6 +612,18 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------- dynamic favicon: the tab icon IS the article's infobox logo ----------
+  function setFavicon(href) {
+    let link = document.getElementById("favicon");
+    if (!link) {
+      link = document.createElement("link");
+      link.id = "favicon";
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.href = href;
+  }
+
   // ---------- local edits (localStorage, your device, forever) ----------
   const EDIT_KEY = "wikish-edits";
   function loadEdits() {
@@ -796,6 +812,7 @@
       hideViewsExcept("landing-view");
       setActiveTab("article");
       currentWord = null;
+      setFavicon("favicon.png");
       const url = new URL(location);
       url.searchParams.delete("q");
       history.replaceState(null, "", url);
