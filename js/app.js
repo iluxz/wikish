@@ -1468,7 +1468,24 @@
     // cloud probe: on cloudflare pages this lights up the real backend;
     // on github pages it404s quietly and everything stays localStorage
     Backend.init().then((ok) => {
-      if (ok) Backend.bumpServer("visits");
+      if (ok) {
+        Backend.bumpServer("visits");
+        // beta purge guard: if the server doesn't know this session anymore,
+        // the local login dies too — everyone meets the gate and re-registers
+        Backend.me().then((r) => {
+          if (r && r.ok === false) {
+            const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+            if (u) {
+              Auth.forget();
+              Auth.set(null);
+              if (window.WikishApp.renderAccountBtn) window.WikishApp.renderAccountBtn();
+              refreshByline();
+              if (window.WikishApp.syncGate) window.WikishApp.syncGate();
+              toast("beta purge: the old accounts are gone. create a fresh one — the names are open again.");
+            }
+          }
+        });
+      }
     });
 
     // login gate — polite popup, the whole site is locked until sign-in.

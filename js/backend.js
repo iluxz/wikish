@@ -149,6 +149,26 @@ const Backend = (function () {
     }
   }
 
+  // ask the server if this session still exists. after a beta purge the
+  // server says no → the local session dies too, everyone meets the gate
+  // again and makes a fresh account. null = network unknown, hands off.
+  async function me() {
+    await whenReady();
+    if (!online) return null;
+    let token = "";
+    try {
+      token = localStorage.getItem(TOKEN_KEY) || "";
+    } catch (e) {}
+    if (!token) return { ok: false };
+    try {
+      const r = await fetch(API_BASE + "/auth?token=" + encodeURIComponent(token));
+      if (r.ok) return await r.json();
+      return { ok: false };
+    } catch (e) {
+      return null;
+    }
+  }
+
   return {
     init,
     whenReady,
@@ -157,6 +177,7 @@ const Backend = (function () {
     bumpServer,
     getGlobalStats,
     account,
+    me,
     get online() {
       return online;
     },
