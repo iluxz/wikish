@@ -394,25 +394,36 @@
 
     // infobox
     const ib = art.infobox;
+    // infobox rows: presets bring their own real-info rows, everyone else
+    // gets the standard corporate set + type extras
+    const baseRows = ib.presetRows
+      ? ib.presetRows
+      : [
+          ["Type", ib.type],
+          ["Founded", String(ib.founded)],
+          ["Founder(s)", ib.founder],
+          ["Headquarters", ib.hq],
+          ["CEO", ib.ceo],
+          ["Revenue", ib.revenue],
+          ["Employees", ib.employees.toLocaleString()],
+        ];
+    const midRows = ib.presetRows ? [] : ib.extras || [];
+    const endRows = ib.presetRows ? [] : [["Fate", ib.fate]];
+    const rowHtml = (arr) =>
+      arr
+        .map((r) => `<tr><th>${escapeHtml(String(r[0]))}</th><td>${escapeHtml(String(r[1]))}</td></tr>`)
+        .join("");
     $("#infobox").innerHTML = `
       <table class="ib-table">
         <tr><td colspan="2" class="ib-logo"><canvas id="logo" width="140" height="140"></canvas></td></tr>
         <tr><td colspan="2" class="ib-photo"><canvas id="photo" width="244" height="140"></canvas><div class="ib-caption">${escapeHtml(ib.photoCaption || "")}</div></td></tr>
-        <tr><th>Type</th><td>${ib.type}</td></tr>
-        <tr><th>Founded</th><td>${ib.founded}</td></tr>
-        <tr><th>Founder(s)</th><td>${escapeHtml(ib.founder)}</td></tr>
-        <tr><th>Headquarters</th><td>${escapeHtml(ib.hq)}</td></tr>
-        <tr><th>CEO</th><td>${escapeHtml(ib.ceo)}</td></tr>
-        <tr><th>Revenue</th><td>${ib.revenue}</td></tr>
-        <tr><th>Employees</th><td>${ib.employees.toLocaleString()}</td></tr>
-        ${(ib.extras || [])
-          .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`)
-          .join("")}
-        <tr><th>Fate</th><td>${escapeHtml(ib.fate)}</td></tr>
+        ${rowHtml(baseRows)}
+        ${rowHtml(midRows)}
+        ${rowHtml(endRows)}
         <tr><th>Website</th><td><a href="#">${escapeHtml(ib.website)}</a></td></tr>
       </table>`;
     drawLogo($("#logo"), ib.logoSeed, ib.color, ib.letter, ib.word);
-    drawPhoto($("#photo"), ib.logoSeed, ib.color, art.type);
+    drawPhoto($("#photo"), ib.logoSeed, ib.color, art.presetPhoto || art.type);
     // tab icon = this article's logo, background removed (transparent mode)
     try {
       const fav = document.createElement("canvas");
@@ -429,6 +440,9 @@
         `<a href="?q=${encodeURIComponent(word)}">return to the latest</a></div>`;
     }
     if (art.banner) html += `<div class="mstab">${escapeHtml(art.banner)}</div>`;
+    if (art.isPreset) {
+      html += `<div class="mstab preset-note">📋 preset article — hand-written facts, cursed presentation. the generator had nothing to do with this one.</div>`;
+    }
     if (art.hatnote) html += `<p class="hatnote">${art.hatnote}</p>`;
     html += `<p class="pron">${escapeHtml(art.pron)}</p>`;
     html += `<p class="lead">${art.lead}</p>`;
@@ -449,7 +463,8 @@
     // build toc as a string first — #toc only exists once #content is set
     html += `<div id="toc"><div class="toc-title">Contents</div><ol>${tocItems.join("")}</ol></div>`;
     // song player: the article makes its own beats (click = user-initiated audio)
-    if (art.type === "song") {
+    // presets keep their real-info dignity — no surprise soundtracks
+    if (art.type === "song" && !art.isPreset) {
       const sm = SONG.meta(word);
       html +=
         `<div class="songplayer">` +

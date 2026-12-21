@@ -332,21 +332,42 @@ const Article = (function () {
     const extra = { type, w, pron, facts };
     const sections = [];
 
-    // type-specific lead (string, or array of variants — rng picks one)
-    const leadTpl = isMash
-      ? rng.pick(CORPUS.mashleads)
-      : Array.isArray(type.lead)
-        ? rng.pick(type.lead)
-        : type.lead;
-    const lead = fill(leadTpl, w, rng, extra);
+    // preset: hand-written real-information article (objbox, haydee, ...)
+    const presetKey =
+      typeof PRESETS !== "undefined" && PRESETS[w]
+        ? w
+        : typeof PRESETS !== "undefined" &&
+            typeof PRESET_ALIASES !== "undefined" &&
+            PRESET_ALIASES[w] &&
+            PRESETS[PRESET_ALIASES[w]]
+          ? PRESET_ALIASES[w]
+          : null;
+    const preset = presetKey ? PRESETS[presetKey] : null;
 
-    for (const sid of type.sections) {
-      if (CORPUS.sections[sid]) {
-        const def = CORPUS.sections[sid];
-        sections.push({
-          title: def.title,
-          html: paras(def.paras, w, rng, extra),
-        });
+    let lead;
+    if (preset) {
+      // hand-written prose wins; furniture (see also/refs/categories) still generated
+      lead = preset.lead;
+      for (const s of preset.sections) {
+        sections.push({ title: s.title, html: s.paras.map((p) => "<p>" + p + "</p>") });
+      }
+    } else {
+      // type-specific lead (string, or array of variants — rng picks one)
+      const leadTpl = isMash
+        ? rng.pick(CORPUS.mashleads)
+        : Array.isArray(type.lead)
+          ? rng.pick(type.lead)
+          : type.lead;
+      lead = fill(leadTpl, w, rng, extra);
+
+      for (const sid of type.sections) {
+        if (CORPUS.sections[sid]) {
+          const def = CORPUS.sections[sid];
+          sections.push({
+            title: def.title,
+            html: paras(def.paras, w, rng, extra),
+          });
+        }
       }
     }
 
@@ -429,6 +450,7 @@ const Article = (function () {
     // actually IS (a band shows members/label, a transit line shows
     // termini/ridership), built from the same facts as the prose
     const extras = [];
+    if (!preset) {
     const ex = (k, v) => {
       if (v != null && v !== "") extras.push([k, String(v)]);
     };
@@ -525,13 +547,14 @@ const Article = (function () {
         ex("Key person", facts.Founder2);
         ex("Nickname", facts.Nick);
     }
+    }
 
     // infobox — built from the SAME facts as the prose
     const infobox = {
       logoSeed: rng.seed,
       letter: title.charAt(0),
       word: w.split(" ")[0],
-      type: TYPE_LABEL[type.id] || "Corporation",
+      type: preset ? preset.kind : TYPE_LABEL[type.id] || "Corporation",
       founded: year,
       fate,
       hq: facts.City2,
@@ -545,26 +568,31 @@ const Article = (function () {
         rng.pick([".com", ".inc", ".net", ".bread"]),
       color: rng.int(0, 360),
       num: rng.int(1, 99),
-      photoCaption: fill(
-        rng.pick([
-          "The {Wc} {City} offices, {Y2}.",
-          "Founder {Founder} in {Y}.",
-          "Artists' impression of {Wc}; the real thing {disaster}.",
-          "{Wc} as it appeared in {Y}, before {disaster}.",
-          "The {Wc} in its natural habitat: {City}.",
-          "A {Wc} enthusiast in the wild, {City}.",
-        ]),
-        w,
-        rng,
-        extra
-      ),
+      photoCaption: preset
+        ? "The subject of this article, photographed under questionable lighting."
+        : fill(
+            rng.pick([
+              "The {Wc} {City} offices, {Y2}.",
+              "Founder {Founder} in {Y}.",
+              "Artists' impression of {Wc}; the real thing {disaster}.",
+              "{Wc} as it appeared in {Y}, before {disaster}.",
+              "The {Wc} in its natural habitat: {City}.",
+              "A {Wc} enthusiast in the wild, {City}.",
+            ]),
+            w,
+            rng,
+            extra
+          ),
       extras,
     };
+    if (preset) infobox.presetRows = preset.info;
 
     return {
       word: w,
       title,
       type: type.id,
+      isPreset: !!preset,
+      presetPhoto: preset ? preset.photo : null,
       lead,
       sections,
       infobox,

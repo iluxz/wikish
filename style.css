@@ -1197,6 +1197,18 @@ body.gate-locked { overflow: hidden; }
   border-left-color: #ff6b6b;
   color: #e8eaed;
 }
+.mstab.preset-note {
+  background: #eaf3ff;
+  border-color: #b8d4f0;
+  border-left-color: #36c;
+  color: #202122;
+}
+[data-theme="dark"] .mstab.preset-note {
+  background: #1a2a3a;
+  border-color: #2a4a6a;
+  border-left-color: #7aa2f7;
+  color: #e8eaed;
+}
 [data-theme="dark"] .hatnote { color: #9aa0a6; }
 [data-theme="dark"] .stubbox {
   background: #202327;

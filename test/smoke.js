@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js"]
+const src = ["prng.js", "corpus.js", "presets.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.Article = Article; globalThis.TALK = TALK; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.TALK = TALK; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -257,10 +257,37 @@ const songArt = (function () {
 })();
 songArt ? ok("song article reachable (" + songArt + ")") : fail("song article reachable", "no candidate hashed to song");
 
+// --- presets: real-info hand-written articles ---
+const PRESET_KEYS = ["objbox", "haydee", "wikish", "wikipedia", "chatgpt", "opencode", "opencode jr", "edith"];
+const presetIssues = [];
+for (const k of PRESET_KEYS) {
+  const p = PRESETS[k];
+  if (!p || !p.lead || !p.sections || p.sections.length < 3 || !p.info || !p.info.length) {
+    presetIssues.push(k + ": incomplete");
+    continue;
+  }
+  const a = Article.build(k);
+  if (!a.isPreset) presetIssues.push(k + ": not detected as preset");
+  if (a.lead !== p.lead) presetIssues.push(k + ": lead mismatch");
+  if (!a.infobox.presetRows) presetIssues.push(k + ": no presetRows");
+  if (a.sections[0].title !== p.sections[0].title) presetIssues.push(k + ": section mismatch");
+  const m = JSON.stringify(a).match(BRACE_RE);
+  if (m) presetIssues.push(k + ": leaks " + [...new Set(m)].join(","));
+}
+presetIssues.length === 0
+  ? ok("presets (" + PRESET_KEYS.length + " articles, hand-written leads, no leaks)")
+  : fail("presets", presetIssues.slice(0, 4).join(" | "));
+Article.build("chat gpt").isPreset && Article.build("the cube").isPreset
+  ? ok("preset aliases (chat gpt, the cube)")
+  : fail("preset aliases");
+JSON.stringify(Article.build("haydee")) === JSON.stringify(Article.build("HAYDEE"))
+  ? ok("preset deterministic")
+  : fail("preset deterministic");
+
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });
