@@ -39,7 +39,7 @@ const UPDATES = [
     date: "2026-12-21",
     title: "presets + it declares itself real",
     items: [
-      "9 hand-written real-info presets: objbox, haydee, horse (with actual video evidence), wikish, wikipedia, chatgpt, opencode, opencode jr, edith",
+      "9 hand-written real-info presets: objbox, haydee, horse (with actual video evidence), wikish, wikipedia, chatgpt, opencode, opencode jr, edith — plus Brilliant (!! chess, GothamChess evidence)",
       "the wikish page glazes itself, then glitches out with WIKI ×500",
       "official status: 'A real wiki (professionally speaking)'",
       "aliases: chat gpt, cube, wiki → the right preset",

@@ -263,7 +263,7 @@ gifStyles.size >= 4
   : fail("gif styles vary", gifStyles.size + "/6");
 
 // --- presets: real-info hand-written articles ---
-const PRESET_KEYS = ["objbox", "haydee", "horse", "wikish", "wikipedia", "chatgpt", "opencode", "opencode jr", "edith"];
+const PRESET_KEYS = ["objbox", "haydee", "horse", "brilliant", "wikish", "wikipedia", "chatgpt", "opencode", "opencode jr", "edith"];
 const presetIssues = [];
 for (const k of PRESET_KEYS) {
   const p = PRESETS[k];
@@ -289,6 +289,13 @@ const horseArt = Article.build("horse");
 horseArt.sections[0].html.join("").includes("<video") && horseArt.sections[0].html.join("").includes("horse.mp4")
   ? ok("horse preset embeds the video evidence")
   : fail("horse preset video embed");
+const brillArt = Article.build("brilliant");
+brillArt.sections[0].html.join("").includes("<video") && brillArt.sections[0].html.join("").includes("brilliant.mp4")
+  ? ok("brilliant preset embeds the video evidence")
+  : fail("brilliant preset video embed");
+Article.build("chess brilliant").isPreset && Article.build("brilliant!!").isPreset
+  ? ok("brilliant aliases (chess brilliant, brilliant!!)")
+  : fail("brilliant aliases");
 JSON.stringify(Article.build("haydee")) === JSON.stringify(Article.build("HAYDEE"))
   ? ok("preset deterministic")
   : fail("preset deterministic");

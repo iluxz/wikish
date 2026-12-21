@@ -136,6 +136,54 @@ const PRESETS = {
     ],
   },
 
+  brilliant: {
+    photo: "software",
+    kind: "Chess annotation (!!)",
+    lead:
+      "A brilliant move — notated !! in chess — is a move so strong that two exclamation marks are required by the unwritten laws of chess annotation: objectively best, usually sacrificial, and guaranteed to make your opponent re-evaluate several life choices. The ! / !! / ? / ?? symbol set has been standard in print chess for well over a century, long before engines had opinions; chess.com's Game Review turned the teal \"Brilliant!!\" badge into a precision dopamine delivery system, and GothamChess turned smashing the center into a meme. Video evidence is attached below.",
+    info: [
+      ["Type", "Chess annotation"],
+      ["Symbol", "!! (and its shy cousin !)"],
+      ["Also known as", "the teal badge, \"BRILLIANT!!\""],
+      ["Origin", "standard chess notation (pre-computer)"],
+      ["Popularized as content", "chess.com Game Review"],
+      ["Engine requirement", "yes, plus a sacrifice allegedly"],
+      ["Video evidence", "\"Smash The Center, BRILLIANT\""],
+      ["Clip length", "9 seconds"],
+      ["Dopamine", "clinical"],
+    ],
+    sections: [
+      {
+        title: "Video evidence",
+        paras: [
+          '<div class="vidbox"><video controls preload="metadata" src="media/brilliant.mp4"></video><div class="vid-cap">video evidence: "Smash The Center, BRILLIANT @GothamChess clip meme" by CjLuvsChess113 (9s · has audio, as all evidence should)</div></div>',
+          "Nine seconds of pure center-smashing, entered into the record as Exhibit !!. The clip is admissible in every jurisdiction, including the ones that play fischer random. It demonstrates the two universal constants of brilliant-move culture: the yell, and the badge.",
+        ],
+      },
+      {
+        title: "The notation",
+        paras: [
+          "In chess annotation, ! marks a good move and !! marks a brilliant one; ? is a mistake, ?? a blunder, ?! dubious, and !? interesting — a full alphabet of judgment that has been standard in chess literature for well over a century, predating every engine that later adopted the same symbols with considerably more confidence.",
+          "No federation officially governs the exclamation mark. The only enforcing body is your opponent's tilt and, more recently, an evaluation bar that goes teal at exactly the right moment. Players have been accused of pre-moving their way into !! and of seeing !! where the engine saw a quiet pawn move.",
+        ],
+      },
+      {
+        title: "The chess.com era",
+        paras: [
+          "Game Review sorted every move into a ladder — brilliant, great, good, inaccuracy, mistake, blunder — and the Brilliant tier arrives with an animation, a sound, and a teal !! that has been the subject of more clips than the actual game. The badge reportedly requires the engine's top choice, usually involving a sacrifice, which critics call rigorous and fans call \"the point\".",
+          "The badge has been accused of inflation — handing out brilliance the way schools hand out pizza parties — but its defenders note that the alternative is a world where nobody gets to feel like a grandmaster for eight seconds. Both sides agree on one thing: you screenshot it immediately.",
+        ],
+      },
+      {
+        title: "In culture",
+        paras: [
+          "GothamChess made \"SMASH THE CENTER!\" a catchphrase aggressive enough to become a meme on its own — the attached clip is the natural !!-adjacent content: nine seconds of center pawn violence and commentary volume exceeding safe limits.",
+          "Meanwhile r/anarchychess has produced the canonical response taxonomy — \"Google en passant\", \"Holy hell!\", \"New response just dropped\" — and treats every !! badge as both achievement and irony. The move is brilliant. The discourse around it is also, in its own way, !!.",
+        ],
+      },
+    ],
+  },
+
   wikish: {
     photo: "software",
     kind: "Fake wiki generator",
@@ -441,4 +489,6 @@ const PRESET_ALIASES = {
   opencodejr: "opencode jr",
   "opencode-jr": "opencode jr",
   wiki: "wikipedia",
+  "brilliant!!": "brilliant",
+  "chess brilliant": "brilliant",
 };
