@@ -31,7 +31,7 @@ const Avatars = (function () {
     {
       id: "brilliant",
       name: "brilliant",
-      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="64" fill="#14161a"/><path d="M64 20 L76 52 L110 54 L83 75 L93 108 L64 89 L35 108 L45 75 L18 54 L52 52 Z" fill="#ffcf3f"/></svg>',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="64" fill="#22c5e0"/><g fill="#fff"><rect x="39" y="24" width="15" height="50" rx="7.5"/><circle cx="46.5" cy="92" r="9.5"/><rect x="74" y="24" width="15" height="50" rx="7.5"/><circle cx="81.5" cy="92" r="9.5"/></g></svg>',
     },
     {
       id: "void",
@@ -230,8 +230,30 @@ const Avatars = (function () {
     return res;
   }
 
+  // best-effort nudity filter, mirrored server-side in functions/api/avatar.js
+  // (the server decodes the PNG too, so direct API posts can't skip it).
+  // classic RGB skin rule — crude, false-positives on toast, better than nothing.
+  const SKIN_MAX = 0.45;
+  function skinRatio(ctx, w, h) {
+    const d = ctx.getImageData(0, 0, w, h).data;
+    let skin = 0;
+    let total = 0;
+    for (let i = 0; i < d.length; i += 4) { // every pixel, 128px = tiny
+      if (d[i + 3] < 128) continue;
+      const r = d[i];
+      const g = d[i + 1];
+      const b = d[i + 2];
+      total++;
+      const max = r > g ? (r > b ? r : b) : g > b ? g : b;
+      const min = r < g ? (r < b ? r : b) : g < b ? g : b;
+      if (r > 95 && g > 40 && b > 20 && max - min > 15 && Math.abs(r - g) > 15 && r > g && r > b) skin++;
+    }
+    return total ? skin / total : 0;
+  }
+
   // shrink an uploaded image to a 128px square (cover crop) → data URL.
-  // webp where supported (tiny), png fallback (honest).
+  // PNG on purpose: the server decodes it for the skin filter (webp would
+  // need a real decoder over there). webp would be smaller but blind.
   function fileToRecord(file) {
     return new Promise((resolve, reject) => {
       if (!file || !/^image\//.test(file.type || "")) {
@@ -253,17 +275,21 @@ const Avatars = (function () {
           const dw = img.width * s;
           const dh = img.height * s;
           ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+          const ratio = skinRatio(ctx, size, size);
+          if (ratio > SKIN_MAX) {
+            reject(
+              new Error(
+                "our skin detector says no (" +
+                  Math.round(ratio * 100) +
+                  "% skin). it's crude, it once rejected a toast, but it's what we've got."
+              )
+            );
+            return;
+          }
           let url = "";
           try {
-            url = c.toDataURL("image/webp", 0.85);
+            url = c.toDataURL("image/png");
           } catch (e) {}
-          if (!url || url.indexOf("data:image/webp") !== 0) {
-            try {
-              url = c.toDataURL("image/png");
-            } catch (e) {
-              url = "";
-            }
-          }
           if (!url) {
             reject(new Error("your browser refused to export the image"));
             return;

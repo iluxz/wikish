@@ -325,7 +325,7 @@ for (const f of fnFiles) {
   });
   if (r.status !== 0) fnFail = f + ": " + (r.stderr || "").trim().split("\n")[0];
 }
-const EXPECTED_FNS = ["_middleware.js", "health.js", "talk.js", "stats.js", "auth.js", "avatar.js"];
+const EXPECTED_FNS = ["_middleware.js", "health.js", "talk.js", "stats.js", "auth.js", "avatar.js", "users.js"];
 const allPresent = EXPECTED_FNS.every((f) => fnFiles.includes(f));
 allPresent && !fnFail
   ? ok("pages functions import (" + fnFiles.join(", ") + ")")
@@ -354,6 +354,31 @@ beAv ? ok("backend client avatar API (get + token POST)") : fail("backend client
 const authSrc = fs.readFileSync(path.join(__dirname, "..", "js", "auth.js"), "utf8");
 authSrc.includes("renderPfpPicker") && authSrc.includes("pfp-file") === false ? ok("auth pfp picker wired (grid + upload)") : fail("auth pfp picker wired");
 authSrc.includes("Avatars.draw(") ? ok("auth draws avatars via Avatars") : fail("auth draws avatars via Avatars");
+
+// --- skin filter: client AND server both count skin pixels ---
+const avSrc = fs.readFileSync(path.join(__dirname, "..", "js", "avatars.js"), "utf8");
+avSrc.includes("function skinRatio") && avSrc.includes("SKIN_MAX = 0.45") && avSrc.includes('toDataURL("image/png")')
+  ? ok("skin filter client-side (ratio + PNG export)")
+  : fail("skin filter client-side");
+avFn.includes("async function pngSkinRatio") && avFn.includes("DecompressionStream") && avFn.includes("SKIN_MAX = 0.45") && avFn.includes("Paeth")
+  ? ok("skin filter server-side (PNG decode + unfilter + same threshold)")
+  : fail("skin filter server-side");
+avFn.includes("/^data:image\\/png;base64,") ? ok("server accepts PNG uploads only (decodable)") : fail("server img regex");
+const bril = Avatars.PRESETS.find((p) => p.id === "brilliant");
+bril && bril.svg && bril.svg.includes("22c5e0") && (bril.svg.match(/#fff/g) || []).length >= 1 && bril.svg.includes("circle")
+  ? ok("brilliant preset = cyan bg + white exclamation marks")
+  : fail("brilliant preset art");
+
+// --- user lookup: directory endpoint + view ---
+const usFn = fs.readFileSync(path.join(fnDir, "users.js"), "utf8");
+usFn.includes('prefix: "user:"') && usFn.includes("onRequestGet")
+  ? ok("users endpoint (public KV list, name + since only)")
+  : fail("users endpoint");
+beSrc.includes("async function getUsers") ? ok("backend client getUsers") : fail("backend client getUsers");
+const appSrc = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
+appSrc.includes("function showUsers") && appSrc.includes("users-link") && appSrc.includes("/^user:/i.test(word)")
+  ? ok("user lookup view + footer link + User: search prefix")
+  : fail("user lookup view");
 
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---

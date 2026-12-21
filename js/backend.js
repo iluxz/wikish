@@ -205,6 +205,17 @@ const Backend = (function () {
     }
   }
 
+  // ---------- user directory: find each other ----------
+  async function getUsers() {
+    await whenReady();
+    if (!online) return null;
+    try {
+      const r = await fetch(API_BASE + "/users");
+      if (r.ok) return await r.json();
+    } catch (e) {}
+    return null;
+  }
+
   return {
     init,
     whenReady,
@@ -216,6 +227,7 @@ const Backend = (function () {
     me,
     getAvatar,
     setAvatar,
+    getUsers,
     get online() {
       return online;
     },

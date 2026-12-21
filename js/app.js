@@ -10,7 +10,7 @@
 
   // every view in #page, and the one helper that hides all the others —
   // settings, login and the article all fight over the same space
-  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "quiz-view", "talk-view", "edit-view", "user-view", "admin-view"];
+  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "users-view", "quiz-view", "talk-view", "edit-view", "user-view", "admin-view"];
   function hideViewsExcept(id) {
     VIEWS.forEach((v) => {
       const el = document.getElementById(v);
@@ -721,6 +721,11 @@
     if (!word) return;
     if (/^admin:/i.test(word)) {
       openAdmin(word);
+      return;
+    }
+    // User:foo — the wiki way to look someone up (footer has the directory)
+    if (/^user:/i.test(word)) {
+      showUser(word.replace(/^user:\s*/i, ""));
       return;
     }
     bumpStat("searches");
@@ -1435,6 +1440,65 @@
     setActiveTab("article");
   }
 
+  // ---------- user lookup (footer): find each other ----------
+  let userDir = [];
+
+  function userRowHtml(name, since) {
+    return (
+      `<button type="button" class="user-row" data-user="${escapeHtml(name)}">` +
+      `<canvas width="24" height="24" data-av-name="${escapeHtml(name)}"></canvas>` +
+      `<span class="user-row-name">${escapeHtml(name)}</span>` +
+      `<span class="user-row-since">member since ${escapeHtml(since || "the beginning of time")}</span>` +
+      `</button>`
+    );
+  }
+
+  function renderUserList(q) {
+    const box = document.getElementById("user-list");
+    if (!box) return;
+    const query = String(q || "").toLowerCase().trim();
+    const hits = userDir.filter((u) => u.name.toLowerCase().indexOf(query) >= 0);
+    if (!hits.length) {
+      box.innerHTML = query
+        ? `<p class="talk-empty">no account named “${escapeHtml(q)}” — but their page exists anyway. this is a wiki: pages appear when you believe in them.</p>` +
+          `<button type="button" class="user-row" id="user-fake-open"><span class="user-row-name">view User:${escapeHtml(q)} anyway →</span></button>`
+        : '<p class="talk-empty">nobody has registered yet. the cloud is quiet. the void is louder.</p>';
+      const fake = document.getElementById("user-fake-open");
+      if (fake) fake.addEventListener("click", () => showUser(q));
+      return;
+    }
+    box.innerHTML = hits.map((u) => userRowHtml(u.name, u.since)).join("");
+    box.querySelectorAll(".user-row").forEach((b) =>
+      b.addEventListener("click", () => showUser(b.dataset.user))
+    );
+    Avatars.paintAll(box);
+  }
+
+  async function showUsers() {
+    const html =
+      "<h1>User lookup</h1>" +
+      '<p class="domain-sub">every account on wikish, straight from the cloud. click one to inspect them. typing a name that does not exist still works — this is a wiki, pages appear when you believe in them.</p>' +
+      '<div class="talk-comment"><input id="users-filter-input" type="text" placeholder="filter by name, or type one and hit enter to visit"></div>' +
+      '<div class="user-list" id="user-list"><p class="talk-empty">knocking on the cloud…</p></div>';
+    document.getElementById("users-view").innerHTML = html;
+    hideViewsExcept("users-view");
+    kerfCheck();
+    window.scrollTo(0, 0);
+    const box = document.getElementById("users-filter-input");
+    box.addEventListener("input", () => renderUserList(box.value));
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const v = box.value.trim();
+        if (v) showUser(v);
+      }
+    });
+    const res = typeof Backend !== "undefined" && Backend.getUsers ? await Backend.getUsers() : null;
+    userDir = res && res.users ? res.users : [];
+    renderUserList(box.value);
+    if (!res) toast("the cloud did not answer — showing nobody. offline mode strikes again.");
+  }
+
   function randomWord() {
     const rng = PRNG.makeRng(String(Date.now()));
     const a = ["bread", "filing", "mango", "void", "sideways", "liquidation", "tophat", "reactor", "objection", "pixel", "cursed", "bureau", "loaf", "fax", "hostile"];
@@ -1605,7 +1669,7 @@
         const k = t.dataset.tab;
         if (k === "article") {
           // back from settings, login, talk or admin if any is open
-          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "quiz-view"].some(
+          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "users-view", "quiz-view"].some(
             (id) => {
               const el = document.getElementById(id);
               return el && !el.classList.contains("hidden");
@@ -1667,6 +1731,15 @@
       watchLink.addEventListener("click", (e) => {
         e.preventDefault();
         showWatchlist();
+      });
+    }
+
+    // user lookup (footer)
+    const usersLink = document.getElementById("users-link");
+    if (usersLink) {
+      usersLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        showUsers();
       });
     }
 

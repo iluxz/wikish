@@ -2,6 +2,18 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.7",
+    date: "2026-12-21",
+    title: "skin filter + user lookup",
+    items: [
+      "porn filter on custom pfps: skin-tone ratio check client-side AND server-side — the server decodes the PNG itself (DecompressionStream, zero deps), so posting straight to /api/avatar can't skip it",
+      "uploads switched webp → PNG on purpose: the server needs a decodable format to actually look at the pixels",
+      "user lookup: footer link → live directory of every account (with pfps), filter box, click to inspect. unregistered names still open their generated page",
+      "search understands User:foo now — the wiki way to look someone up",
+      "brilliant preset reworked: cyan background, two white exclamation marks. the chess.com way",
+    ],
+  },
+  {
     v: "3.6",
     date: "2026-12-21",
     title: "profile pictures",
