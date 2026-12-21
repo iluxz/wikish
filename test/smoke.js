@@ -227,6 +227,11 @@ Array.isArray(CORPUS.quiz) && CORPUS.quiz.length === 5 && CORPUS.quiz.every((q) 
 Array.isArray(CORPUS.ads) && CORPUS.ads.length >= 6
   ? ok("ad pool (" + CORPUS.ads.length + " ads)")
   : fail("ad pool");
+Array.isArray(CORPUS.adbrands) &&
+  CORPUS.adbrands.length >= 6 &&
+  CORPUS.adbrands.every((b) => b.brand && b.slogan && b.bg && b.fg && b.tag)
+  ? ok("display banner brands (" + CORPUS.adbrands.length + ")")
+  : fail("display banner brands");
 Array.isArray(CORPUS.mashleads) && CORPUS.mashleads.length >= 3
   ? ok("mashup leads (" + CORPUS.mashleads.length + ")")
   : fail("mashup leads");

@@ -1124,6 +1124,47 @@ body.gate-locked { overflow: hidden; }
   flex-shrink: 0;
 }
 .ad-text { flex: 1; }
+/* full-width display banner — looks like a real ad slot */
+.adbanner {
+  position: relative;
+  max-width: 620px;
+  margin: 12px 0;
+  padding: 24px 26px 20px;
+  text-align: center;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  font-family: Arial, Helvetica, sans-serif;
+}
+.adbanner-tag {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.75;
+}
+.adbanner-slogan {
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+}
+.adbanner-brand {
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 8px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  opacity: 0.92;
+}
+.adbanner-sub {
+  font-size: 12px;
+  font-style: italic;
+  opacity: 0.85;
+  margin-top: 5px;
+}
+[data-theme="dark"] .adbanner { box-shadow: 0 3px 14px rgba(0, 0, 0, 0.6); }
 .ad-close {
   border: none;
   background: none;

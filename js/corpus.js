@@ -955,6 +955,17 @@ const CORPUS = {
     "every day i wake up and choose horizontal logistics",
   ],
 
+  adbrands: [
+    { brand: "Jet2holidays", slogan: "Nothing beats a Jet2 holiday", bg: "#e30613", fg: "#ffcc00", tag: "BOOK NOW, BABY" },
+    { brand: "BMW", slogan: "Sheer driving pleasure", bg: "#1c69d4", fg: "#ffffff", tag: "on a wiki about bread" },
+    { brand: "Specsavers", slogan: "Should've gone to Specsavers", bg: "#00a651", fg: "#ffffff", tag: "you can't read this ad either" },
+    { brand: "KFC", slogan: "Finger lickin' good", bg: "#e4002b", fg: "#ffffff", tag: "eat the rich (fried)" },
+    { brand: "Nike", slogan: "Just do it", bg: "#111111", fg: "#ffffff", tag: "but first, an article about filing cabinets" },
+    { brand: "Lego", slogan: "Play on", bg: "#d01012", fg: "#ffe600", tag: "everything is fine" },
+    { brand: "McDonald's", slogan: "I'm lovin' it", bg: "#ffbc0d", fg: "#27251f", tag: "ba da ba ba baaa" },
+    { brand: "The Void", slogan: "We have always been advertising", bg: "#0d0d0d", fg: "#39ff14", tag: "you looked at the ad. the ad looked back" },
+  ],
+
   // ---------- mashup leads ({A}/{B} are the two halves of "x + y") ----------
   mashleads: [
     "{Wc} is the unholy fusion of {A} and {B} — a {adj} {thing} that nobody asked for and nobody can stop.",

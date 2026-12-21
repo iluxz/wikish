@@ -1145,6 +1145,19 @@
   // ---------- shared per-page furniture (articles + domains use these) ----------
   function adBoxHtml(seedWord) {
     const rng = PRNG.makeRng("ad:" + seedWord);
+    // occasional full-width display banner — the "real ad" look, no close
+    // button because billboards don't have one (and it's eternal anyway)
+    if (rng.chance(0.35)) {
+      const b = rng.pick(CORPUS.adbrands);
+      return (
+        `<div class="adbanner" style="background:${b.bg};color:${b.fg}">` +
+        `<span class="adbanner-tag">ad</span>` +
+        `<div class="adbanner-slogan">${escapeHtml(b.slogan)}</div>` +
+        `<div class="adbanner-brand">${escapeHtml(b.brand)}</div>` +
+        `<div class="adbanner-sub">${escapeHtml(b.tag)}</div>` +
+        `</div>`
+      );
+    }
     return (
       `<div class="adbox"><span class="ad-tag">sponsored</span>` +
       `<span class="ad-text">${escapeHtml(rng.pick(CORPUS.ads))}</span>` +
