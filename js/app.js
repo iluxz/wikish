@@ -10,7 +10,7 @@
 
   // every view in #page, and the one helper that hides all the others —
   // settings, login and the article all fight over the same space
-  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view"];
+  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "talk-view", "edit-view", "user-view"];
   function hideViewsExcept(id) {
     VIEWS.forEach((v) => {
       const el = document.getElementById(v);
@@ -188,8 +188,136 @@
     }
   }
 
+  // infobox "photo" — a procedural canvas snapshot of the subject,
+  // style depends on the article type (portrait, skyline, stage, plate...)
+  function drawPhoto(canvas, seed, hue, type) {
+    const rng = PRNG.makeRng(String(seed) + "photo");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    const sky = (c1, c2) => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    };
+    const ground = (y, c) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(0, y, w, h - y);
+    };
+
+    if (type === "person") {
+      sky(`hsl(${hue}, 40%, 82%)`, `hsl(${hue}, 45%, 62%)`);
+      ctx.fillStyle = `hsl(${hue}, 35%, 25%)`;
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h * 1.12, w * 0.34, h * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(w / 2, h * 0.36, w * 0.17, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === "town" || type === "transit" || type === "sportsclub") {
+      sky(`hsl(${(hue + 200) % 360}, 50%, 76%)`, `hsl(${(hue + 200) % 360}, 60%, 88%)`);
+      ground(h * 0.7, `hsl(${hue}, 35%, 42%)`);
+      const n = rng.int(4, 7);
+      for (let i = 0; i < n; i++) {
+        const bw = rng.int(14, 34);
+        const bh = rng.int(20, 62);
+        ctx.fillStyle = `hsl(${hue}, 30%, ${rng.int(25, 45)}%)`;
+        ctx.fillRect(rng.int(0, w - bw), h * 0.7 - bh, bw, bh);
+      }
+      if (type === "transit") {
+        ctx.strokeStyle = "#ddd";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.86);
+        ctx.lineTo(w, h * 0.8);
+        ctx.stroke();
+      }
+      if (type === "sportsclub") {
+        ctx.strokeStyle = `hsl(${hue}, 60%, 72%)`;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(w / 2, h * 1.1, w * 0.45, Math.PI, 0);
+        ctx.stroke();
+      }
+    } else if (type === "band") {
+      sky("#111", "#333");
+      ctx.fillStyle = `hsla(${hue}, 80%, 70%, 0.35)`;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0);
+      ctx.lineTo(w * 0.15, h);
+      ctx.lineTo(w * 0.85, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#000";
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath();
+        ctx.arc(rng.int(0, w), h - 8, rng.int(6, 12), Math.PI, 0);
+        ctx.fill();
+      }
+    } else if (type === "food") {
+      sky(`hsl(${hue}, 35%, 72%)`, `hsl(${hue}, 40%, 56%)`);
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h / 2, w * 0.36, h * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ccc";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = `hsl(${(hue + 40) % 360}, 65%, 50%)`;
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h / 2, w * 0.2, h * 0.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === "software" || type === "os") {
+      sky("#2a2d31", "#1a1c1f");
+      ctx.fillStyle = "#f0f0f0";
+      ctx.fillRect(w * 0.12, h * 0.15, w * 0.76, h * 0.7);
+      ctx.fillStyle = `hsl(${hue}, 60%, 50%)`;
+      ctx.fillRect(w * 0.12, h * 0.15, w * 0.76, 16);
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = "#c8ccd1";
+        ctx.fillRect(w * 0.16, h * 0.32 + i * 14, (w * rng.int(30, 60)) / 100, 6);
+      }
+    } else if (type === "appliance" || type === "videogame") {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, `hsl(${hue}, 20%, 86%)`);
+      g.addColorStop(1, `hsl(${hue}, 25%, 66%)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = `hsl(${hue}, 55%, 45%)`;
+      ctx.fillRect(w * 0.35, h * 0.25, w * 0.3, h * 0.5);
+      ctx.fillStyle = `hsl(${hue}, 60%, 72%)`;
+      ctx.fillRect(w * 0.38, h * 0.3, w * 0.24, h * 0.14);
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h * 0.78, w * 0.22, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // abstract poster: internet / holiday / cult / conspiracy
+      sky(`hsl(${hue}, 55%, 50%)`, `hsl(${(hue + 120) % 360}, 60%, 35%)`);
+      const shapes = rng.int(5, 9);
+      for (let i = 0; i < shapes; i++) {
+        ctx.fillStyle = `hsla(${rng.int(0, 360)}, 70%, 60%, 0.5)`;
+        ctx.beginPath();
+        ctx.arc(rng.int(0, w), rng.int(0, h), rng.int(8, 30), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 42px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(rng.int(10, 99)), w / 2, h / 2);
+    }
+    ctx.strokeStyle = "rgba(0,0,0,0.3)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, w - 2, h - 2);
+  }
+
   function render(word) {
     const art = Article.build(word);
+    currentWord = word;
+    setActiveTab("article");
     document.title = art.title + " - Wikish";
     $("#article-title").textContent = art.title;
 
@@ -198,6 +326,7 @@
     $("#infobox").innerHTML = `
       <table class="ib-table">
         <tr><td colspan="2" class="ib-logo"><canvas id="logo" width="140" height="140"></canvas></td></tr>
+        <tr><td colspan="2" class="ib-photo"><canvas id="photo" width="244" height="140"></canvas><div class="ib-caption">${escapeHtml(ib.photoCaption || "")}</div></td></tr>
         <tr><th>Type</th><td>${ib.type}</td></tr>
         <tr><th>Founded</th><td>${ib.founded}</td></tr>
         <tr><th>Founder(s)</th><td>${escapeHtml(ib.founder)}</td></tr>
@@ -212,6 +341,7 @@
         <tr><th>Website</th><td><a href="#">${escapeHtml(ib.website)}</a></td></tr>
       </table>`;
     drawLogo($("#logo"), ib.logoSeed, ib.color, ib.letter, ib.word);
+    drawPhoto($("#photo"), ib.logoSeed, ib.color, art.type);
 
     // lead + sections
     let html = "";
@@ -248,6 +378,61 @@
     const url = new URL(location);
     url.searchParams.set("q", word);
     history.replaceState(null, "", url);
+
+    // local edits win: your words replace the generated ones on this device
+    const ed = getEdit(word);
+    if (ed) {
+      const paras = ed.text
+        .split(/\n{2,}/)
+        .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
+        .join("");
+      $("#content").innerHTML =
+        `<div class="mstab">You are viewing YOUR local edit of this article. It exists only on this device, forever.</div>` +
+        paras +
+        `<p class="editnote">This page was last edited by ${escapeHtml(ed.by)} at ${escapeHtml(ed.ts)}. Revert from the edit tab.</p>`;
+    }
+
+    // click the pronunciation to hear it (browser TTS, user-initiated only)
+    const pronEl = document.querySelector("#content .pron");
+    if (pronEl) {
+      pronEl.classList.add("pron-click");
+      pronEl.title = "click to hear it (you will regret it)";
+      pronEl.addEventListener("click", () => {
+        try {
+          if (!("speechSynthesis" in window)) {
+            toast("your browser refuses to speak. honestly, fair.");
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const u2 = new SpeechSynthesisUtterance(art.title);
+          u2.rate = 0.85;
+          u2.pitch = 0.6;
+          window.speechSynthesis.speak(u2);
+          toast('pronouncing "' + art.title + '" (badly)');
+        } catch (e) {
+          toast("the pronunciation escaped.");
+        }
+      });
+    }
+  }
+
+  // ---------- article of the day (date-seeded: everyone gets the same one) ----------
+  function aotdBox() {
+    const d = new Date();
+    const key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    const rng = PRNG.makeRng("aotd:" + key);
+    const A = ["bread", "filing", "mango", "void", "sideways", "liquidation", "tophat", "reactor", "objection", "pixel", "cursed", "bureau", "loaf", "fax", "hostile"];
+    const B = ["corporation", "incident", "engine", "syndicate", "protocol", "foundation", "alliance", "paradox", "accord", "catastrophe", "institute", "directive", "machine", "number"];
+    const word = rng.pick(A) + " " + rng.pick(B);
+    const art = Article.build(word);
+    const box = document.createElement("div");
+    box.className = "aotd";
+    box.innerHTML =
+      `<div class="aotd-label">article of the day · ${key}</div>` +
+      `<a class="aotd-link" href="?q=${encodeURIComponent(word)}">${escapeHtml(art.title)}</a>` +
+      `<p class="aotd-snippet">${escapeHtml(art.lead.replace(/<[^>]*>/g, "").slice(0, 170))}…</p>` +
+      `<p class="aotd-hint">seeded by the date — everyone reading this today gets the same cursed article</p>`;
+    document.getElementById("landing-view").appendChild(box);
   }
 
   function search(word) {
@@ -255,6 +440,211 @@
     if (!word) return;
     render(word);
     window.scrollTo(0, 0);
+  }
+
+  // ---------- talk pages ----------
+  let currentWord = null;
+
+  function setActiveTab(k) {
+    document.querySelectorAll(".tab").forEach((t) =>
+      t.classList.toggle("active", t.dataset.tab === k)
+    );
+  }
+
+  function threadHtml(th) {
+    let h = `<div class="talk-thread"><h2>${escapeHtml(th.title)}</h2>`;
+    for (const p of th.posts) {
+      h +=
+        `<div class="talk-post" style="margin-left:${p.indent * 26}px">` +
+        `<p>${escapeHtml(p.text)}</p>` +
+        `<p class="talk-sig">— <a href="#" class="talk-user">${escapeHtml(p.user)}</a> ` +
+        `(<a href="#" class="talk-user">talk</a>) · ${escapeHtml(p.stamp)}</p>` +
+        `</div>`;
+    }
+    return h + "</div>";
+  }
+
+  function showTalk() {
+    if (!currentWord) {
+      toast("talk pages are for articles that exist (allegedly). open one first.");
+      return;
+    }
+    // Auth is a script-scoped const (js/auth.js), NOT window.Auth — bare
+    // identifier is the only correct access from here
+    const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+    const t = TALK.build(currentWord, u ? u.name : null);
+    let html = `<h1>Talk:${escapeHtml(t.title)}</h1><p class="talk-stat">${escapeHtml(t.stat)}</p>`;
+    if (t.mine) html += threadHtml(t.mine);
+    for (const th of t.threads) html += threadHtml(th);
+    html +=
+      `<div class="talk-comment">` +
+      `<textarea id="talk-input" placeholder="sign your comment with ~~~~" ${u ? "" : "disabled"}></textarea>` +
+      `<button id="talk-post" ${u ? "" : "disabled"}>post</button>` +
+      `<p class="talk-hint">${u ? "posting as " + escapeHtml(u.name) : "log in to comment — reading is free, obviously"}</p>` +
+      `</div>`;
+    $("#talk-view").innerHTML = html;
+    // signatures open user pages
+    $("#talk-view").querySelectorAll(".talk-user").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        showUser(a.textContent.trim());
+      });
+    });
+    const post = $("#talk-post");
+    if (post && u) {
+      post.addEventListener("click", () => {
+        const v = $("#talk-input").value.trim();
+        toast(
+          v
+            ? "comment submitted to the void. talk is read-only until corporate approves it (never)."
+            : "empty comment. bold strategy."
+        );
+        if (v) $("#talk-input").value = "";
+      });
+    }
+    hideViewsExcept("talk-view");
+    setActiveTab("talk");
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- local edits (localStorage, your device, forever) ----------
+  const EDIT_KEY = "wikish-edits";
+  function loadEdits() {
+    try {
+      return JSON.parse(localStorage.getItem(EDIT_KEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+  function saveEdits(m) {
+    localStorage.setItem(EDIT_KEY, JSON.stringify(m));
+  }
+  function getEdit(word) {
+    return loadEdits()[normalizeWord(word)] || null;
+  }
+  function normalizeWord(w) {
+    return String(w == null ? "" : w).trim().toLowerCase();
+  }
+
+  // the article as plain editable text (lead + == sections ==)
+  function articlePlain(word) {
+    const a = Article.build(word);
+    const parts = [a.lead];
+    for (const s of a.sections) {
+      if (s.isCategories || !s.title) continue;
+      const div = document.createElement("div");
+      div.innerHTML = s.html.join(" ");
+      const ps = Array.from(div.querySelectorAll("p")).map((p) => p.textContent);
+      parts.push("== " + s.title + " ==\n" + ps.join("\n\n"));
+    }
+    return parts.join("\n\n");
+  }
+
+  function showEdit() {
+    if (!currentWord) {
+      toast("nothing to edit. the void does not accept submissions.");
+      return;
+    }
+    const ed = getEdit(currentWord);
+    const art = Article.build(currentWord);
+    $("#edit-view").innerHTML =
+      `<h1>Edit: ${escapeHtml(art.title)}</h1>` +
+      `<p class="edit-hint">${ed ? "you have local edits on this page — below is YOUR version" : "editing generates nothing; your words replace the generated ones on THIS device only"}</p>` +
+      `<textarea id="edit-area">${escapeHtml(ed ? ed.text : articlePlain(currentWord))}</textarea>` +
+      `<div class="edit-btns">` +
+      `<button id="edit-save">save locally</button>` +
+      `<button id="edit-revert" ${ed ? "" : "disabled"}>revert to generated</button>` +
+      `<span class="edit-meta">${ed ? "saved by " + escapeHtml(ed.by) + " · " + escapeHtml(ed.ts) : "no local edits yet"}</span>` +
+      `</div>`;
+    hideViewsExcept("edit-view");
+    setActiveTab("edit");
+    window.scrollTo(0, 0);
+
+    $("#edit-save").addEventListener("click", () => {
+      const text = $("#edit-area").value;
+      if (!text.trim()) {
+        toast("empty edit. bold strategy, wrong direction.");
+        return;
+      }
+      const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+      const map = loadEdits();
+      map[normalizeWord(currentWord)] = {
+        text,
+        by: u ? u.name : "anonymous coward",
+        ts: new Date().toLocaleString(),
+      };
+      saveEdits(map);
+      toast("saved locally. it exists now, on this device, forever.");
+      render(currentWord);
+      setActiveTab("article");
+    });
+    $("#edit-revert").addEventListener("click", () => {
+      const map = loadEdits();
+      delete map[normalizeWord(currentWord)];
+      saveEdits(map);
+      toast("edit reverted. the generated timeline has been restored.");
+      render(currentWord);
+      setActiveTab("article");
+    });
+  }
+
+  // ---------- user pages ----------
+  const USER_BIOS = [
+    "Known for showing up exactly when the article needs a citation.",
+    "Has read this page {N} times and learned nothing each time.",
+    "Blocked once for the bread incident. Appeals pending since {Y}.",
+    "Officially a {adj} contributor, unofficially a menace.",
+    "Most active at 3am, like all the good editors.",
+  ];
+
+  function showUser(name) {
+    const rng = PRNG.makeRng("user:" + String(name).toLowerCase().trim());
+    const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+    const isSelf = u && u.name === name;
+    const map = loadEdits();
+    const mine = Object.keys(map).filter((k) => map[k].by === name);
+    const fill = (s) =>
+      s
+        .replace(/\{N\}/g, String(rng.int(2, 900)))
+        .replace(/\{Y\}/g, String(rng.int(2014, 2026)))
+        .replace(/\{adj\}/g, rng.pick(CORPUS.types[0].adj));
+    const hue = rng.int(0, 360);
+    const badges = rng.sample(
+      ["verified (self-certified)", "bread-adjacent", "frequent flyer", "talk page veteran", "definitely not three raccoons"],
+      rng.int(2, 3)
+    );
+    const contribs = [];
+    const As = ["bread", "filing", "mango", "void", "sideways", "liquidation", "tophat", "reactor", "objection", "pixel", "cursed", "bureau", "loaf", "fax", "hostile"];
+    const Bs = ["corporation", "incident", "engine", "syndicate", "protocol", "foundation", "alliance", "paradox", "accord", "catastrophe", "institute", "directive", "machine", "number"];
+    const n = isSelf && mine.length ? mine.length : rng.int(3, 6);
+    for (let i = 0; i < n; i++) {
+      contribs.push(isSelf && mine.length ? mine[i] : rng.pick(As) + " " + rng.pick(Bs));
+    }
+
+    let html =
+      `<h1>User:${escapeHtml(name)}</h1>` +
+      `<div class="user-card">` +
+      `<div class="user-avatar" style="background:hsl(${hue},60%,45%)">${escapeHtml(String(name).charAt(0).toUpperCase())}</div>` +
+      `<div class="user-info">` +
+      `<p class="user-name">${escapeHtml(name)} ${isSelf ? '<span class="user-you">(that is you)</span>' : ""}</p>` +
+      `<p class="user-bio">${escapeHtml(fill(rng.pick(USER_BIOS)))}</p>` +
+      `<p class="user-stats">member since ${rng.int(2014, 2026)} · ${isSelf && mine.length ? mine.length + " local edit" + (mine.length === 1 ? "" : "s") : rng.int(3, 842) + " edits"} · last seen ${rng.pick(["in the void", "on a talk page", "at3am", "nowhere good"])}</p>` +
+      `<p class="user-badges">${badges.map((b) => `<span class="cat">${escapeHtml(b)}</span>`).join("")}</p>` +
+      `</div></div>` +
+      `<h2 class="user-h2">Contributions</h2>` +
+      `<ul class="user-contribs">` +
+      contribs
+        .map((c) => `<li><a href="?q=${encodeURIComponent(c)}">${escapeHtml(c)}</a></li>`)
+        .join("") +
+      `</ul>` +
+      (isSelf
+        ? `<p class="edit-hint">your local edits live in this browser only. clearing site data sets you free (and deletes everything).</p>`
+        : `<p class="edit-hint">this user page was generated on the spot, like everything else here.</p>`);
+    $("#user-view").innerHTML = html;
+    hideViewsExcept("user-view");
+    window.scrollTo(0, 0);
+    // links inside user page navigate normally (?q=), but keep tab honest
+    setActiveTab("article");
   }
 
   function randomWord() {
@@ -301,6 +691,8 @@
     $("#logo-link").addEventListener("click", (e) => {
       e.preventDefault();
       hideViewsExcept("landing-view");
+      setActiveTab("article");
+      currentWord = null;
       const url = new URL(location);
       url.searchParams.delete("q");
       history.replaceState(null, "", url);
@@ -311,11 +703,25 @@
         e.preventDefault();
         const k = t.dataset.tab;
         if (k === "article") {
-          // back from settings or login if either is open
-          const overlayOpen =
-            !$("#settings-view").classList.contains("hidden") ||
-            !$("#login-view").classList.contains("hidden");
-          if (overlayOpen) showPreviousView();
+          // back from settings, login or talk if any is open
+          const overlayOpen = ["settings-view", "login-view", "talk-view"].some(
+            (id) => {
+              const el = document.getElementById(id);
+              return el && !el.classList.contains("hidden");
+            }
+          );
+          if (overlayOpen) {
+            showPreviousView();
+            setActiveTab("article");
+          }
+          return;
+        }
+        if (k === "talk") {
+          showTalk();
+          return;
+        }
+        if (k === "edit") {
+          showEdit();
           return;
         }
         toast(tabMsgs[k] || "This tab is decorative.");
@@ -356,6 +762,9 @@
         toast("dark mode disabled. the void is disappointed.");
       }
     });
+
+    // article of the day (date-seeded)
+    aotdBox();
 
     // deep link
     const q = new URL(location).searchParams.get("q");

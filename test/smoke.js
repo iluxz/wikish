@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "article.js"]
+const src = ["prng.js", "corpus.js", "article.js", "talk.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.Article = Article;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.Article = Article; globalThis.TALK = TALK;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -158,10 +158,25 @@ conF.length === 0 ? ok("consistency: founder (lead == infobox)")
 conE.length === 0 ? ok("consistency: employees (lead == infobox)")
   : fail("consistency: employees", conE.slice(0, 5).join(" | "));
 
+// --- talk pages: leak-free and viewer-thread aware ---
+const talkLeaks = [];
+for (const w of words.slice(0, 30)) {
+  const t = TALK.build(w, null);
+  const m = JSON.stringify(t).match(BRACE_RE);
+  if (m) talkLeaks.push(`${w}: ${[...new Set(m)].join(",")}`);
+}
+talkLeaks.length === 0
+  ? ok("talk pages (30 words, no leaks)")
+  : fail("talk pages", talkLeaks.slice(0, 3).join(" | "));
+const withViewer = TALK.build("bread", "Niggity");
+withViewer.mine && withViewer.mine.posts[0].user === "Niggity" && withViewer.threads.length >= 3
+  ? ok("talk pages (viewer thread + threads)")
+  : fail("talk pages (viewer thread + threads)");
+
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "article.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "article.js", "talk.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });

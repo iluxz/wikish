@@ -523,6 +523,19 @@ const Article = (function () {
         rng.pick([".com", ".inc", ".net", ".bread"]),
       color: rng.int(0, 360),
       num: rng.int(1, 99),
+      photoCaption: fill(
+        rng.pick([
+          "The {Wc} {City} offices, {Y2}.",
+          "Founder {Founder} in {Y}.",
+          "Artists' impression of {Wc}; the real thing {disaster}.",
+          "{Wc} as it appeared in {Y}, before {disaster}.",
+          "The {Wc} in its natural habitat: {City}.",
+          "A {Wc} enthusiast in the wild, {City}.",
+        ]),
+        w,
+        rng,
+        extra
+      ),
       extras,
     };
 
