@@ -2,6 +2,16 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.8",
+    date: "2026-12-21",
+    title: "filter v2 (it knows anime skin now)",
+    items: [
+      "skin filter upgraded to two detectors: classic human-skin RGB rule + a warm 'flesh' hue cluster that catches pale / anime / white-ish skin the first rule slept through",
+      "server and client run the exact same math (smoke asserts both exist)",
+      "honest limit, printed in the code too: green/blue/gray game characters and uncolored line art are NOT catchable by color math — a nude alien is pixel-identical to a blue wall. that needs a real classifier, not heuristics",
+    ],
+  },
+  {
     v: "3.7",
     date: "2026-12-21",
     title: "skin filter + user lookup",

@@ -89,18 +89,25 @@ async function pngSkinRatio(bytes) {
     }
     prev = cur;
   }
-  // same skin rule as js/avatars.js
+  // same two-detector rule as js/avatars.js: classic human-skin RGB +
+  // warm "flesh" hue cluster (pale/anime/white-ish skin). honest limit:
+  // non-human skin colors and uncolored line art slip through — color
+  // math cannot tell a nude alien from a blue wall.
+  function fleshPixel(r, g, b) {
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    if (max === 0) return false;
+    const human = r > 95 && g > 40 && b > 20 && max - min > 15 && Math.abs(r - g) > 15 && r > g && r > b;
+    const warm = r >= g && g >= b;
+    const pale = warm && max >= 90 && (max - min) / max >= 0.06 && r - b >= 10 && r - g <= 60;
+    return human || pale;
+  }
   let skin = 0;
   let total = 0;
   for (let i = 0; i < out.length; i += bpp * 2) {
     if (bpp === 4 && out[i + 3] < 128) continue;
-    const r = out[i];
-    const g = out[i + 1];
-    const b2 = out[i + 2];
     total++;
-    const max = Math.max(r, g, b2);
-    const min = Math.min(r, g, b2);
-    if (r > 95 && g > 40 && b2 > 20 && max - min > 15 && Math.abs(r - g) > 15 && r > g && r > b2) skin++;
+    if (fleshPixel(out[i], out[i + 1], out[i + 2])) skin++;
   }
   return total ? skin / total : 0;
 }

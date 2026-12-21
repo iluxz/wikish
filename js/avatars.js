@@ -232,21 +232,32 @@ const Avatars = (function () {
 
   // best-effort nudity filter, mirrored server-side in functions/api/avatar.js
   // (the server decodes the PNG too, so direct API posts can't skip it).
-  // classic RGB skin rule — crude, false-positives on toast, better than nothing.
+  // v2: TWO detectors — (1) classic human-skin RGB rule, (2) warm "flesh"
+  // hue cluster, which catches pale / anime / white-ish skin the RGB rule
+  // sleeps through. HONEST LIMIT: green/blue/gray game characters and
+  // uncolored line art are not catchable by color math — a nude alien is
+  // pixel-identical to a blue wall. that part needs a real classifier.
   const SKIN_MAX = 0.45;
+  function fleshPixel(r, g, b) {
+    const max = r > g ? (r > b ? r : b) : g > b ? g : b;
+    const min = r < g ? (r < b ? r : b) : g < b ? g : b;
+    if (max === 0) return false;
+    // rule 1: classic human skin
+    const human = r > 95 && g > 40 && b > 20 && max - min > 15 && Math.abs(r - g) > 15 && r > g && r > b;
+    // rule 2: pale/flesh — warm hue, SOME tint (pure white/gray stays out),
+    // not fire-red (r-g cap). anime faces at (245,230,225) land here.
+    const warm = r >= g && g >= b;
+    const pale = warm && max >= 90 && (max - min) / max >= 0.06 && r - b >= 10 && r - g <= 60;
+    return human || pale;
+  }
   function skinRatio(ctx, w, h) {
     const d = ctx.getImageData(0, 0, w, h).data;
     let skin = 0;
     let total = 0;
     for (let i = 0; i < d.length; i += 4) { // every pixel, 128px = tiny
       if (d[i + 3] < 128) continue;
-      const r = d[i];
-      const g = d[i + 1];
-      const b = d[i + 2];
       total++;
-      const max = r > g ? (r > b ? r : b) : g > b ? g : b;
-      const min = r < g ? (r < b ? r : b) : g < b ? g : b;
-      if (r > 95 && g > 40 && b > 20 && max - min > 15 && Math.abs(r - g) > 15 && r > g && r > b) skin++;
+      if (fleshPixel(d[i], d[i + 1], d[i + 2])) skin++;
     }
     return total ? skin / total : 0;
   }

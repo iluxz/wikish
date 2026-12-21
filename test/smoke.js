@@ -360,6 +360,9 @@ const avSrc = fs.readFileSync(path.join(__dirname, "..", "js", "avatars.js"), "u
 avSrc.includes("function skinRatio") && avSrc.includes("SKIN_MAX = 0.45") && avSrc.includes('toDataURL("image/png")')
   ? ok("skin filter client-side (ratio + PNG export)")
   : fail("skin filter client-side");
+avSrc.includes("function fleshPixel") && avSrc.includes("pale") && avFn.includes("function fleshPixel")
+  ? ok("filter v2: two detectors (human RGB + pale/flesh hue) client & server")
+  : fail("filter v2 detectors");
 avFn.includes("async function pngSkinRatio") && avFn.includes("DecompressionStream") && avFn.includes("SKIN_MAX = 0.45") && avFn.includes("Paeth")
   ? ok("skin filter server-side (PNG decode + unfilter + same threshold)")
   : fail("skin filter server-side");
