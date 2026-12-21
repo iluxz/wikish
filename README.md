@@ -32,4 +32,4 @@ js/app.js       search, render, url sync, toasts
 test/smoke.js   engine smoke test (node)
 ```
 
-content is available under the Do What You Want Public License.
+content is available under the Do What The Fuck You Want To Public License.
