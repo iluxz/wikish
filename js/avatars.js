@@ -340,72 +340,61 @@ const Avatars = (function () {
   // shrink an uploaded image to a 128px square (cover crop) → data URL.
   // PNG on purpose: the server decodes it for the skin filter (webp would
   // need a real decoder over there). webp would be smaller but blind.
-  function fileToRecord(file) {
-    return new Promise((resolve, reject) => {
-      if (!file || !/^image\//.test(file.type || "")) {
-        reject(new Error("that's not an image. bold of you to try."));
-        return;
-      }
+  async function fileToRecord(file) {
+    if (!file || !/^image\//.test(file.type || "")) {
+      throw new Error("that's not an image. bold of you to try.");
+    }
+    const raw = await new Promise((resolve, reject) => {
       const fr = new FileReader();
       fr.onerror = () => reject(new Error("the file refused to be read"));
-      fr.onload = () => {
-        const img = new Image();
-        img.onerror = () => reject(new Error("that image is cursed (won't decode)"));
-        img.onload = () => {
-          const size = 128;
-          const c = document.createElement("canvas");
-          c.width = size;
-          c.height = size;
-          const ctx = c.getContext("2d");
-          const s = Math.max(size / img.width, size / img.height);
-          const dw = img.width * s;
-          const dh = img.height * s;
-          ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
-          const ratio = skinRatio(ctx, size, size);
-          if (ratio > SKIN_MAX) {
-            reject(
-              new Error(
-                "our skin detector says no (" +
-                  Math.round(ratio * 100) +
-                  "% skin). it's crude, it once rejected a toast, but it's what we've got."
-              )
-            );
-            return;
-          }
-          // ML escalation: a real classifier sees what color math can't
-          // (game characters, anime, OCs, uncolored line art). only a
-          // confident verdict blocks; classifier offline = heuristics carry.
-          const verdict = await mlVerdict(c);
-          if (verdict && verdict.bad) {
-            reject(
-              new Error(
-                "the classifier says " +
-                  verdict.label +
-                  " (" +
-                  Math.round(verdict.prob * 100) +
-                  "%). a neural net looked at your pfp and said absolutely not."
-              )
-            );
-            return;
-          }
-          let url = "";
-          try {
-            url = c.toDataURL("image/png");
-          } catch (e) {}
-          if (!url) {
-            reject(new Error("your browser refused to export the image"));
-            return;
-          }
-          if (url.length > 200000) {
-            reject(new Error("even at 128px that image is too thicc for the server"));
-            return;
-          }
-          resolve({ img: url });
-        };
-        img.src = fr.result;
-      };
+      fr.onload = () => resolve(fr.result);
       fr.readAsDataURL(file);
     });
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onerror = () => reject(new Error("that image is cursed (won't decode)"));
+      i.onload = () => resolve(i);
+      i.src = raw;
+    });
+    const size = 128;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    const s = Math.max(size / img.width, size / img.height);
+    const dw = img.width * s;
+    const dh = img.height * s;
+    ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+    const ratio = skinRatio(ctx, size, size);
+    if (ratio > SKIN_MAX) {
+      throw new Error(
+        "our skin detector says no (" +
+          Math.round(ratio * 100) +
+          "% skin). it's crude, it once rejected a toast, but it's what we've got."
+      );
+    }
+    // ML escalation: a real classifier sees what color math can't
+    // (game characters, anime, OCs, uncolored line art). only a
+    // confident verdict blocks; classifier offline = heuristics carry.
+    const verdict = await mlVerdict(c);
+    if (verdict && verdict.bad) {
+      throw new Error(
+        "the classifier says " +
+          verdict.label +
+          " (" +
+          Math.round(verdict.prob * 100) +
+          "%). a neural net looked at your pfp and said absolutely not."
+      );
+    }
+    let url = "";
+    try {
+      url = c.toDataURL("image/png");
+    } catch (e) {}
+    if (!url) throw new Error("your browser refused to export the image");
+    if (url.length > 200000) {
+      throw new Error("even at 128px that image is too thicc for the server");
+    }
+    return { img: url };
   }
 
   return {
