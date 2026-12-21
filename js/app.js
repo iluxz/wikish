@@ -352,6 +352,10 @@
     // navigating away stops any music and any recitation
     if (typeof SONG !== "undefined") SONG.stop();
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (talkTimer) {
+      clearInterval(talkTimer);
+      talkTimer = null;
+    }
 
     // revision time travel: older revisions render sparser and older
     let revNote = null;
@@ -1079,6 +1083,7 @@
   // ---------- talk pages ----------
   let currentWord = null;
   let currentRev = 0;
+  let talkTimer = null;
 
   function setActiveTab(k) {
     document.querySelectorAll(".tab").forEach((t) =>
@@ -1153,6 +1158,17 @@
           .join("");
     }
     Backend.getTalk(currentWord).then(renderCommunity);
+    // real-time-ish: poll every20s while someone is staring at this page
+    if (talkTimer) clearInterval(talkTimer);
+    talkTimer = setInterval(() => {
+      const tv = document.getElementById("talk-view");
+      if (!tv || tv.classList.contains("hidden")) {
+        clearInterval(talkTimer);
+        talkTimer = null;
+        return;
+      }
+      Backend.getTalk(currentWord).then(renderCommunity);
+    }, 20000);
 
     const post = $("#talk-post");
     if (post && u) {
