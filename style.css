@@ -332,6 +332,37 @@ a.new, a.red { color: #d33; }
 .account-since { font-size: 12px; color: #54595d; font-style: italic; }
 .account-actions { padding: 14px 16px; }
 .account-actions .login-submit { margin: 0; }
+
+/* profile picture picker — preset grid + upload slot */
+#pfp-picker { padding: 0 16px 14px; }
+.pfp-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.pfp-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: none; border: 1px solid #c8ccd1; border-radius: 10px;
+  padding: 8px 6px 6px; cursor: pointer; font-size: 11px; color: #54595d;
+}
+.pfp-cell:hover { border-color: #36c; }
+.pfp-cell.active { border-color: #36c; box-shadow: 0 0 0 2px rgba(51, 102, 204, .25); }
+.pfp-cell canvas, .pfp-upload-face { width: 44px; height: 44px; border-radius: 50%; display: block; }
+.pfp-upload-face {
+  display: flex; align-items: center; justify-content: center;
+  background: #f8f9fa; border: 1px dashed #a2a9b1;
+  font: bold 22px Georgia, serif; color: #54595d;
+}
+.pfp-upload-cell:hover .pfp-upload-face { border-color: #36c; color: #36c; }
+.pfp-upload-cell.active .pfp-upload-face { border-style: solid; border-color: #36c; background-size: cover; background-position: center; }
+.pfp-lbl { text-transform: lowercase; }
+.pfp-actions { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+.pfp-upload {
+  display: inline-block; padding: 5px 12px; border-radius: 6px; cursor: pointer;
+  background: #f8f9fa; border: 1px solid #a2a9b1; font-size: 12px; color: #202122;
+}
+.pfp-upload:hover { background: #e8eaed; }
+.pfp-note { margin: 8px 0 0; font-size: 11px; color: #72777d; }
+
+/* pfps in the wild: talk signatures + user pages */
+.talk-pfp { width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; margin-right: 2px; }
+.user-avatar { display: block; }
 .mini-btn {
   padding: 5px 12px;
   font-family: inherit;
@@ -1412,3 +1443,10 @@ body.gate-locked { overflow: hidden; }
 [data-theme="dark"] .account-badge { background: #2a2e33; border-color: #3a3f44; color: #9aa0a6; }
 [data-theme="dark"] .mini-btn { background: #262a2e; color: #e8eaed; border-color: #3a3f44; }
 [data-theme="dark"] .mini-btn:hover { background: #33383d; }
+[data-theme="dark"] .pfp-cell { border-color: #3a3f44; color: #9aa0a6; }
+[data-theme="dark"] .pfp-cell:hover, [data-theme="dark"] .pfp-cell.active { border-color: #7aa2f7; }
+[data-theme="dark"] .pfp-cell.active { box-shadow: 0 0 0 2px rgba(122, 162, 247, .25); }
+[data-theme="dark"] .pfp-upload { background: #262a2e; border-color: #3a3f44; color: #e8eaed; }
+[data-theme="dark"] .pfp-upload:hover { background: #33383d; }
+[data-theme="dark"] .pfp-upload-face { background: #16191d; border-color: #54595d; color: #9aa0a6; }
+[data-theme="dark"] .pfp-note { color: #72777d; }

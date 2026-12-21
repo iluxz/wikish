@@ -146,7 +146,7 @@ const Auth = (function () {
       btn.innerHTML =
         '<canvas class="acct-avatar" width="18" height="18"></canvas><span class="acct-name"></span>';
       btn.querySelector(".acct-name").textContent = u.name; // textContent, no injection possible
-      Auth.drawAvatar(btn.querySelector("canvas"), u.name);
+      Avatars.draw(btn.querySelector("canvas"), u.name);
       btn.title = "logged in as " + u.name + ". probably.";
     } else {
       btn.textContent = "log in";
@@ -173,10 +173,86 @@ const Auth = (function () {
       Auth.drawAvatar($("#account-avatar"), u.name);
       $("#account-since").textContent = "member since " + formatDate(u.since);
       $("#account-session").textContent = u.session || "wk_expired(???)";
+      renderPfpPicker(u.name);
     } else {
       $("#login-password").value = "";
       setAuthMode("login");
     }
+  }
+
+  // ---------- profile picture picker ----------
+  // grid of preset faces + an upload slot. active face gets the ring.
+  function renderPfpPicker(name) {
+    const grid = $("#pfp-grid");
+    if (!grid) return;
+    const cur = Avatars.peek(name) || {};
+    grid.innerHTML = "";
+    Avatars.PRESETS.forEach((p) => {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "pfp-cell" + (cur.preset === p.id && !cur.img ? " active" : "");
+      cell.title = "use the " + p.name + " face";
+      const cv = document.createElement("canvas");
+      cv.width = 44;
+      cv.height = 44;
+      cell.appendChild(cv);
+      const lbl = document.createElement("span");
+      lbl.className = "pfp-lbl";
+      lbl.textContent = p.name;
+      cell.appendChild(lbl);
+      cell.addEventListener("click", async () => {
+        const res = await Avatars.save(name, { preset: p.id });
+        if (res.ok) {
+          toast(res.local ? "face set locally (" + p.name + ") — offline, the cloud will catch up never." : "face set: " + p.name + ". it follows your name now.");
+          renderPfpPicker(name);
+          refreshByline();
+        } else {
+          toast("the server said no: " + res.error);
+        }
+      });
+      grid.appendChild(cell);
+      Avatars.drawPreset(cv, p.id, name);
+    });
+    // custom upload slot — shows your current custom image if you have one
+    const up = document.createElement("label");
+    up.className = "pfp-cell pfp-upload-cell" + (cur.img ? " active" : "");
+    up.title = "upload your own image (shrunk to 128px)";
+    const upFace = document.createElement("span");
+    upFace.className = "pfp-upload-face";
+    if (cur.img) {
+      upFace.style.backgroundImage = "url(" + cur.img + ")";
+    } else {
+      upFace.textContent = "+";
+    }
+    up.appendChild(upFace);
+    const upLbl = document.createElement("span");
+    upLbl.className = "pfp-lbl";
+    upLbl.textContent = "custom";
+    up.appendChild(upLbl);
+    const file = document.createElement("input");
+    file.type = "file";
+    file.accept = "image/*";
+    file.hidden = true;
+    up.appendChild(file);
+    file.addEventListener("change", async () => {
+      const f = file.files && file.files[0];
+      file.value = "";
+      if (!f) return;
+      try {
+        const rec = await Avatars.fileToRecord(f);
+        const res = await Avatars.save(name, rec);
+        if (res.ok) {
+          toast(res.local ? "custom face saved locally — offline mode." : "custom face saved. 128px of pure you.");
+          renderPfpPicker(name);
+          refreshByline();
+        } else {
+          toast("the server rejected that face: " + res.error);
+        }
+      } catch (e) {
+        toast(e.message || "that image didn't cooperate");
+      }
+    });
+    grid.appendChild(up);
   }
 
   function openLogin() {
@@ -267,6 +343,14 @@ const Auth = (function () {
       e.preventDefault();
       setAuthMode(authMode === "login" ? "register" : "login");
       $("#login-username").focus();
+    });
+
+    // pfp picker: reveal/hide the grid under the profile picture row
+    $("#pfp-change").addEventListener("click", () => {
+      const pk = $("#pfp-picker");
+      const open = pk.classList.toggle("hidden") === false;
+      $("#pfp-change").textContent = open ? "hide" : "change";
+      if (open && Auth.currentUser()) renderPfpPicker(Auth.currentUser().name);
     });
 
     $("#logout-btn").addEventListener("click", () => {

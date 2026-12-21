@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js"]
+const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js", "avatars.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG; globalThis.Avatars = Avatars;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -325,16 +325,37 @@ for (const f of fnFiles) {
   });
   if (r.status !== 0) fnFail = f + ": " + (r.stderr || "").trim().split("\n")[0];
 }
-const EXPECTED_FNS = ["_middleware.js", "health.js", "talk.js", "stats.js", "auth.js"];
+const EXPECTED_FNS = ["_middleware.js", "health.js", "talk.js", "stats.js", "auth.js", "avatar.js"];
 const allPresent = EXPECTED_FNS.every((f) => fnFiles.includes(f));
 allPresent && !fnFail
   ? ok("pages functions import (" + fnFiles.join(", ") + ")")
   : fail("pages functions import", fnFail || "missing: " + EXPECTED_FNS.filter((f) => !fnFiles.includes(f)).join(","));
 
+// --- profile pictures: preset faces are valid, client mirrors server ---
+const av = Avatars.PRESETS;
+const ids = av.map((p) => p.id);
+new Set(ids).size === ids.length ? ok("avatar presets unique (" + ids.length + ")") : fail("avatar presets unique", ids.join(","));
+ids.includes("letter") && av.length >= 10 ? ok("avatar presets include letter + >=10 faces") : fail("avatar presets count", String(av.length));
+av.every((p) => p.id === "letter" || (p.svg && p.svg.indexOf("<svg") === 0 && p.svg.indexOf("</svg>") > 0 && p.svg.indexOf("xmlns") > 0))
+  ? ok("avatar svgs well-formed (xmlns + closed)")
+  : fail("avatar svgs well-formed");
+const avFn = fs.readFileSync(path.join(fnDir, "avatar.js"), "utf8");
+const srvMatch = /const PRESETS = \[([^\]]+)\]/.exec(avFn);
+const srvIds = srvMatch ? srvMatch[1].split(",").map((s) => s.trim().replace(/"/g, "")) : [];
+JSON.stringify(srvIds) === JSON.stringify(ids)
+  ? ok("avatar preset ids synced client <-> server")
+  : fail("avatar preset ids synced", "client=" + ids.join(",") + " server=" + srvIds.join(","));
+avFn.includes("IMG_MAX") && avFn.includes("sessionName") ? ok("avatar server (size cap + session auth)") : fail("avatar server");
+const beAv = /async function getAvatar[\s\S]*?async function setAvatar[\s\S]*?authorization/.test(beSrc);
+beAv ? ok("backend client avatar API (get + token POST)") : fail("backend client avatar API");
+const authSrc = fs.readFileSync(path.join(__dirname, "..", "js", "auth.js"), "utf8");
+authSrc.includes("renderPfpPicker") && authSrc.includes("pfp-file") === false ? ok("auth pfp picker wired (grid + upload)") : fail("auth pfp picker wired");
+authSrc.includes("Avatars.draw(") ? ok("auth draws avatars via Avatars") : fail("auth draws avatars via Avatars");
+
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });

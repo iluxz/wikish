@@ -2,6 +2,17 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.6",
+    date: "2026-12-21",
+    title: "profile pictures",
+    items: [
+      "change your pfp from the account panel:13 preset faces (the cube, tophat, horse, globe, brilliant, void, skull, spark, terminal, jr, glitch, bread, classic letter) + custom upload",
+      "custom images shrink to128px (webp, png fallback) before they travel — stored server-side, same face on github pages / githack / pages.dev",
+      "pfps now render on talk page signatures and user pages, plus the account button and panel",
+      "CORS fixed: authorization header was missing from preflight — cross-host token POSTs (talk + avatar) from github.io could never have worked",
+    ],
+  },
+  {
     v: "3.5",
     date: "2026-12-21",
     title: "beta purge",

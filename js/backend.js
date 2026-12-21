@@ -169,6 +169,42 @@ const Backend = (function () {
     }
   }
 
+  // ---------- avatars: pfps live server-side so every host sees the same face ----------
+  async function getAvatar(name) {
+    await whenReady();
+    if (!online) return null;
+    try {
+      const r = await fetch(API_BASE + "/avatar?n=" + encodeURIComponent(name));
+      if (r.ok) return await r.json();
+    } catch (e) {}
+    return null;
+  }
+
+  async function setAvatar(rec) {
+    await whenReady();
+    if (!online) return { error: "offline" };
+    let token = "";
+    try {
+      token = localStorage.getItem(TOKEN_KEY) || "";
+    } catch (e) {}
+    try {
+      const r = await fetch(API_BASE + "/avatar", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: "Bearer " + token,
+        },
+        body: JSON.stringify(rec),
+      });
+      if (r.status === 401) return { error: "session" };
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) return { ok: true };
+      return { error: j.error || "server said no" };
+    } catch (e) {
+      return { error: "network" };
+    }
+  }
+
   return {
     init,
     whenReady,
@@ -178,6 +214,8 @@ const Backend = (function () {
     getGlobalStats,
     account,
     me,
+    getAvatar,
+    setAvatar,
     get online() {
       return online;
     },

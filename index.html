@@ -202,6 +202,17 @@
         </div>
         <div class="setting-row">
           <div class="setting-info">
+            <strong>Profile picture</strong>
+            <span class="setting-desc">preset faces or your own upload. stored server-side, so it follows your name to every host.</span>
+          </div>
+          <button type="button" class="mini-btn" id="pfp-change">change</button>
+        </div>
+        <div id="pfp-picker" class="hidden">
+          <div class="pfp-grid" id="pfp-grid"></div>
+          <p class="pfp-note">uploads get shrunk to 128px before they travel — the server has feelings. preset faces follow your name to every host.</p>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
             <strong>Password</strong>
             <span class="setting-desc">stored server-side only (PBKDF2,100k iterations). this browser keeps nothing reversible — the decrypt button was retired for being too honest.</span>
           </div>
@@ -268,6 +279,7 @@
   <script src="js/music.js"></script>
   <script src="js/gifgen.js"></script>
   <script src="js/backend.js"></script>
+  <script src="js/avatars.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
 </body>

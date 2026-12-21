@@ -3,7 +3,9 @@
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "content-type",
+  // authorization too: Bearer-token POSTs (talk, avatar) cross-origin need
+  // it in the preflight or github.io can never save anything
+  "Access-Control-Allow-Headers": "content-type, authorization",
 };
 
 export async function onRequest(context) {

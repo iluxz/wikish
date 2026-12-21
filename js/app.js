@@ -1151,11 +1151,12 @@
           .map(
             (m) =>
               `<div class="talk-post"><p>${escapeHtml(m.text)}</p>` +
-              `<p class="talk-sig">— <a href="#" class="talk-user">${escapeHtml(m.user)}</a>` +
+              `<p class="talk-sig"><canvas class="talk-pfp" width="16" height="16" data-av-name="${escapeHtml(m.user)}"></canvas> — <a href="#" class="talk-user">${escapeHtml(m.user)}</a>` +
               `${Backend.online ? ' <span class="talk-cloud">(cloud)</span>' : " (local)"}` +
               ` · ${escapeHtml(new Date(m.ts).toLocaleString())}</p></div>`
           )
           .join("");
+      Avatars.paintAll(commDiv);
       commDiv.querySelectorAll(".talk-user").forEach((a) => {
         a.addEventListener("click", (e) => {
           e.preventDefault();
@@ -1394,7 +1395,6 @@
         .replace(/\{N\}/g, String(rng.int(2, 900)))
         .replace(/\{Y\}/g, String(rng.int(2014, 2026)))
         .replace(/\{adj\}/g, rng.pick(CORPUS.types[0].adj));
-    const hue = rng.int(0, 360);
     const badges = rng.sample(
       ["verified (self-certified)", "bread-adjacent", "frequent flyer", "talk page veteran", "definitely not three raccoons"],
       rng.int(2, 3)
@@ -1410,7 +1410,7 @@
     let html =
       `<h1>User:${escapeHtml(name)}</h1>` +
       `<div class="user-card">` +
-      `<div class="user-avatar" style="background:hsl(${hue},60%,45%)">${escapeHtml(String(name).charAt(0).toUpperCase())}</div>` +
+      `<canvas class="user-avatar" width="84" height="84" data-av-name="${escapeHtml(name)}"></canvas>` +
       `<div class="user-info">` +
       `<p class="user-name">${escapeHtml(name)} ${isSelf ? '<span class="user-you">(that is you)</span>' : ""}</p>` +
       `<p class="user-bio">${escapeHtml(fill(rng.pick(USER_BIOS)))}</p>` +
@@ -1427,6 +1427,7 @@
         ? `<p class="edit-hint">your local edits live in this browser only. clearing site data sets you free (and deletes everything).</p>`
         : `<p class="edit-hint">this user page was generated on the spot, like everything else here.</p>`);
     $("#user-view").innerHTML = html;
+    Avatars.paintAll($("#user-view"));
     hideViewsExcept("user-view");
     kerfCheck();
     window.scrollTo(0, 0);
