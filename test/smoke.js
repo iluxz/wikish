@@ -363,6 +363,12 @@ avSrc.includes("function skinRatio") && avSrc.includes("SKIN_MAX = 0.45") && avS
 avSrc.includes("function fleshPixel") && avSrc.includes("pale") && avFn.includes("function fleshPixel")
   ? ok("filter v2: two detectors (human RGB + pale/flesh hue) client & server")
   : fail("filter v2 detectors");
+avSrc.includes("mlVerdict") && avSrc.includes("nsfwjs@4.4.0") && avSrc.includes("group1-shard1of1") && avSrc.indexOf("nsfwjs.min.js") > avSrc.indexOf("group1-shard1of1")
+  ? ok("ml escalation: nsfwjs lazy chain in README order (tfjs -> model -> shard -> lib last)")
+  : fail("ml escalation chain");
+avSrc.includes("ML_HARD = 0.5") && avSrc.includes('className === "Hentai"')
+  ? ok("ml thresholds (Porn/Hentai 0.5, Sexy 0.7) + class names")
+  : fail("ml thresholds");
 avFn.includes("async function pngSkinRatio") && avFn.includes("DecompressionStream") && avFn.includes("SKIN_MAX = 0.45") && avFn.includes("Paeth")
   ? ok("skin filter server-side (PNG decode + unfilter + same threshold)")
   : fail("skin filter server-side");

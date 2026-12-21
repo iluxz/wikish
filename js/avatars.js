@@ -262,6 +262,81 @@ const Avatars = (function () {
     return total ? skin / total : 0;
   }
 
+  // ---------- ML escalation: nsfwjs, lazy-loaded on first upload ----------
+  // catches what color math can't: game characters, anime, OCs, line art.
+  // script order is the nsfwjs README's browserify recipe: tfjs → model
+  // topology → weight shards → nsfwjs LAST. their default S3 model is
+  // dead (404), the bundles ship inside the npm package (jsdelivr serves
+  // them) — that's why these exact URLs exist.
+  const ML_URLS = {
+    tf: "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js",
+    model: "https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/dist/models/mobilenet_v2/model.min.js",
+    shard: "https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/dist/models/mobilenet_v2/group1-shard1of1.min.js",
+    lib: "https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/dist/browser/nsfwjs.min.js",
+  };
+  const ML_HARD = 0.5; // Porn / Hentai at >= 50% → reject
+  const ML_SOFT = 0.7; // Sexy (lingerie, swimsuit) only when very sure
+  let mlModel = null;
+  let mlLoading = null;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("cdn refused: " + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function mlModelLoad() {
+    if (mlModel) return Promise.resolve(mlModel);
+    if (mlLoading) return mlLoading;
+    mlLoading = (async () => {
+      if (!window.tf) await loadScript(ML_URLS.tf);
+      if (!window.__wikishModelParts) {
+        await loadScript(ML_URLS.model);
+        await loadScript(ML_URLS.shard);
+        window.__wikishModelParts = true;
+      }
+      if (!window.nsfwjs) await loadScript(ML_URLS.lib);
+      if (window.tf && window.tf.enableProdMode) window.tf.enableProdMode();
+      mlModel = await window.nsfwjs.load();
+      return mlModel;
+    })().catch((e) => {
+      mlLoading = null; // CDN hiccup: next upload may retry
+      throw e;
+    });
+    return mlLoading;
+  }
+
+  // verdict from the classifier, or null when it's unavailable (offline /
+  // CDN failure) — heuristics already ran, we never block on a dead CDN.
+  async function mlVerdict(canvas) {
+    try {
+      if (!mlModel && typeof window !== "undefined" && window.WikishApp && window.WikishApp.toast) {
+        window.WikishApp.toast("loading the neural net — one time, ~6 seconds, then it lives in your browser forever.");
+      }
+      const model = await mlModelLoad();
+      const preds = await model.classify(canvas, 5);
+      let hard = 0;
+      let soft = 0;
+      let label = "";
+      for (const p of preds) {
+        if ((p.className === "Porn" || p.className === "Hentai") && p.probability > hard) {
+          hard = p.probability;
+          label = p.className;
+        }
+        if (p.className === "Sexy" && p.probability > soft) soft = p.probability;
+      }
+      if (hard >= ML_HARD) return { bad: true, label, prob: hard };
+      if (soft >= ML_SOFT) return { bad: true, label: "Sexy", prob: soft };
+      return { bad: false, preds };
+    } catch (e) {
+      return null;
+    }
+  }
+
   // shrink an uploaded image to a 128px square (cover crop) → data URL.
   // PNG on purpose: the server decodes it for the skin filter (webp would
   // need a real decoder over there). webp would be smaller but blind.
@@ -297,6 +372,22 @@ const Avatars = (function () {
             );
             return;
           }
+          // ML escalation: a real classifier sees what color math can't
+          // (game characters, anime, OCs, uncolored line art). only a
+          // confident verdict blocks; classifier offline = heuristics carry.
+          const verdict = await mlVerdict(c);
+          if (verdict && verdict.bad) {
+            reject(
+              new Error(
+                "the classifier says " +
+                  verdict.label +
+                  " (" +
+                  Math.round(verdict.prob * 100) +
+                  "%). a neural net looked at your pfp and said absolutely not."
+              )
+            );
+            return;
+          }
           let url = "";
           try {
             url = c.toDataURL("image/png");
@@ -327,5 +418,7 @@ const Avatars = (function () {
     save,
     fileToRecord,
     svgUrl,
+    mlVerdict,
+    ML_URLS,
   };
 })();

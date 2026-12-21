@@ -2,6 +2,18 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.9",
+    date: "2026-12-21",
+    title: "it has a brain now (nsfwjs)",
+    items: [
+      "custom pfp uploads now run through nsfwjs — a real TensorFlow.js classifier — lazy-loaded from jsdelivr on first upload (~6s one time, then cached in your browser forever)",
+      "catches what color math structurally cannot: game characters, anime, OCs, non-human skin, uncolored line art",
+      "rejection: Porn or Hentai >= 50%, Sexy >= 70% (lingerie needs to be very sure). classifier offline? the v2 pixel heuristics carry on, uploads never block on a dead CDN",
+      "script order is the nsfwjs README's browserify recipe — their default S3 model is dead (404), the model bundles ship inside the npm package instead",
+      "server keeps the pixel heuristics as the backstop for direct API posts (Workers can't run tf)",
+    ],
+  },
+  {
     v: "3.8",
     date: "2026-12-21",
     title: "filter v2 (it knows anime skin now)",
