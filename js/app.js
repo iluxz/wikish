@@ -10,7 +10,7 @@
 
   // every view in #page, and the one helper that hides all the others —
   // settings, login and the article all fight over the same space
-  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "talk-view", "edit-view", "user-view", "admin-view"];
+  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "talk-view", "edit-view", "user-view", "admin-view"];
   function hideViewsExcept(id) {
     VIEWS.forEach((v) => {
       const el = document.getElementById(v);
@@ -575,8 +575,90 @@
       openAdmin(word);
       return;
     }
+    if (isDomainish(word)) {
+      showDomain(word);
+      return;
+    }
     render(word);
     window.scrollTo(0, 0);
+  }
+
+  // ---------- domain lookup (cursed whois) ----------
+  let currentDomain = null;
+
+  function isDomainish(s) {
+    return /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(s) && !/\s/.test(s);
+  }
+
+  function domainHtml(r) {
+    const rows = [
+      ["Domain name", r.domain],
+      ["Registrar", r.registrar],
+      ["Registered", r.registered],
+      ["Expires", r.expires],
+      ["Status", r.status],
+      ["Owner", r.owner],
+      ["Organization", r.org],
+      ["IP address", r.ip],
+      ["Name servers", r.nameServers.join(", ")],
+      ["TLS certificate", r.tls],
+      ["Domain health", r.health],
+      ["Abuse contact", r.abuse],
+    ];
+    let h = '<div class="domain-card"><table class="domain-table">';
+    for (const row of rows) {
+      h += `<tr><th>${escapeHtml(row[0])}</th><td>${escapeHtml(row[1])}</td></tr>`;
+    }
+    h += "</table></div>";
+    h += '<h2 class="domain-h2">DNS records</h2><table class="domain-dns"><tr><th>Type</th><th>Value</th></tr>';
+    for (const rec of r.records) {
+      h += `<tr><td>${escapeHtml(rec[0])}</td><td>${escapeHtml(rec[1])}</td></tr>`;
+    }
+    h += "</table>";
+    h += `<p class="domain-note">${escapeHtml(r.note)}</p>`;
+    h += `<p class="domain-queried">${escapeHtml(r.queried)}</p>`;
+    return h;
+  }
+
+  function doLookup(raw) {
+    const d = String(raw || "").trim().toLowerCase();
+    if (!d || !isDomainish(d)) {
+      toast(d ? '"' + d + '" is not a domain. that is a cry for help.' : "enter a domain first.");
+      return;
+    }
+    currentDomain = d;
+    const r = DOMAIN.lookup(d);
+    const result = document.getElementById("domain-result");
+    if (!result) return;
+    result.innerHTML = domainHtml(r);
+    const url = new URL(location);
+    url.searchParams.delete("q");
+    url.searchParams.set("d", d);
+    history.replaceState(null, "", url);
+    kerfCheck();
+  }
+
+  function showDomain(prefill) {
+    const d = prefill || currentDomain || "";
+    $("#domain-view").innerHTML =
+      "<h1>Domain lookup</h1>" +
+      '<p class="domain-sub">whois, but the registry lies. every domain has a record here — all of them cursed.</p>' +
+      '<form id="domain-form" class="domain-form">' +
+      '<input id="domain-input" type="text" placeholder="example.com" autocomplete="off" value="' +
+      escapeHtml(d) +
+      '">' +
+      '<button type="submit">lookup</button>' +
+      "</form>" +
+      '<div id="domain-result"></div>';
+    hideViewsExcept("domain-view");
+    setActiveTab("domain");
+    kerfCheck();
+    window.scrollTo(0, 0);
+    $("#domain-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      doLookup($("#domain-input").value);
+    });
+    if (d) doLookup(d);
   }
 
   // ---------- talk pages ----------
@@ -848,6 +930,7 @@
       setFavicon("favicon.png");
       const url = new URL(location);
       url.searchParams.delete("q");
+      url.searchParams.delete("d");
       history.replaceState(null, "", url);
       document.title = "Wikish";
     });
@@ -857,7 +940,7 @@
         const k = t.dataset.tab;
         if (k === "article") {
           // back from settings, login, talk or admin if any is open
-          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view"].some(
+          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view", "domain-view"].some(
             (id) => {
               const el = document.getElementById(id);
               return el && !el.classList.contains("hidden");
@@ -867,6 +950,10 @@
             showPreviousView();
             setActiveTab("article");
           }
+          return;
+        }
+        if (k === "domain") {
+          showDomain();
           return;
         }
         if (k === "talk") {
@@ -945,9 +1032,13 @@
       });
     }
 
-    // deep link
-    const q = new URL(location).searchParams.get("q");
-    if (q) {
+    // deep link (?d=domain or ?q=article)
+    const params = new URL(location).searchParams;
+    const dq = params.get("d");
+    const q = params.get("q");
+    if (dq) {
+      showDomain(dq);
+    } else if (q) {
       $("#search-input").value = q;
       search(q);
     }

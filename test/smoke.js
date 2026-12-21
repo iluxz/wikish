@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "article.js", "talk.js"]
+const src = ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.Article = Article; globalThis.TALK = TALK;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.Article = Article; globalThis.TALK = TALK; globalThis.DOMAIN = DOMAIN;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -173,10 +173,27 @@ withViewer.mine && withViewer.mine.posts[0].user === "Niggity" && withViewer.thr
   ? ok("talk pages (viewer thread + threads)")
   : fail("talk pages (viewer thread + threads)");
 
+// --- domain lookup: leak-free, deterministic, valid-looking ---
+const domLeaks = [];
+const domSample = ["bread.com", "obj.void", "the-void.net", "mango.pipeline", "please-panic.io", "jbo.inc"];
+for (const d of domSample) {
+  const r = DOMAIN.lookup(d);
+  const m = JSON.stringify(r).match(BRACE_RE);
+  if (m) domLeaks.push(`${d}: ${[...new Set(m)].join(",")}`);
+  if (!/^\d/.test(r.ip.split(".")[0]) && !/loopback|bread|void|nonsense|sixth/.test(r.ip))
+    domLeaks.push(`${d}: weird ip ${r.ip}`);
+}
+domLeaks.length === 0
+  ? ok("domain lookup (6 domains, no leaks)")
+  : fail("domain lookup", domLeaks.slice(0, 3).join(" | "));
+JSON.stringify(DOMAIN.lookup("bread.com")) === JSON.stringify(DOMAIN.lookup("BREAD.COM"))
+  ? ok("domain lookup deterministic (case-insensitive)")
+  : fail("domain lookup deterministic");
+
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "article.js", "talk.js", "kerfuffle.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js", "kerfuffle.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });

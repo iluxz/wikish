@@ -529,6 +529,106 @@ body.kerfuffle .ib-photo canvas {
   100% { transform: translateY(120vh) rotate(1080deg) scale(0.9); filter: blur(0) drop-shadow(0 0 5px rgba(255, 255, 255, 0.8)); }
 }
 
+/* ---------- domain lookup (cursed whois) ---------- */
+#domain-view h1 {
+  font-weight: normal;
+  font-size: 28px;
+  border-bottom: 1px solid #a2a9b1;
+  padding-bottom: 4px;
+  margin: 0 0 2px;
+}
+.domain-sub {
+  color: #54595d;
+  font-size: 13px;
+  font-style: italic;
+  margin: 0 0 12px;
+}
+.domain-form { display: flex; max-width: 460px; margin-bottom: 16px; }
+.domain-form input {
+  flex: 1;
+  padding: 8px 10px;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  border: 1px solid #a2a9b1;
+  border-right: none;
+  border-radius: 2px 0 0 2px;
+  outline: none;
+}
+.domain-form button {
+  padding: 8px 16px;
+  font-family: Georgia, serif;
+  cursor: pointer;
+  border: 1px solid #a2a9b1;
+  background: #f8f9fa;
+  border-radius: 0 2px 2px 0;
+}
+.domain-card {
+  max-width: 620px;
+  border: 1px solid #a2a9b1;
+  background: #f8f9fa;
+}
+.domain-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.domain-table th,
+.domain-table td {
+  border-bottom: 1px solid #eaecf0;
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.domain-table th {
+  background: #eaecf0;
+  white-space: nowrap;
+  width: 34%;
+  font-weight: bold;
+}
+.domain-table tr:last-child th,
+.domain-table tr:last-child td { border-bottom: none; }
+.domain-h2 {
+  font-weight: normal;
+  font-size: 22px;
+  border-bottom: 1px solid #a2a9b1;
+  padding-bottom: 2px;
+  margin: 18px 0 8px;
+  max-width: 620px;
+}
+.domain-dns {
+  border-collapse: collapse;
+  font-size: 13px;
+  font-family: Consolas, monospace;
+  max-width: 620px;
+  width: 100%;
+}
+.domain-dns th,
+.domain-dns td {
+  border: 1px solid #c8ccd1;
+  padding: 5px 10px;
+  text-align: left;
+}
+.domain-dns th { background: #eaecf0; }
+.domain-note {
+  font-style: italic;
+  color: #202122;
+  margin-top: 14px;
+  max-width: 620px;
+}
+.domain-queried { color: #54595d; font-size: 12px; }
+[data-theme="dark"] #domain-view h1,
+[data-theme="dark"] .domain-h2 { border-bottom-color: #3a3f44; }
+[data-theme="dark"] .domain-sub,
+[data-theme="dark"] .domain-queried { color: #9aa0a6; }
+[data-theme="dark"] .domain-form input {
+  background: #101418; color: #e8eaed; border-color: #3a3f44;
+}
+[data-theme="dark"] .domain-form button { background: #262a2e; color: #e8eaed; border-color: #3a3f44; }
+[data-theme="dark"] .domain-card { background: #202327; border-color: #3a3f44; }
+[data-theme="dark"] .domain-table th { background: #2a2e33; }
+[data-theme="dark"] .domain-table th,
+[data-theme="dark"] .domain-table td { border-bottom-color: #33383d; }
+[data-theme="dark"] .domain-dns th,
+[data-theme="dark"] .domain-dns td { border-color: #3a3f44; }
+[data-theme="dark"] .domain-dns th { background: #2a2e33; }
+[data-theme="dark"] .domain-note { color: #e8eaed; }
+
 /* emergency kerfuffle shutdown — public, Tuesday-only */
 #emergency-btn {
   position: fixed;
