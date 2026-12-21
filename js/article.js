@@ -316,12 +316,23 @@ const Article = (function () {
     }
     // fact VALUES may themselves hold placeholders ({sub} holds "{Nick}",
     // {notable} holds "{Y}") — expand them against the other facts so the
-    // returned registry never contains a raw brace
+    // returned registry never contains a raw brace. keys that are NOT facts
+    // ({disaster} in a holiday tradition, {N} in a software plat) resolve
+    // through the same pools/fallbacks path fill() uses, numbers stay
+    // numbers — a fact must never smuggle a raw brace into the article.
+    const factResolver = makeResolver(facts, rng);
     for (const fk of Object.keys(facts)) {
       let v = facts[fk];
       if (typeof v === "string" && v.indexOf("{") >= 0) {
-        for (let p = 0; p < 3; p++) {
-          const nv = v.replace(/\{(\w+)\}/g, (m, k) => (k in facts ? String(facts[k]) : m));
+        for (let p = 0; p < 5; p++) {
+          const nv = v.replace(/\{(\w+)\}/g, (m, k) => {
+            if (k in facts) return String(facts[k]);
+            if (k === "N") return String(rng.int(2, 9999));
+            if (k === "N2") return String(rng.int(1, 999));
+            if (k === "N3") return String(rng.int(1, 12));
+            if (k === "N4") return String(rng.int(10, 500));
+            return factResolver(k);
+          });
           if (nv === v) break;
           v = nv;
         }

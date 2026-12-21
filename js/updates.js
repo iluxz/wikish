@@ -2,6 +2,16 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.10",
+    date: "2026-12-21",
+    title: "the pool grows",
+    items: [
+      "corpus expanded by ~180 entries across 60+ pools: every section gained1-3 paragraph blocks (lyrics went 1 → 3), all17 types got deeper pools, global lists (founders/companies/cities/quotes/disaster/seealso...) all fattened",
+      "fillers and fallback pools roughly doubled — fewer repeated sentences per article",
+      "bug fixed on the way: the facts registry only expanded placeholders that were facts, so a holiday tradition containing {disaster}/{N} leaked raw braces into the article — fact values now resolve through the same pools/fallbacks path as everything else (numbers stay numbers)",
+    ],
+  },
+  {
     v: "3.9",
     date: "2026-12-21",
     title: "it has a brain now (nsfwjs)",
