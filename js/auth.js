@@ -109,6 +109,24 @@ const Auth = (function () {
   const $ = (s) => document.querySelector(s);
   let prevView = "landing-view";
   let hashShown = false;
+  let authMode = "login"; // "login" | "register" — names are unique server-side
+
+  function setAuthMode(m) {
+    authMode = m;
+    const btn = $("#login-form .login-submit");
+    if (btn) btn.textContent = m === "register" ? "create account" : "log in";
+    const hint = $(".login-hint");
+    if (hint) {
+      hint.textContent =
+        m === "register"
+          ? "the first password you pick is the real one — forever"
+          : "the password you signed up with (it was probably 'password')";
+    }
+    const link = $("#login-mode-link");
+    if (link) link.textContent = m === "register" ? "already have an account? log in" : "no account yet? create one";
+    const title = $("#login-title");
+    if (title && !Auth.currentUser()) title.textContent = m === "register" ? "Create account" : "Log in";
+  }
 
   function app() { return window.WikishApp || {}; }
   function toast(msg) { const a = app(); if (a.toast) a.toast(msg); }
@@ -166,6 +184,7 @@ const Auth = (function () {
       resetHash();
     } else {
       $("#login-password").value = "";
+      setAuthMode("login");
     }
   }
 
@@ -197,7 +216,7 @@ const Auth = (function () {
       else openLogin();
     });
 
-    $("#login-form").addEventListener("submit", (e) => {
+    $("#login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = Auth.sanitizeName($("#login-username").value);
       if (!name) {
@@ -207,14 +226,27 @@ const Auth = (function () {
       }
       const loginPw = $("#login-password").value;
       const remembered = $("#login-remember").checked;
+
+      // server first: register refuses taken names, login refuses unknown
+      // ones / wrong passwords. offline (null) = fall back to local session.
+      const res = await Backend.account(authMode, name, loginPw);
+      if (res && res.ok === false) {
+        toast(res.msg + (res.msg.indexOf("no account") >= 0 ? " switched you to sign up." : res.msg.indexOf("taken") >= 0 ? " switched you to log in." : ""));
+        if (res.msg.indexOf("no account") >= 0) setAuthMode("register");
+        else if (res.msg.indexOf("taken") >= 0) setAuthMode("login");
+        $("#login-password").value = "";
+        return;
+      }
+
       const prev = Auth.load();
       const u = {
         name,
-        // keep the original "member since" if the same account signs back in
         since:
-          prev && prev.name === name && prev.since
-            ? prev.since
-            : new Date().toISOString().slice(0, 10),
+          res && res.since
+            ? res.since
+            : prev && prev.name === name && prev.since
+              ? prev.since
+              : new Date().toISOString().slice(0, 10),
         session: Auth.sessionId(),
         pwHash: Auth.jokeHash(loginPw),
       };
@@ -223,21 +255,20 @@ const Auth = (function () {
       $("#login-password").value = "";
       renderButton();
       refreshByline();
-      toast(
-        "welcome back, " + name + ". nobody missed you." +
-        (remembered ? "" : " (remember me was off. we remembered anyway.)")
-      );
+      if (!res) {
+        toast("signed in locally — offline mode, verified by nobody.");
+      } else if (res.created) {
+        toast("account created, " + name + ". that name is yours now, server-wide." + (remembered ? "" : " (remember me was off. we remembered anyway.)"));
+      } else {
+        toast("welcome back, " + name + ". nobody missed you." + (remembered ? "" : " (remember me was off. we remembered anyway.)"));
+      }
       closeLogin();
-      // cross-device: the cloud (when present) owns the real member-since
-      Backend.syncLogin(name, loginPw).then((r) => {
-        if (r && r.since && u.since !== r.since) {
-          u.since = r.since;
-          Auth.persist(u);
-          refreshByline();
-        } else if (r && r.error) {
-          toast("heads up: the server remembers a different password for that name. you're still in — it's that kind of site.");
-        }
-      });
+    });
+
+    $("#login-mode-link").addEventListener("click", (e) => {
+      e.preventDefault();
+      setAuthMode(authMode === "login" ? "register" : "login");
+      $("#login-username").focus();
     });
 
     $("#logout-btn").addEventListener("click", () => {

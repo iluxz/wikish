@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js"]
+const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.TALK = TALK; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -159,21 +159,6 @@ conF.length === 0 ? ok("consistency: founder (lead == infobox)")
 conE.length === 0 ? ok("consistency: employees (lead == infobox)")
   : fail("consistency: employees", conE.slice(0, 5).join(" | "));
 
-// --- talk pages: leak-free and viewer-thread aware ---
-const talkLeaks = [];
-for (const w of words.slice(0, 30)) {
-  const t = TALK.build(w, null);
-  const m = JSON.stringify(t).match(BRACE_RE);
-  if (m) talkLeaks.push(`${w}: ${[...new Set(m)].join(",")}`);
-}
-talkLeaks.length === 0
-  ? ok("talk pages (30 words, no leaks)")
-  : fail("talk pages", talkLeaks.slice(0, 3).join(" | "));
-const withViewer = TALK.build("bread", "Niggity");
-withViewer.mine && withViewer.mine.posts[0].user === "Niggity" && withViewer.threads.length >= 3
-  ? ok("talk pages (viewer thread + threads)")
-  : fail("talk pages (viewer thread + threads)");
-
 // --- domain lookup: leak-free, deterministic, valid-looking ---
 const domLeaks = [];
 const domSample = ["bread.com", "obj.void", "the-void.net", "mango.pipeline", "please-panic.io", "jbo.inc"];
@@ -317,8 +302,8 @@ glitchCount && glitchCount.length >= 500 && wikiTail.title.includes("WIKI")
 // --- backend client + pages functions (dual-mode hosting) ---
 const { spawnSync: ssRun } = require("child_process");
 const beSrc = fs.readFileSync(path.join(__dirname, "..", "js", "backend.js"), "utf8");
-beSrc.includes('"/health"') && beSrc.includes("wikish.pages.dev") && beSrc.includes("syncLogin")
-  ? ok("backend client (cross-host API base + probe + syncLogin)")
+beSrc.includes('"/health"') && beSrc.includes("wikish.pages.dev") && beSrc.includes("async function account")
+  ? ok("backend client (cross-host API base + probe + account)")
   : fail("backend client");
 const fnDir = path.join(__dirname, "..", "functions", "api");
 const fnFiles = fs.existsSync(fnDir)
@@ -342,7 +327,7 @@ allPresent && !fnFail
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });

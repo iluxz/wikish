@@ -1113,49 +1113,55 @@
     // Auth is a script-scoped const (js/auth.js), NOT window.Auth — bare
     // identifier is the only correct access from here
     const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
-    const t = TALK.build(currentWord, u ? u.name : null);
-    let html = `<h1>Talk:${escapeHtml(t.title)}</h1><p class="talk-stat">${escapeHtml(t.stat)}</p>`;
-    if (t.mine) html += threadHtml(t.mine);
-    for (const th of t.threads) html += threadHtml(th);
-    html +=
+    const title = Article.titleCase(currentWord);
+    let html =
+      `<h1>Talk:${escapeHtml(title)}</h1>` +
+      `<p class="talk-stat" id="talk-stat">consulting the community…</p>` +
       `<div class="talk-comment">` +
       `<textarea id="talk-input" placeholder="sign your comment with ~~~~" ${u ? "" : "disabled"}></textarea>` +
       `<button id="talk-post" ${u ? "" : "disabled"}>post</button>` +
       `<p class="talk-hint">${u ? "posting as " + escapeHtml(u.name) : "log in to comment — reading is free, obviously"}</p>` +
       `</div>`;
     $("#talk-view").innerHTML = html;
-    // signatures open user pages
-    $("#talk-view").querySelectorAll(".talk-user").forEach((a) => {
-      a.addEventListener("click", (e) => {
-        e.preventDefault();
-        showUser(a.textContent.trim());
-      });
-    });
 
-    // community messages: real (cloudflare) + local, rendered async
+    // community messages ONLY — no generated threads anymore. the void
+    // leaves the talking to actual people.
     const commDiv = document.createElement("div");
     commDiv.className = "talk-thread talk-community";
     commDiv.innerHTML = '<h2>From the community</h2><p class="talk-empty">consulting the cloud…</p>';
-    const commentBox = $("#talk-view .talk-comment");
-    if (commentBox) commentBox.insertAdjacentElement("beforebegin", commDiv);
+    $("#talk-view").insertBefore(commDiv, $("#talk-view .talk-comment"));
 
     function renderCommunity(res) {
-      if (!res.messages.length) {
+      const msgs = res.messages;
+      const stat = document.getElementById("talk-stat");
+      if (stat) {
+        const users = new Set(msgs.map((m) => m.user));
+        stat.textContent = msgs.length
+          ? `${msgs.length} message${msgs.length === 1 ? "" : "s"} · ${users.size} participant${users.size === 1 ? "" : "s"} · ${Backend.online ? "synced via cloud" : "local only"}`
+          : "no messages yet — the community is quiet.";
+      }
+      if (!msgs.length) {
         commDiv.innerHTML =
           '<h2>From the community</h2><p class="talk-empty">nobody has spoken here yet. the cloud is quiet, the void is quieter.</p>';
         return;
       }
       commDiv.innerHTML =
         "<h2>From the community</h2>" +
-        res.messages
+        msgs
           .map(
             (m) =>
               `<div class="talk-post"><p>${escapeHtml(m.text)}</p>` +
-              `<p class="talk-sig">— ${escapeHtml(m.user)}` +
+              `<p class="talk-sig">— <a href="#" class="talk-user">${escapeHtml(m.user)}</a>` +
               `${Backend.online ? ' <span class="talk-cloud">(cloud)</span>' : " (local)"}` +
               ` · ${escapeHtml(new Date(m.ts).toLocaleString())}</p></div>`
           )
           .join("");
+      commDiv.querySelectorAll(".talk-user").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          showUser(a.textContent.trim());
+        });
+      });
     }
     Backend.getTalk(currentWord).then(renderCommunity);
     // real-time-ish: poll every20s while someone is staring at this page
@@ -1186,7 +1192,7 @@
         toast(
           Backend.online
             ? "posted. the cloud has heard you."
-            : "saved locally — github pages has no ears. deploy to cloudflare for the real thing."
+            : "saved locally — the server has no ears from here."
         );
         Backend.getTalk(currentWord).then(renderCommunity);
       });
@@ -1464,6 +1470,26 @@
     // login gate — polite popup, the whole site is locked until sign-in.
     // runs on EVERY load; also re-locks when you log out (auth.js calls syncGate)
     const gate = document.getElementById("login-gate");
+    // gate defaults to REGISTER (arrivals are new here); flips on refusal
+    let gateMode = "register";
+    function setGateMode(m) {
+      gateMode = m;
+      const gbtn = document.getElementById("gate-submit");
+      if (gbtn) gbtn.textContent = m === "register" ? "create account, politely" : "log in, politely";
+      const glink = document.getElementById("gate-mode");
+      if (glink) glink.textContent = m === "register" ? "already have an account? log in" : "first time? create an account";
+      const gpw = document.getElementById("gate-password");
+      if (gpw) gpw.placeholder = m === "register" ? "pick a password (permanent, sorry)" : "your password";
+    }
+    const gateModeLink = document.getElementById("gate-mode");
+    if (gateModeLink) {
+      gateModeLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        setGateMode(gateMode === "register" ? "login" : "register");
+        document.getElementById("gate-username").focus();
+      });
+    }
+    setGateMode("register");
     function syncGate() {
       if (!gate) return;
       const user = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
@@ -1482,7 +1508,7 @@
 
     const gateForm = document.getElementById("gate-form");
     if (gateForm) {
-      gateForm.addEventListener("submit", (e) => {
+      gateForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = Auth.sanitizeName(document.getElementById("gate-username").value);
         if (!name) {
@@ -1490,14 +1516,26 @@
           document.getElementById("gate-username").focus();
           return;
         }
-        const prev = Auth.load();
         const gatePw = document.getElementById("gate-password").value;
+
+        // server first: register refuses taken names, login refuses unknown ones
+        const res = await Backend.account(gateMode, name, gatePw);
+        if (res && res.ok === false) {
+          toast(res.msg + (res.msg.indexOf("no account") >= 0 ? " switched you to sign up." : res.msg.indexOf("taken") >= 0 ? " switched you to log in." : ""));
+          setGateMode(res.msg.indexOf("no account") >= 0 ? "register" : "login");
+          document.getElementById("gate-password").value = "";
+          return;
+        }
+
+        const prev = Auth.load();
         const u = {
           name,
           since:
-            prev && prev.name === name && prev.since
-              ? prev.since
-              : new Date().toISOString().slice(0, 10),
+            res && res.since
+              ? res.since
+              : prev && prev.name === name && prev.since
+                ? prev.since
+                : new Date().toISOString().slice(0, 10),
           session: Auth.sessionId(),
           pwHash: Auth.jokeHash(gatePw),
         };
@@ -1507,17 +1545,13 @@
         if (window.WikishApp.renderAccountBtn) window.WikishApp.renderAccountBtn();
         refreshByline();
         syncGate();
-        toast("welcome in, " + name + ". sorry again about the door.");
-        // cross-device: let the cloud remember this name's real since/password
-        Backend.syncLogin(name, gatePw).then((r) => {
-          if (r && r.since && u.since !== r.since) {
-            u.since = r.since;
-            Auth.persist(u);
-            refreshByline();
-          } else if (r && r.error) {
-            toast("heads up: the server remembers a different password for that name. you're still in — it's that kind of site.");
-          }
-        });
+        if (!res) {
+          toast("signed in locally — offline mode, verified by nobody.");
+        } else if (res.created) {
+          toast("account created. that name is yours now, " + name + ". sorry again about the door.");
+        } else {
+          toast("welcome in, " + name + ". sorry again about the door.");
+        }
       });
     }
 

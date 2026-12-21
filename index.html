@@ -185,6 +185,7 @@
             <span>remember me on this device — decorative. we never stop remembering.</span>
           </label>
           <button class="login-submit" type="submit">log in</button>
+          <p class="login-mode">no account yet? <a href="#" id="login-mode-link">create one</a></p>
           <p class="login-security">your password is stored in a way that would make a security researcher cry.
           security: industry-leading (we invented the industry).</p>
         </form>
@@ -236,9 +237,10 @@
       <form id="gate-form">
         <input id="gate-username" type="text" placeholder="pick a name" autocomplete="username">
         <input id="gate-password" type="password" placeholder="password (truly, any)" autocomplete="current-password">
-        <button type="submit">sign in, politely</button>
+        <button type="submit" id="gate-submit">create account, politely</button>
       </form>
-      <p class="gate-fine">no account needed — nobody here checks. we just like the ritual of it.</p>
+      <p class="gate-alt"><a href="#" id="gate-mode">already have an account? log in</a></p>
+      <p class="gate-fine">names are unique here — nobody gets to be you.</p>
     </div>
   </div>
 
@@ -260,7 +262,6 @@
   <script src="js/corpus.js"></script>
   <script src="js/presets.js"></script>
   <script src="js/article.js"></script>
-  <script src="js/talk.js"></script>
   <script src="js/domain.js"></script>
   <script src="js/history.js"></script>
   <script src="js/updates.js"></script>

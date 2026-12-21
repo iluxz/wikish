@@ -28,8 +28,13 @@ export async function onRequestPost({ request, env }) {
   if (!body || !body.w || !body.text) return json({ error: "w and text required" }, 400);
   const user = String(body.user || "anonymous coward").slice(0, 40);
   const text = String(body.text).slice(0, 500);
+  // trust the client's timestamp when it's sane (dedup across local+server),
+  // otherwise stamp it ourselves
+  const ts = Number.isFinite(body.ts) && body.ts > 1e12 && body.ts < Date.now() + 86400000
+    ? Math.floor(body.ts)
+    : Date.now();
   const messages = await load(env, body.w);
-  messages.push({ user, text, ts: Date.now() });
+  messages.push({ user, text, ts });
   while (messages.length > 60) messages.shift();
   await env.WIKISH_KV.put(key(body.w), JSON.stringify(messages));
   return json({ ok: true, count: messages.length });

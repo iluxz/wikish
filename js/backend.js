@@ -73,10 +73,12 @@ const Backend = (function () {
     await whenReady();
     if (online) {
       try {
+        // ts travels with the message: the server stores OUR timestamp, so
+        // the merge-dedup (ts|text) sees one message, not two
         await fetch(API_BASE + "/talk", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ w: word, user, text }),
+          body: JSON.stringify({ w: word, user, text, ts: msg.ts }),
         });
       } catch (e) {}
     }
@@ -104,26 +106,27 @@ const Backend = (function () {
     return null;
   }
 
-  // ---------- auth: cross-device login against the server (best effort) ----------
-  // returns { since, token } on success, { error } on password mismatch,
-  // null when offline/failed (caller keeps the local session as-is)
-  async function syncLogin(name, password) {
+  // ---------- auth: register / login against the server (best effort) ----------
+  // returns { ok, since, token, created } on success,
+  // { ok:false, msg } on a server refusal (taken / no account / wrong pw),
+  // null when offline (caller falls back to local-only behavior)
+  async function account(action, name, password) {
     await whenReady();
     if (!online) return null;
     try {
       const r = await fetch(API_BASE + "/auth", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "login", name, password }),
+        body: JSON.stringify({ action, name, password }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) {
         try {
           if (j.token) localStorage.setItem(TOKEN_KEY, j.token);
         } catch (e) {}
-        return { since: j.since, token: j.token, created: !!j.created };
+        return { ok: true, since: j.since, token: j.token, created: !!j.created };
       }
-      if (!r.ok && j.error) return { error: true, msg: j.error };
+      if (j.error) return { ok: false, msg: j.error };
       return null;
     } catch (e) {
       return null;
@@ -137,7 +140,7 @@ const Backend = (function () {
     postTalk,
     bumpServer,
     getGlobalStats,
-    syncLogin,
+    account,
     get online() {
       return online;
     },
