@@ -962,6 +962,32 @@ body.kerfuffle .ib-photo canvas {
 [data-theme="dark"] .lyrics-tts { background: #262a2e; border-color: #3a3f44; color: #e8eaed; }
 [data-theme="dark"] .lyrics-tts:hover { border-color: #7aa2f7; color: #7aa2f7; }
 
+/* ---------- the wikish self-glitch (WIKI WIKI WIKI...) ---------- */
+.wiki-glitch {
+  display: block;
+  font-family: Consolas, monospace;
+  font-weight: bold;
+  font-size: 14px;
+  line-height: 1.2;
+  color: #f00;
+  background: rgba(255, 0, 0, 0.07);
+  border: 1px dashed #f00;
+  padding: 10px;
+  word-break: break-all;
+  text-shadow: 2px 0 #0ff, -2px 0 #0ff;
+  animation: wiki-freak 0.12s steps(2) infinite;
+}
+@keyframes wiki-freak {
+  0% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+  50% { transform: translate(1px, -1px); filter: hue-rotate(120deg); }
+  100% { transform: translate(-1px, 1px); filter: hue-rotate(240deg); }
+}
+[data-theme="dark"] .wiki-glitch {
+  background: rgba(255, 0, 0, 0.12);
+  border-color: #ff4444;
+  color: #ff5555;
+}
+
 /* ---------- login gate (polite popup, site locked until sign-in) ---------- */
 #login-gate {
   position: fixed;

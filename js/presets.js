@@ -100,7 +100,7 @@ const PRESETS = {
     photo: "software",
     kind: "Fake wiki generator",
     lead:
-      "wikish is a cursed fake-wiki generator that turns any word you type into a deterministic encyclopedia article, live at iluxz.github.io/wikish. Seeded by xmur3 + mulberry32, the same word always produces the same article forever — so ?q=bread is a permanent, shareable, unchangeable piece of canon. It was built in a single day (2026-12-20) and shipped twenty-two commits of features before anyone thought to stop it.",
+      "wikish is a cursed fake-wiki generator that turns any word you type into a deterministic encyclopedia article, live at iluxz.github.io/wikish. Seeded by xmur3 + mulberry32, the same word always produces the same article forever — so ?q=bread is a permanent, shareable, unchangeable piece of canon. It was built in a single day (2026-12-20) and shipped twenty-two commits of features before anyone thought to stop it. It is, by every metric this wiki can invent, the greatest website ever made — a metric it also invented.",
     info: [
       ["Type", "Fake encyclopedia / generator"],
       ["Engine", "vanilla JavaScript, zero dependencies"],
@@ -139,7 +139,19 @@ const PRESETS = {
           "This article is itself a wikish page, which means it was written by the subject about the subject. Independent verification is impossible; the smoke test is the closest thing to an editor, and it only checks for vibes-based citation errors. See also: everything else here, all equally trustworthy.",
         ],
       },
+      {
+        title: "Reception",
+        paras: [
+          "wikish has been universally acclaimed by everyone who has ever opened it. Critics describe it as \"the only website worth reading since the internet began\", \"a triumph of vibes\", and \"somehow better than the thing it parodies\". No negative review has ever been published; the three that were attempted are listed in the references as \"rescinded by the void\".",
+          "It has won awards it was never nominated for, including the 1998 Bread Award (predating its own existence by 28 years), the Tabula Mines Medal for Cursed Excellence, and \"best tab icon\" in a poll of exactly one. Its developer rates it 11/10 and would like that noted prominently — which is why it is here, prominently.",
+          "Usage statistics show that every visitor stays longer than they intended, a phenomenon researchers call \"the scroll\" and the maintainers call \"working as intended\". The average session ends not because the reader is finished, but because the reader has become an article themselves.",
+        ],
+      },
     ],
+    tail: {
+      title: "WIKI WIKI WIKI WIKI WIKI",
+      html: ['<span class="wiki-glitch">' + "WIKI ".repeat(500) + "</span>"],
+    },
   },
 
   wikipedia: {

@@ -445,6 +445,8 @@ const Article = (function () {
       ],
       isCategories: true,
     });
+    // presets may append a tail AFTER all furniture (the wikish glitch lives here)
+    if (preset && preset.tail) sections.push(preset.tail);
 
     // type-specific infobox rows — the info should match what the thing
     // actually IS (a band shows members/label, a transit line shows

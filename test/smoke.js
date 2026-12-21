@@ -283,6 +283,12 @@ Article.build("chat gpt").isPreset && Article.build("the cube").isPreset
 JSON.stringify(Article.build("haydee")) === JSON.stringify(Article.build("HAYDEE"))
   ? ok("preset deterministic")
   : fail("preset deterministic");
+const wikiArt = Article.build("wikish");
+const glitchCount = JSON.stringify(wikiArt).match(/WIKI/g);
+const wikiTail = wikiArt.sections[wikiArt.sections.length - 1];
+glitchCount && glitchCount.length >= 500 && wikiTail.title.includes("WIKI")
+  ? ok("wikish self-glaze (Reception) + WIKI glitch x" + glitchCount.length + " at the tail")
+  : fail("wikish self-glaze + glitch", "count=" + (glitchCount ? glitchCount.length : 0));
 
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
