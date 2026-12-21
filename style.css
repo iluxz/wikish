@@ -909,6 +909,48 @@ body.kerfuffle .ib-photo canvas {
   background: #262a2e; color: #e8eaed; border-color: #3a3f44;
 }
 
+/* ---------- generated animated figures ("gifs") + video evidence ---------- */
+.artfig {
+  margin: 12px 0;
+  max-width: 340px;
+  border: 1px solid #c8ccd1;
+  background: #fff;
+  padding: 8px;
+}
+.artfig-box {
+  background: #f0f0f0;
+  line-height: 0;
+}
+.gen-gif { display: block; width: 100%; height: auto; }
+.artfig figcaption {
+  font-size: 12px;
+  font-style: italic;
+  color: #54595d;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+.vidbox {
+  max-width: 360px;
+  margin: 6px 0;
+  border: 1px solid #a2a9b1;
+  background: #000;
+  padding: 6px;
+}
+.vidbox video { display: block; width: 100%; height: auto; }
+.vid-cap {
+  font-size: 11px;
+  font-style: italic;
+  color: #c8ccd1;
+  background: #16191d;
+  margin-top: 5px;
+  padding: 5px 6px;
+  line-height: 1.4;
+}
+[data-theme="dark"] .artfig { background: #202327; border-color: #3a3f44; }
+[data-theme="dark"] .artfig-box { background: #101418; }
+[data-theme="dark"] .artfig figcaption { color: #9aa0a6; }
+[data-theme="dark"] .vidbox { border-color: #3a3f44; }
+
 /* ---------- music: song player + lyrics TTS ---------- */
 .songplayer {
   display: flex;

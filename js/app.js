@@ -480,6 +480,13 @@
       `<div class="adbox"><span class="ad-tag">sponsored</span>` +
       `<span class="ad-text">${escapeHtml(adRng.pick(CORPUS.ads))}</span>` +
       `<button class="ad-close" type="button" title="no">×</button></div>`;
+    // generated animated figure — corpus's own "gif" (deterministic SMIL svg)
+    if (!art.isPreset && PRNG.makeRng("figchance:" + art.word).chance(0.5)) {
+      const fig = GIFGEN.build(word);
+      html +=
+        `<figure class="artfig"><div class="artfig-box">${fig.svg}</div>` +
+        `<figcaption>${escapeHtml(fig.caption)}</figcaption></figure>`;
+    }
     html += secHtml.join("");
     if (art.stub) {
       html += `<div class="stubbox">{{stub}} — this article is a stub. You can help Wikish by expanding it. Nobody will.</div>`;

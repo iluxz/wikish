@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "presets.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js"]
+const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.TALK = TALK; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.TALK = TALK; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -257,8 +257,23 @@ const songArt = (function () {
 })();
 songArt ? ok("song article reachable (" + songArt + ")") : fail("song article reachable", "no candidate hashed to song");
 
+// --- gif engine: deterministic animated svgs ---
+const g1 = GIFGEN.build("bread");
+const g2 = GIFGEN.build("BREAD");
+g1.svg === g2.svg && g1.svg.includes("<svg") && g1.svg.includes("<animate") && g1.caption === g2.caption
+  ? ok("gif engine (deterministic, SMIL, style " + g1.style + ")")
+  : fail("gif engine deterministic");
+JSON.stringify(g1).match(BRACE_RE)
+  ? fail("gif engine caption leaks")
+  : ok("gif engine caption clean");
+const gifStyles = new Set();
+for (let i = 0; i < 40; i++) gifStyles.add(GIFGEN.build("word" + i).style);
+gifStyles.size >= 4
+  ? ok("gif styles vary (" + gifStyles.size + "/6 seen in40 words)")
+  : fail("gif styles vary", gifStyles.size + "/6");
+
 // --- presets: real-info hand-written articles ---
-const PRESET_KEYS = ["objbox", "haydee", "wikish", "wikipedia", "chatgpt", "opencode", "opencode jr", "edith"];
+const PRESET_KEYS = ["objbox", "haydee", "horse", "wikish", "wikipedia", "chatgpt", "opencode", "opencode jr", "edith"];
 const presetIssues = [];
 for (const k of PRESET_KEYS) {
   const p = PRESETS[k];
@@ -280,6 +295,10 @@ presetIssues.length === 0
 Article.build("chat gpt").isPreset && Article.build("the cube").isPreset
   ? ok("preset aliases (chat gpt, the cube)")
   : fail("preset aliases");
+const horseArt = Article.build("horse");
+horseArt.sections[0].html.join("").includes("<video") && horseArt.sections[0].html.join("").includes("horse.mp4")
+  ? ok("horse preset embeds the video evidence")
+  : fail("horse preset video embed");
 JSON.stringify(Article.build("haydee")) === JSON.stringify(Article.build("HAYDEE"))
   ? ok("preset deterministic")
   : fail("preset deterministic");
@@ -293,7 +312,7 @@ glitchCount && glitchCount.length >= 500 && wikiTail.title.includes("WIKI")
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });

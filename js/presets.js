@@ -96,6 +96,46 @@ const PRESETS = {
     ],
   },
 
+  horse: {
+    photo: "person",
+    kind: "Equine / meme footage holder",
+    lead:
+      "The horse (Equus caballus) is a large domesticated odd-toed ungulate that has served humanity for roughly six thousand years as transport, agriculture, and emotional support — and which now serves as the subject of the only wikish article with attached video evidence: a ten-second green-screen clip of a horse playing string, \"Horse playing string\" by GdPlayer, uploaded 2026-12-19. The video is embedded below, with sound, as nature intended.",
+    info: [
+      ["Type", "Animal (with receipts)"],
+      ["Species", "Equus caballus"],
+      ["Domesticated", "circa 4000–2000 BC"],
+      ["Top speed", "up to ~70 km/h"],
+      ["Sleep", "mostly standing (same)"],
+      ["Video evidence", "\"Horse playing string\" — GdPlayer"],
+      ["Clip length", "10.5 seconds"],
+      ["Diet", "herbivore, professionally"],
+    ],
+    sections: [
+      {
+        title: "Video evidence",
+        paras: [
+          '<div class="vidbox"><video controls preload="metadata" src="media/horse.mp4"></video><div class="vid-cap">official footage: "Horse playing string" by GdPlayer (2026-12-19 · 10.5s · green screen · has audio, on purpose)</div></div>',
+          "The clip depicts a horse interacting with a piece of string with the focus and joy of a professional. It was uploaded on 2026-12-19 and immediately entered the wikish media library as Exhibit H, outranking every generated illustration this wiki has ever produced. Independent analysis confirms: it is, in fact, a horse.",
+        ],
+      },
+      {
+        title: "Biology",
+        paras: [
+          "Horses are perissodactyls — odd-toed ungulates — meaning their weight rests on the third toe. An adult horse has between36 and42 teeth, sleeps only a few hours a day (mostly standing, thanks to a stay apparatus that locks their legs), and can run at speeds up to roughly70 km/h, which is faster than anything else in this wiki's article inventory except a user closing a tab with an untrusted popup.",
+          "Domesticated from Equus ferus around4000–2000 BC, horses reshaped warfare, agriculture, and distance itself. They are prey animals with a nearly360-degree field of vision, which explains both their spookiness and their ability to tell when you are holding a treat versus merely existing near them.",
+        ],
+      },
+      {
+        title: "On the internet",
+        paras: [
+          "The horse has outlasted every trend it has appeared in. Horse videos recur with the reliability of a sunrise: a horse meets a dog, a horse meets a pool, a horse meets a string — the format never dies because the horse never phones it in. Algorithmically, horse content performs 'unreasonably well', a metric this wiki also invented.",
+          "This article's clip is the canonical example: no plot, no dialogue, no greenscreen compositing effort beyond the minimum — just a horse, a string, and complete commitment. Researchers cite it as proof that the shortest path to virality is a large animal doing a small thing.",
+        ],
+      },
+    ],
+  },
+
   wikish: {
     photo: "software",
     kind: "Fake wiki generator",
