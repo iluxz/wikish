@@ -108,7 +108,6 @@ const Auth = (function () {
 (function () {
   const $ = (s) => document.querySelector(s);
   let prevView = "landing-view";
-  let hashShown = false;
   let authMode = "login"; // "login" | "register" — names are unique server-side
 
   function setAuthMode(m) {
@@ -164,13 +163,6 @@ const Auth = (function () {
     return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
   }
 
-  function resetHash() {
-    hashShown = false;
-    const u = Auth.currentUser();
-    $("#account-hash").textContent = (u && u.pwHash) || "(we didn't even save it)";
-    $("#account-decrypt").textContent = "decrypt";
-  }
-
   function renderLoginPanel() {
     const u = Auth.currentUser();
     $("#login-title").textContent = u ? "Your account" : "Log in";
@@ -181,7 +173,6 @@ const Auth = (function () {
       Auth.drawAvatar($("#account-avatar"), u.name);
       $("#account-since").textContent = "member since " + formatDate(u.since);
       $("#account-session").textContent = u.session || "wk_expired(???)";
-      resetHash();
     } else {
       $("#login-password").value = "";
       setAuthMode("login");
@@ -204,6 +195,12 @@ const Auth = (function () {
 
   function init() {
     Auth.set(Auth.load());
+    // scrub reversible password copies written by the old decrypt-button era
+    const u0 = Auth.currentUser();
+    if (u0 && u0.pwHash) {
+      delete u0.pwHash;
+      Auth.persist(u0);
+    }
     renderButton();
     // the login gate (app.js) needs a way to refresh this button after
     // its own sign-in, and needs to re-lock the site on logout
@@ -248,7 +245,8 @@ const Auth = (function () {
               ? prev.since
               : new Date().toISOString().slice(0, 10),
         session: Auth.sessionId(),
-        pwHash: Auth.jokeHash(loginPw),
+        // NO pwHash: this browser never keeps anything that yields your
+        // password (the decrypt button retired itself out of shame)
       };
       Auth.set(u);
       Auth.persist(u);
@@ -281,21 +279,6 @@ const Auth = (function () {
       // locked again: bring the polite gate back
       if (window.WikishApp && window.WikishApp.syncGate) window.WikishApp.syncGate();
       toast("logged out, " + name + ". your account has been archived in the void. (there is no void.)");
-    });
-
-    $("#account-decrypt").addEventListener("click", () => {
-      const u = Auth.currentUser();
-      if (!u) return;
-      hashShown = !hashShown;
-      $("#account-hash").textContent = hashShown
-        ? (Auth.jokeUnhash(u.pwHash) || "(empty. bold.)")
-        : (u.pwHash || "(we didn't even save it)");
-      $("#account-decrypt").textContent = hashShown ? "re-encrypt" : "decrypt";
-      toast(
-        hashShown
-          ? "decrypted in 0.00 seconds. the security industry has been notified."
-          : "re-encrypted. nobody is fooled."
-      );
     });
   }
 

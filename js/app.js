@@ -1558,7 +1558,6 @@
                 ? prev.since
                 : new Date().toISOString().slice(0, 10),
           session: Auth.sessionId(),
-          pwHash: Auth.jokeHash(gatePw),
         };
         Auth.set(u);
         Auth.persist(u);

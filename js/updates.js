@@ -2,6 +2,61 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.5",
+    date: "2026-12-21",
+    title: "beta purge",
+    items: [
+      "ALL accounts, sessions, talk messages and lockouts wiped from the server — only stat counters survive (metrics aren't personal data)",
+      "new Backend.me(): every load asks the server if your session still exists; a purged session kills the local login too, so every browser meets the gate again",
+      "verified live: stale sessions get vaporized on load with a 'beta purge' toast",
+      "user:lux was freed for its rightful owner",
+    ],
+  },
+  {
+    v: "3.4",
+    date: "2026-12-21",
+    title: "real security",
+    items: [
+      "passwords upgraded to PBKDF2-SHA256 with100k iterations (native WebCrypto, zero deps); legacy accounts upgrade themselves on next login",
+      "login lockout:5 wrong attempts → escalating warnings →15-minute cooldown per name",
+      "talk identity comes from the SESSION now — typing someone else's name does nothing (claimed IMPOSTOR, stored hardenDemo)",
+      "posting requires a valid token; reading stays open to everyone",
+    ],
+  },
+  {
+    v: "3.3",
+    date: "2026-12-21",
+    title: "the polite door + real accounts",
+    items: [
+      "login gate on every load when signed out: frosted-glass popup, very polite, unlocks the whole encyclopedia",
+      "real sign up vs log in: unique names server-side — 'that name is taken — impersonation is a feature request we denied'",
+      "talk pages lost their generated preset threads — community messages only now",
+      "double-send bug fixed (client timestamp travels with the message)",
+    ],
+  },
+  {
+    v: "3.2",
+    date: "2026-12-21",
+    title: "presets + it declares itself real",
+    items: [
+      "9 hand-written real-info presets: objbox, haydee, horse (with actual video evidence), wikish, wikipedia, chatgpt, opencode, opencode jr, edith",
+      "the wikish page glazes itself, then glitches out with WIKI ×500",
+      "official status: 'A real wiki (professionally speaking)'",
+      "aliases: chat gpt, cube, wiki → the right preset",
+    ],
+  },
+  {
+    v: "3.1",
+    date: "2026-12-21",
+    title: "banners, gifs, and a horse",
+    items: [
+      "display banners with real brands (Jet2, BMW, KFC...) —35% of ad slots are now billboards",
+      "corpus makes gifs: deterministic animated SVGs,6 styles (no gif files were harmed)",
+      "yt-dlp'd a horse: 'Horse playing string' by GdPlayer, embedded with audio in the horse preset",
+      "domain pages inherited the article arsenal: talk, history, watchlist, ads, figures, own favicon",
+    ],
+  },
+  {
     v: "3.0",
     date: "2026-12-20",
     title: "goes cloud (but keeps its github feet)",
