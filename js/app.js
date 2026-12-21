@@ -504,6 +504,14 @@
     }
   }
 
+  function refreshEmergency() {
+    const emerg = document.getElementById("emergency-btn");
+    if (!emerg) return;
+    const on = typeof KERF !== "undefined" && KERF.active();
+    emerg.textContent = on ? "🛑 EMERGENCY: stop kerfuffle" : "🚨 EMERGENCY: start kerfuffle";
+    emerg.classList.toggle("kerf-live", on);
+  }
+
   function wireAdmin() {
     const btn = document.getElementById("kerfuffle-btn");
     if (!btn) return;
@@ -513,11 +521,13 @@
         toast("kerfuffle ended. reality restored.");
         setTimeout(() => location.reload(), 700);
         updateAdmin();
+        refreshEmergency();
         return;
       }
       KERF.enable();
       toast("MAXIMUM KERFUFFLE ENGAGED. good luck out there.");
       updateAdmin();
+      refreshEmergency();
     });
   }
 
@@ -862,6 +872,28 @@
     // admin panel + kerfuffle mode
     wireAdmin();
     kerfCheck();
+
+    // emergency kerfuffle shutdown — public (no admin passcode) but only
+    // exists on tuesdays. toggles kerfuffle both ways.
+    const emerg = document.getElementById("emergency-btn");
+    if (emerg) {
+      if (new Date().getDay() === 2) {
+        emerg.classList.remove("hidden");
+        refreshEmergency();
+      }
+      emerg.addEventListener("click", () => {
+        if (KERF.active()) {
+          KERF.disable();
+          toast("EMERGENCY SHUTDOWN ENGAGED. reality restored.");
+          setTimeout(() => location.reload(), 700);
+        } else {
+          KERF.enable();
+          toast("emergency restart. kerfuffle is back — no admin required.");
+        }
+        refreshEmergency();
+        updateAdmin();
+      });
+    }
 
     // deep link
     const q = new URL(location).searchParams.get("q");

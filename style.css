@@ -529,6 +529,32 @@ body.kerfuffle .ib-photo canvas {
   100% { transform: translateY(120vh) rotate(1080deg) scale(0.9); filter: blur(0) drop-shadow(0 0 5px rgba(255, 255, 255, 0.8)); }
 }
 
+/* emergency kerfuffle shutdown — public, Tuesday-only */
+#emergency-btn {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 10001;
+  padding: 11px 16px;
+  font: bold 14px Georgia, serif;
+  cursor: pointer;
+  background: #d33;
+  color: #fff;
+  border: 2px solid #900;
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.55);
+}
+#emergency-btn:hover { background: #f44; }
+#emergency-btn.kerf-live {
+  background: #ff0;
+  color: #000;
+  border-color: #cc0;
+  animation: kerf-emerg 0.55s ease-in-out infinite alternate;
+}
+@keyframes kerf-emerg {
+  to { transform: scale(1.09); box-shadow: 0 0 22px #ff0, 0 0 40px #f0f; }
+}
+
 /* ---------- infobox photo / pronunciation / aotd ---------- */
 .ib-photo { border-top: 1px solid #eaecf0; text-align: center; padding: 8px; background: #fff; }
 .ib-photo canvas { border: 1px solid #c8ccd1; display: block; margin: 0 auto; }
