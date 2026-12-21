@@ -227,6 +227,21 @@
 
   </div>
 
+  <!-- login gate: polite popup, everything is locked until you sign in -->
+  <div id="login-gate" class="hidden">
+    <div class="gate-card">
+      <div class="gate-wave">👋</div>
+      <h2>hello, and sorry to bother you</h2>
+      <p class="gate-msg">wikish is locked until you sign in. any password works — it always has. this takes two seconds, tops, and then the whole encyclopedia is yours.</p>
+      <form id="gate-form">
+        <input id="gate-username" type="text" placeholder="pick a name" autocomplete="username">
+        <input id="gate-password" type="password" placeholder="password (truly, any)" autocomplete="current-password">
+        <button type="submit">sign in, politely</button>
+      </form>
+      <p class="gate-fine">no account needed — nobody here checks. we just like the ritual of it.</p>
+    </div>
+  </div>
+
   <!-- emergency kerfuffle shutdown: public, Tuesday-only, no admin needed.
        JS unhides it on tuesdays only -->
   <button id="emergency-btn" class="hidden" type="button">🛑 EMERGENCY</button>

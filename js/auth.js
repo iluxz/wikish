@@ -186,6 +186,11 @@ const Auth = (function () {
   function init() {
     Auth.set(Auth.load());
     renderButton();
+    // the login gate (app.js) needs a way to refresh this button after
+    // its own sign-in, and needs to re-lock the site on logout
+    if (window.WikishApp) {
+      window.WikishApp.renderAccountBtn = renderButton;
+    }
 
     $("#account-btn").addEventListener("click", () => {
       if (!$("#login-view").classList.contains("hidden")) closeLogin();
@@ -231,6 +236,8 @@ const Auth = (function () {
       renderButton();
       refreshByline();
       renderLoginPanel(); // same view, back to the form
+      // locked again: bring the polite gate back
+      if (window.WikishApp && window.WikishApp.syncGate) window.WikishApp.syncGate();
       toast("logged out, " + name + ". your account has been archived in the void. (there is no void.)");
     });
 

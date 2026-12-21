@@ -909,6 +909,63 @@ body.kerfuffle .ib-photo canvas {
   background: #262a2e; color: #e8eaed; border-color: #3a3f44;
 }
 
+/* ---------- login gate (polite popup, site locked until sign-in) ---------- */
+#login-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 12, 16, 0.86);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+body.gate-locked { overflow: hidden; }
+.gate-card {
+  background: #fff;
+  color: #202122;
+  max-width: 430px;
+  width: calc(100% - 40px);
+  padding: 28px 30px;
+  border-radius: 8px;
+  border: 1px solid #a2a9b1;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+.gate-wave { font-size: 34px; line-height: 1; }
+.gate-card h2 { font-weight: normal; font-size: 23px; margin: 10px 0 8px; }
+.gate-msg { font-size: 14px; color: #54595d; margin: 0 0 18px; line-height: 1.5; }
+#gate-form { display: flex; flex-direction: column; gap: 10px; }
+#gate-form input {
+  padding: 11px 12px;
+  border: 1px solid #a2a9b1;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  border-radius: 4px;
+  outline: none;
+}
+#gate-form input:focus { border-color: #2a6e3f; box-shadow: inset 0 0 0 1px #2a6e3f; }
+#gate-form button {
+  padding: 12px;
+  background: #2a6e3f;
+  color: #fff;
+  border: none;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+#gate-form button:hover { background: #358a50; }
+.gate-fine { font-size: 11px; font-style: italic; color: #72777d; margin: 14px 0 0; }
+[data-theme="dark"] .gate-card { background: #202327; color: #e8eaed; border-color: #3a3f44; }
+[data-theme="dark"] .gate-msg { color: #9aa0a6; }
+[data-theme="dark"] #gate-form input {
+  background: #101418; color: #e8eaed; border-color: #3a3f44;
+}
+[data-theme="dark"] #gate-form input:focus { border-color: #4fbf87; box-shadow: inset 0 0 0 1px #4fbf87; }
+[data-theme="dark"] .gate-fine { color: #72777d; }
+
 /* ---------- watch, ads, cookies, quiz, rev travel ---------- */
 #watch-btn {
   margin-left: 12px;

@@ -1220,6 +1220,56 @@
 
   function init() {
     bumpStat("visits");
+
+    // login gate — polite popup, the whole site is locked until sign-in.
+    // runs on EVERY load; also re-locks when you log out (auth.js calls syncGate)
+    const gate = document.getElementById("login-gate");
+    function syncGate() {
+      if (!gate) return;
+      const user = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+      gate.classList.toggle("hidden", !!user);
+      document.body.classList.toggle("gate-locked", !user);
+      if (!user) {
+        // polite focus: land on the name field, don't steal passwords we don't have
+        setTimeout(() => {
+          const el = document.getElementById("gate-username");
+          if (el && document.activeElement !== el) el.focus();
+        }, 50);
+      }
+    }
+    window.WikishApp.syncGate = syncGate;
+    syncGate();
+
+    const gateForm = document.getElementById("gate-form");
+    if (gateForm) {
+      gateForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = Auth.sanitizeName(document.getElementById("gate-username").value);
+        if (!name) {
+          toast("a name, please. the door is polite but it does have standards.");
+          document.getElementById("gate-username").focus();
+          return;
+        }
+        const prev = Auth.load();
+        const u = {
+          name,
+          since:
+            prev && prev.name === name && prev.since
+              ? prev.since
+              : new Date().toISOString().slice(0, 10),
+          session: Auth.sessionId(),
+          pwHash: Auth.jokeHash(document.getElementById("gate-password").value),
+        };
+        Auth.set(u);
+        Auth.persist(u);
+        document.getElementById("gate-password").value = "";
+        if (window.WikishApp.renderAccountBtn) window.WikishApp.renderAccountBtn();
+        refreshByline();
+        syncGate();
+        toast("welcome in, " + name + ". sorry again about the door.");
+      });
+    }
+
     $("#search-form").addEventListener("submit", (e) => {
       e.preventDefault();
       search($("#search-input").value);
