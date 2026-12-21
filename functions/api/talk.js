@@ -26,7 +26,17 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   const body = await request.json().catch(() => null);
   if (!body || !body.w || !body.text) return json({ error: "w and text required" }, 400);
-  const user = String(body.user || "anonymous coward").slice(0, 40);
+
+  // identity comes from the SESSION, never from the message — posting as
+  // someone else requires stealing their token, not just typing their name
+  const auth = request.headers.get("authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  const sess = token ? await env.WIKISH_KV.get("session:" + token, "json") : null;
+  if (!sess || (sess.exp && sess.exp < Date.now())) {
+    return json({ error: "a valid session is required to post — log in again" }, 401);
+  }
+  const user = String(sess.name).slice(0, 40);
+
   const text = String(body.text).slice(0, 500);
   // trust the client's timestamp when it's sane (dedup across local+server),
   // otherwise stamp it ourselves

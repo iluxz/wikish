@@ -67,22 +67,38 @@ const Backend = (function () {
 
   async function postTalk(word, user, text) {
     const msg = { user, text, ts: Date.now() };
-    const local = localTalk(word);
-    local.push(msg);
-    saveLocalTalk(word, local);
     await whenReady();
     if (online) {
       try {
+        let token = "";
+        try {
+          token = localStorage.getItem(TOKEN_KEY) || "";
+        } catch (e) {}
         // ts travels with the message: the server stores OUR timestamp, so
-        // the merge-dedup (ts|text) sees one message, not two
-        await fetch(API_BASE + "/talk", {
+        // the merge-dedup (ts|text) sees one message, not two. the server
+        // takes the NAME from the session — claims are ignored.
+        const r = await fetch(API_BASE + "/talk", {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: {
+            "content-type": "application/json",
+            authorization: "Bearer " + token,
+          },
           body: JSON.stringify({ w: word, user, text, ts: msg.ts }),
         });
+        if (r.status === 401) return { error: "session" };
+        if (r.ok) {
+          const local = localTalk(word);
+          local.push(msg);
+          saveLocalTalk(word, local);
+          return { ok: true };
+        }
       } catch (e) {}
     }
-    return msg;
+    // offline or server hiccup: local-only, caller tells the honest truth
+    const local = localTalk(word);
+    local.push(msg);
+    saveLocalTalk(word, local);
+    return { ok: true, local: true };
   }
 
   // ---------- stats: local counters stay, cloud counters when online ----------

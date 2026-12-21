@@ -1185,14 +1185,18 @@
           return;
         }
         post.disabled = true;
-        await Backend.postTalk(currentWord, u.name, v);
-        $("#talk-input").value = "";
+        const res = await Backend.postTalk(currentWord, u.name, v);
         post.disabled = false;
-        Backend.bumpServer("talks");
+        if (res && res.error === "session") {
+          toast("your session expired — log out and back in to post.");
+          return;
+        }
+        $("#talk-input").value = "";
+        if (!(res && res.local)) Backend.bumpServer("talks");
         toast(
-          Backend.online
-            ? "posted. the cloud has heard you."
-            : "saved locally — the server has no ears from here."
+          res && res.local
+            ? "saved locally — the server didn't take it. try again in a bit."
+            : "posted. the cloud has heard you."
         );
         Backend.getTalk(currentWord).then(renderCommunity);
       });
