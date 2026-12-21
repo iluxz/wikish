@@ -433,22 +433,62 @@ body.kerfuffle {
   100% { background-position: 400% 50%; }
 }
 /* hue-rotate leaves black/white/gray text readable — only colors cycle.
-   the translate jitter makes the whole page tremble with rage */
+   url(#kerf-warp) melts the whole layout like a lava lamp, the translate
+   jitter makes it tremble, text-shadow splits text into RGB ghosts, and
+   the scale breathes. black/white text survives all of it (mostly). */
 body.kerfuffle #page,
 body.kerfuffle #topbar,
 body.kerfuffle #tabs {
   animation: kerf-hue 0.9s linear infinite;
 }
 @keyframes kerf-hue {
-  0% { filter: hue-rotate(0deg) saturate(1.6); transform: translate(0, 0); }
-  12% { filter: hue-rotate(45deg) saturate(1.9); transform: translate(1px, -1px); }
-  25% { filter: hue-rotate(90deg) saturate(1.6); transform: translate(-1px, 1px); }
-  37% { filter: hue-rotate(135deg) saturate(2); transform: translate(1px, 1px); }
-  50% { filter: hue-rotate(180deg) saturate(1.6); transform: translate(-1px, -1px); }
-  62% { filter: hue-rotate(225deg) saturate(2); transform: translate(1px, -1px); }
-  75% { filter: hue-rotate(270deg) saturate(1.6); transform: translate(-1px, 1px); }
-  87% { filter: hue-rotate(315deg) saturate(1.9); transform: translate(1px, 1px); }
-  100% { filter: hue-rotate(360deg) saturate(1.6); transform: translate(0, 0); }
+  0% { filter: hue-rotate(0deg) saturate(1.7) url(#kerf-warp); transform: translate(0, 0) scale(1); text-shadow: -2px 0 rgba(255, 0, 64, 0.75), 2px 0 rgba(0, 255, 255, 0.75); }
+  12% { filter: hue-rotate(45deg) saturate(2.1) url(#kerf-warp); transform: translate(1px, -1px) scale(1.012); text-shadow: 2px 0 rgba(255, 0, 64, 0.75), -2px 0 rgba(0, 255, 255, 0.75); }
+  25% { filter: hue-rotate(90deg) saturate(1.7) url(#kerf-warp); transform: translate(-1px, 1px) scale(1.02); text-shadow: -3px 1px rgba(255, 255, 0, 0.7), 3px -1px rgba(255, 0, 255, 0.7); }
+  37% { filter: hue-rotate(135deg) saturate(2.2) url(#kerf-warp); transform: translate(1px, 1px) scale(1.012); text-shadow: 3px 0 rgba(0, 255, 64, 0.75), -3px 0 rgba(255, 0, 255, 0.75); }
+  50% { filter: hue-rotate(180deg) saturate(1.7) url(#kerf-warp); transform: translate(-1px, -1px) scale(1); text-shadow: -2px 0 rgba(0, 128, 255, 0.8), 2px 0 rgba(255, 128, 0, 0.8); }
+  62% { filter: hue-rotate(225deg) saturate(2.2) url(#kerf-warp); transform: translate(1px, -1px) scale(1.015); text-shadow: 2px 1px rgba(255, 0, 64, 0.75), -2px -1px rgba(0, 255, 255, 0.75); }
+  75% { filter: hue-rotate(270deg) saturate(1.7) url(#kerf-warp); transform: translate(-1px, 1px) scale(1.022); text-shadow: -3px 0 rgba(160, 0, 255, 0.7), 3px 0 rgba(0, 255, 160, 0.7); }
+  87% { filter: hue-rotate(315deg) saturate(2.1) url(#kerf-warp); transform: translate(1px, 1px) scale(1.01); text-shadow: 3px -1px rgba(255, 0, 64, 0.75), -3px 1px rgba(0, 255, 255, 0.75); }
+  100% { filter: hue-rotate(360deg) saturate(1.7) url(#kerf-warp); transform: translate(0, 0) scale(1); text-shadow: -2px 0 rgba(255, 0, 64, 0.75), 2px 0 rgba(0, 255, 255, 0.75); }
+}
+/* hypno spiral behind everything + a blending color-shifting veil above it */
+body.kerfuffle::before {
+  content: "";
+  position: fixed;
+  inset: -70vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 0, 64, 0.5) 0deg 20deg,
+    rgba(255, 140, 0, 0.5) 20deg 40deg,
+    rgba(255, 230, 0, 0.5) 40deg 60deg,
+    rgba(51, 255, 119, 0.5) 60deg 80deg,
+    rgba(0, 212, 255, 0.5) 80deg 100deg,
+    rgba(138, 43, 226, 0.5) 100deg 120deg
+  );
+  animation: kerf-spin 14s linear infinite;
+  z-index: -1;
+  opacity: 0.4;
+  pointer-events: none;
+}
+body.kerfuffle::after {
+  content: "";
+  position: fixed;
+  inset: -50vmax;
+  background: repeating-conic-gradient(
+    from 90deg,
+    rgba(0, 255, 255, 0.16) 0deg 30deg,
+    transparent 30deg 60deg,
+    rgba(255, 0, 255, 0.16) 60deg 90deg,
+    transparent 90deg 120deg
+  );
+  mix-blend-mode: hue;
+  animation: kerf-spin 26s linear infinite reverse;
+  z-index: 9998;
+  pointer-events: none;
+}
+@keyframes kerf-spin {
+  to { transform: rotate(360deg); }
 }
 body.kerfuffle #wikish-toast {
   border: 3px solid #ff0;
@@ -482,7 +522,11 @@ body.kerfuffle .ib-photo canvas {
   filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));
 }
 @keyframes kerf-fall {
-  to { transform: translateY(120vh) rotate(1080deg); }
+  0% { transform: translateY(0) rotate(0deg) scale(1); filter: blur(0) drop-shadow(0 0 5px rgba(255, 255, 255, 0.8)); }
+  25% { transform: translateY(30vh) rotate(270deg) scale(1.7); filter: blur(1px) drop-shadow(0 0 10px rgba(255, 255, 255, 0.9)); }
+  50% { transform: translateY(60vh) rotate(540deg) scale(0.6); filter: blur(0) drop-shadow(0 0 4px rgba(255, 255, 255, 0.7)); }
+  75% { transform: translateY(90vh) rotate(810deg) scale(1.6); filter: blur(2px) drop-shadow(0 0 12px rgba(255, 255, 255, 1)); }
+  100% { transform: translateY(120vh) rotate(1080deg) scale(0.9); filter: blur(0) drop-shadow(0 0 5px rgba(255, 255, 255, 0.8)); }
 }
 
 /* ---------- infobox photo / pronunciation / aotd ---------- */
