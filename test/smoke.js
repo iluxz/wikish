@@ -385,8 +385,12 @@ usFn.includes('prefix: "user:"') && usFn.includes("onRequestGet")
   : fail("users endpoint");
 beSrc.includes("async function getUsers") ? ok("backend client getUsers") : fail("backend client getUsers");
 const appSrc = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
-appSrc.includes("function showUsers") && appSrc.includes("users-link") && appSrc.includes("/^user:/i.test(word)")
-  ? ok("user lookup view + footer link + User: search prefix")
+const idxSrc = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+idxSrc.includes('data-tab="users"') && idxSrc.indexOf('data-tab="users"') < idxSrc.indexOf('data-tab="talk"')
+  ? ok("user lookup is a top-nav tab (next to domain)")
+  : fail("user lookup tab placement");
+appSrc.includes("function showUsers") && appSrc.includes('k === "users"') && appSrc.includes("/^user:/i.test(word)")
+  ? ok("user lookup view + tab case + User: search prefix")
   : fail("user lookup view");
 
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,

@@ -1482,6 +1482,7 @@
       '<div class="user-list" id="user-list"><p class="talk-empty">knocking on the cloud…</p></div>';
     document.getElementById("users-view").innerHTML = html;
     hideViewsExcept("users-view");
+    setActiveTab("users");
     kerfCheck();
     window.scrollTo(0, 0);
     const box = document.getElementById("users-filter-input");
@@ -1689,6 +1690,10 @@
           showDomain();
           return;
         }
+        if (k === "users") {
+          showUsers();
+          return;
+        }
         if (k === "talk") {
           showTalk();
           return;
@@ -1731,15 +1736,6 @@
       watchLink.addEventListener("click", (e) => {
         e.preventDefault();
         showWatchlist();
-      });
-    }
-
-    // user lookup (footer)
-    const usersLink = document.getElementById("users-link");
-    if (usersLink) {
-      usersLink.addEventListener("click", (e) => {
-        e.preventDefault();
-        showUsers();
       });
     }
 
