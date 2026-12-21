@@ -317,8 +317,8 @@ glitchCount && glitchCount.length >= 500 && wikiTail.title.includes("WIKI")
 // --- backend client + pages functions (dual-mode hosting) ---
 const { spawnSync: ssRun } = require("child_process");
 const beSrc = fs.readFileSync(path.join(__dirname, "..", "js", "backend.js"), "utf8");
-beSrc.includes("api/health") && beSrc.includes("syncLogin")
-  ? ok("backend client (probe + syncLogin present)")
+beSrc.includes('"/health"') && beSrc.includes("wikish.pages.dev") && beSrc.includes("syncLogin")
+  ? ok("backend client (cross-host API base + probe + syncLogin)")
   : fail("backend client");
 const fnDir = path.join(__dirname, "..", "functions", "api");
 const fnFiles = fs.existsSync(fnDir)

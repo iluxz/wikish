@@ -7,12 +7,16 @@ const Backend = (function () {
   let ready = null;
   const TOKEN_KEY = "wikish-cloud-token";
   const TALK_KEY = "wikish-talk-local:";
-  // on github pages (no server of its own) the frontend talks to the
-  // cloudflare backend instead — one shared KV, multiplayer everywhere.
-  // anywhere else (cloudflare pages itself, localhost) = same-origin.
-  const API_BASE = /github\.io$/.test(location.hostname)
-    ? "https://wikish.pages.dev/api"
-    : "api";
+  // same-origin ONLY when we are the backend host (wikish.pages.dev or a
+  // local wrangler dev server). every other home — github.io, raw.githack,
+  // a school share, even a local file:// open — talks straight to the
+  // cloudflare backend, so multiplayer follows the files anywhere.
+  const API_BASE =
+    /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ||
+    location.hostname === "wikish.pages.dev" ||
+    location.hostname.endsWith(".wikish.pages.dev")
+      ? "api"
+      : "https://wikish.pages.dev/api";
 
   function init() {
     ready = fetch(API_BASE + "/health", { headers: { accept: "application/json" } })
