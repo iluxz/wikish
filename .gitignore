@@ -1,0 +1,9 @@
+# wrangler local state (caches, temp bundles, account info — never publish)
+.wrangler/
+
+# dependencies (this project has none, but future-you might)
+node_modules/
+
+# os noise
+Thumbs.db
+.DS_Store

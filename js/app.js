@@ -785,7 +785,7 @@
     } catch (e) {}
   }
 
-  function showStats() {
+  async function showStats() {
     const s = loadStats();
     const days = s.first ? Math.max(1, Math.ceil((Date.now() - new Date(s.first)) / 86400000)) : 1;
     const rows = [
@@ -798,7 +798,12 @@
       ["kerfuffle engagements", s.kerfuffle || 0],
       ["days since first visit", days],
     ];
+    const g = await Backend.getGlobalStats();
+    const platform = g
+      ? "cloudflare pages (backend online)"
+      : "github pages (static mode — the void keeps no server here)";
     const globals = [
+      ["platform", platform],
       ["articles in existence (theoretical)", "8,589,934,592"],
       ["active editors", "you, plus three (3) bots"],
       ["article of the day served", "today, exactly once, to everyone"],
@@ -808,12 +813,20 @@
     ];
     let html =
       "<h1>Wikish statistics</h1>" +
-      '<p class="domain-sub">your numbers are real (localStorage). the global ones are aspirational.</p>' +
+      '<p class="domain-sub">your numbers are real (localStorage). the global ones are aspirational — unless the cloud says otherwise.</p>' +
       '<h2 class="domain-h2">Yours</h2><table class="domain-table">';
     for (const r of rows) html += `<tr><th>${escapeHtml(r[0])}</th><td>${escapeHtml(String(r[1]))}</td></tr>`;
     html += '</table><h2 class="domain-h2">Site-wide (fabricated with confidence)</h2><table class="domain-table">';
     for (const r of globals) html += `<tr><th>${escapeHtml(r[0])}</th><td>${escapeHtml(r[1])}</td></tr>`;
     html += "</table>";
+    if (g) {
+      html +=
+        '<h2 class="domain-h2">Real numbers (cloud, not fabricated)</h2><table class="domain-table">' +
+        `<tr><th>real visits</th><td>${g.visits}</td></tr>` +
+        `<tr><th>real domain lookups</th><td>${g.lookups}</td></tr>` +
+        `<tr><th>real talk posts</th><td>${g.talks}</td></tr>` +
+        "</table>";
+    }
     document.getElementById("stats-view").innerHTML = html;
     hideViewsExcept("stats-view");
     kerfCheck();
@@ -1013,6 +1026,7 @@
     currentWord = d;
     currentRev = 0;
     bumpStat("domains");
+    Backend.bumpServer("lookups");
     const r = DOMAIN.lookup(d);
     const result = document.getElementById("domain-result");
     if (!result) return;
@@ -1112,16 +1126,53 @@
         showUser(a.textContent.trim());
       });
     });
+
+    // community messages: real (cloudflare) + local, rendered async
+    const commDiv = document.createElement("div");
+    commDiv.className = "talk-thread talk-community";
+    commDiv.innerHTML = '<h2>From the community</h2><p class="talk-empty">consulting the cloud…</p>';
+    const commentBox = $("#talk-view .talk-comment");
+    if (commentBox) commentBox.insertAdjacentElement("beforebegin", commDiv);
+
+    function renderCommunity(res) {
+      if (!res.messages.length) {
+        commDiv.innerHTML =
+          '<h2>From the community</h2><p class="talk-empty">nobody has spoken here yet. the cloud is quiet, the void is quieter.</p>';
+        return;
+      }
+      commDiv.innerHTML =
+        "<h2>From the community</h2>" +
+        res.messages
+          .map(
+            (m) =>
+              `<div class="talk-post"><p>${escapeHtml(m.text)}</p>` +
+              `<p class="talk-sig">— ${escapeHtml(m.user)}` +
+              `${Backend.online ? ' <span class="talk-cloud">(cloud)</span>' : " (local)"}` +
+              ` · ${escapeHtml(new Date(m.ts).toLocaleString())}</p></div>`
+          )
+          .join("");
+    }
+    Backend.getTalk(currentWord).then(renderCommunity);
+
     const post = $("#talk-post");
     if (post && u) {
-      post.addEventListener("click", () => {
+      post.addEventListener("click", async () => {
         const v = $("#talk-input").value.trim();
+        if (!v) {
+          toast("empty comment. bold strategy.");
+          return;
+        }
+        post.disabled = true;
+        await Backend.postTalk(currentWord, u.name, v);
+        $("#talk-input").value = "";
+        post.disabled = false;
+        Backend.bumpServer("talks");
         toast(
-          v
-            ? "comment submitted to the void. talk is read-only until corporate approves it (never)."
-            : "empty comment. bold strategy."
+          Backend.online
+            ? "posted. the cloud has heard you."
+            : "saved locally — github pages has no ears. deploy to cloudflare for the real thing."
         );
-        if (v) $("#talk-input").value = "";
+        Backend.getTalk(currentWord).then(renderCommunity);
       });
     }
     hideViewsExcept("talk-view");
@@ -1388,6 +1439,11 @@
 
   function init() {
     bumpStat("visits");
+    // cloud probe: on cloudflare pages this lights up the real backend;
+    // on github pages it404s quietly and everything stays localStorage
+    Backend.init().then((ok) => {
+      if (ok) Backend.bumpServer("visits");
+    });
 
     // login gate — polite popup, the whole site is locked until sign-in.
     // runs on EVERY load; also re-locks when you log out (auth.js calls syncGate)
@@ -1419,6 +1475,7 @@
           return;
         }
         const prev = Auth.load();
+        const gatePw = document.getElementById("gate-password").value;
         const u = {
           name,
           since:
@@ -1426,7 +1483,7 @@
               ? prev.since
               : new Date().toISOString().slice(0, 10),
           session: Auth.sessionId(),
-          pwHash: Auth.jokeHash(document.getElementById("gate-password").value),
+          pwHash: Auth.jokeHash(gatePw),
         };
         Auth.set(u);
         Auth.persist(u);
@@ -1435,6 +1492,16 @@
         refreshByline();
         syncGate();
         toast("welcome in, " + name + ". sorry again about the door.");
+        // cross-device: let the cloud remember this name's real since/password
+        Backend.syncLogin(name, gatePw).then((r) => {
+          if (r && r.since && u.since !== r.since) {
+            u.since = r.since;
+            Auth.persist(u);
+            refreshByline();
+          } else if (r && r.error) {
+            toast("heads up: the server remembers a different password for that name. you're still in — it's that kind of site.");
+          }
+        });
       });
     }
 

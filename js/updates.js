@@ -2,6 +2,19 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.0",
+    date: "2026-12-20",
+    title: "goes cloud (but keeps its github feet)",
+    items: [
+      "dual hosting: github pages (static, always works) + cloudflare pages (real backend, free tier)",
+      "real talk pages: community messages stored in KV, your posts sync to the cloud when it's listening",
+      "real statistics: the cloud counters are actual numbers now — the fabricated ones stay for flavor",
+      "cross-device login: the server remembers your name and your FIRST password (any password still works, just not any different one)",
+      "platform row in statistics tells you which wikish you're standing in",
+      "site probes /api/health on load; no backend = silent fallback to localStorage, zero regression",
+    ],
+  },
+  {
     v: "2.0",
     date: "2026-12-20",
     title: "domain lookup",

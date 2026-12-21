@@ -314,10 +314,33 @@ glitchCount && glitchCount.length >= 500 && wikiTail.title.includes("WIKI")
   ? ok("wikish self-glaze (Reception) + WIKI glitch x" + glitchCount.length + " at the tail")
   : fail("wikish self-glaze + glitch", "count=" + (glitchCount ? glitchCount.length : 0));
 
+// --- backend client + pages functions (dual-mode hosting) ---
+const { spawnSync: ssRun } = require("child_process");
+const beSrc = fs.readFileSync(path.join(__dirname, "..", "js", "backend.js"), "utf8");
+beSrc.includes("api/health") && beSrc.includes("syncLogin")
+  ? ok("backend client (probe + syncLogin present)")
+  : fail("backend client");
+const fnDir = path.join(__dirname, "..", "functions", "api");
+const fnFiles = fs.existsSync(fnDir)
+  ? fs.readdirSync(fnDir).filter((f) => f.endsWith(".js"))
+  : [];
+let fnFail = null;
+for (const f of fnFiles) {
+  // functions are ESM — validate by importing (handlers have no side effects)
+  const url = "file:///" + path.join(fnDir, f).replace(/\\/g, "/");
+  const r = ssRun(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(url)});`], {
+    encoding: "utf8",
+  });
+  if (r.status !== 0) fnFail = f + ": " + (r.stderr || "").trim().split("\n")[0];
+}
+fnFiles.length === 4 && !fnFail
+  ? ok("pages functions import (health/talk/stats/auth)")
+  : fail("pages functions import", fnFail || "expected4, got " + fnFiles.length);
+
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });

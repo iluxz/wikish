@@ -870,6 +870,20 @@ body.kerfuffle .ib-photo canvas {
 .talk-post p { margin: 4px 0; }
 .talk-sig { color: #54595d; font-size: 12px; }
 .talk-user { color: #36c; }
+.talk-cloud {
+  color: #2a6e3f;
+  font-size: 10px;
+  border: 1px solid #2a6e3f;
+  border-radius: 8px;
+  padding: 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.talk-empty { color: #54595d; font-style: italic; font-size: 13px; }
+.talk-community { border-color: #2a6e3f; }
+[data-theme="dark"] .talk-cloud { color: #4fbf87; border-color: #4fbf87; }
+[data-theme="dark"] .talk-empty { color: #9aa0a6; }
+[data-theme="dark"] .talk-community { border-color: #2a5c44; }
 .talk-comment {
   border: 1px dashed #a2a9b1;
   padding: 12px 14px;

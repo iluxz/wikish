@@ -205,6 +205,7 @@ const Auth = (function () {
         $("#login-username").focus();
         return;
       }
+      const loginPw = $("#login-password").value;
       const remembered = $("#login-remember").checked;
       const prev = Auth.load();
       const u = {
@@ -215,7 +216,7 @@ const Auth = (function () {
             ? prev.since
             : new Date().toISOString().slice(0, 10),
         session: Auth.sessionId(),
-        pwHash: Auth.jokeHash($("#login-password").value),
+        pwHash: Auth.jokeHash(loginPw),
       };
       Auth.set(u);
       Auth.persist(u);
@@ -227,6 +228,16 @@ const Auth = (function () {
         (remembered ? "" : " (remember me was off. we remembered anyway.)")
       );
       closeLogin();
+      // cross-device: the cloud (when present) owns the real member-since
+      Backend.syncLogin(name, loginPw).then((r) => {
+        if (r && r.since && u.since !== r.since) {
+          u.since = r.since;
+          Auth.persist(u);
+          refreshByline();
+        } else if (r && r.error) {
+          toast("heads up: the server remembers a different password for that name. you're still in — it's that kind of site.");
+        }
+      });
     });
 
     $("#logout-btn").addEventListener("click", () => {

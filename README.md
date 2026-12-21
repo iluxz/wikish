@@ -20,6 +20,27 @@ node test/smoke.js
 
 asserts determinism, zero unfilled `{placeholders}`, a/an grammar, no junk values. prints `ALL OK` or exits non-zero.
 
+## hosting (dual-mode: static + cloud)
+
+wikish runs on two hosts with one codebase:
+
+- **GitHub Pages** (default): pure static files, zero dependencies, zero servers. everything works, all data lives in localStorage. this is `iluxz.github.io/wikish`.
+- **Cloudflare Pages** (backend mode): same files + `functions/` — real talk messages in KV, real global counters, cross-device login. free tier, no card, ever.
+
+the site probes `/api/health` on load. no backend answering = silent fallback to localStorage (zero regression — that's the whole design).
+
+**deploy to cloudflare (local, wrangler already authenticated):**
+
+```sh
+wrangler pages deploy . --project-name wikish
+```
+
+**deploy via CI:** set `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` repo secrets; `.github/workflows/deploy-cloudflare.yml` deploys on every push to main (and skips politely when the secrets aren't set).
+
+**KV**: namespace `wikish-kv` (`5338e15dc05b4929aa85544946114a57`), binding `WIKISH_KV` — holds talk threads, global counters, users and sessions. free-tier quotas are plenty for a joke site.
+
+**the catch (cursed, on purpose):** the server remembers your *first* password for a name. "any password works" still holds — until you try a *different* one. the toast warns you. it's that kind of site.
+
 ## structure
 
 ```
