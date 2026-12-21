@@ -624,7 +624,7 @@ const Article = (function () {
         "... that the company's CEO is " + facts.ceo + "?",
         "... that the official nickname, " + facts.Nick + ", predates the company itself?",
         "... that the " + facts.City2 + " headquarters has " + rng.int(2, 40) + " doors, none of which open outward?",
-        "... that " + facts.Crackpot + " blames " + title + " for the " + rng.pick(CORPUS.disaster || ["great filing fire"]) + "?",
+        "... that " + facts.Crackpot + " blames " + title + " for " + rng.pick(CORPUS.disaster || ["a server room flooded with lukewarm soup"]) + "?",
         "... that " + title + " survived " + rng.int(3, 17) + " attempts to " + rng.pick(["rebrand", "move headquarters", "delete the bread", "file for bankruptcy"]) + "?",
         '... that its cover story in ' + facts.Mag + ' — "' + facts.quote + '" — won nothing?',
         "... that " + facts.employees.toLocaleString() + " people work there, give or take " + rng.int(1, 90) + "?",
