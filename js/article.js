@@ -305,6 +305,13 @@ const Article = (function () {
     if (type.originFrom && facts[type.originFrom]) {
       facts.Founder = facts[type.originFrom];
     }
+    // mashup: "bread + obj" → fusion article, {A} and {B} are the halves
+    const mashParts = w.split("+").map((s) => s.trim()).filter(Boolean);
+    const isMash = w.includes("+") && mashParts.length === 2;
+    if (isMash) {
+      facts.A = titleCase(mashParts[0]);
+      facts.B = titleCase(mashParts[1]);
+    }
     // fact VALUES may themselves hold placeholders ({sub} holds "{Nick}",
     // {notable} holds "{Y}") — expand them against the other facts so the
     // returned registry never contains a raw brace
@@ -324,7 +331,11 @@ const Article = (function () {
     const sections = [];
 
     // type-specific lead (string, or array of variants — rng picks one)
-    const leadTpl = Array.isArray(type.lead) ? rng.pick(type.lead) : type.lead;
+    const leadTpl = isMash
+      ? rng.pick(CORPUS.mashleads)
+      : Array.isArray(type.lead)
+        ? rng.pick(type.lead)
+        : type.lead;
     const lead = fill(leadTpl, w, rng, extra);
 
     for (const sid of type.sections) {

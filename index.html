@@ -61,7 +61,8 @@
         <button type="submit">Generate</button>
       </form>
       <p class="hint">every article is deterministically cursed — the same word always produces the same nonsense.<br>
-      try: <a href="?q=bread">bread</a> · <a href="?q=luxvidia">luxvidia</a> · <a href="?q=fax machine">fax machine</a> · <a href="?q=the number 7">the number 7</a></p>
+      try: <a href="?q=bread">bread</a> · <a href="?q=luxvidia">luxvidia</a> · <a href="?q=fax machine">fax machine</a> · <a href="?q=the number 7">the number 7</a> · <a href="?q=bread%20%2B%20obj">bread + obj</a></p>
+      <p class="hint quiz-hint">🧩 <a href="#" id="quiz-link">which wikish article are you? (5 cursed questions)</a></p>
     </div>
 
     <div id="article-view" class="hidden">
@@ -75,6 +76,12 @@
     <div id="updates-view" class="hidden"></div>
 
     <div id="history-view" class="hidden"></div>
+
+    <div id="stats-view" class="hidden"></div>
+
+    <div id="watchlist-view" class="hidden"></div>
+
+    <div id="quiz-view" class="hidden"></div>
 
     <div id="talk-view" class="hidden"></div>
 
@@ -227,6 +234,8 @@
   <div id="footer">
     content is available under the Do What You Want Public License ·
     <a href="#" id="updates-link">update log</a> ·
+    <a href="#" id="stats-link">statistics</a> ·
+    <a href="#" id="watchlist-link">watchlist</a> ·
     <a href="#" data-toast="The FAQ has been eaten by the bread foundation.">FAQ</a> ·
     <a href="#" data-toast="The contact form forwards to a fax machine that no longer exists.">contact</a> ·
     <a href="#" data-toast="All revisions have been lost in a tragic reorganization.">what links here</a>

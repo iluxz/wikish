@@ -23,7 +23,7 @@ const HISTORY = (function () {
     "added {{citation needed}} to everything",
     "merged double spaces, created triple feelings",
     "removed personal fanfiction about {Founder}",
-    "the {disaster} section writes itself",
+    "the {disaster} story basically wrote itself",
     "bot edit: standardized bread capitalization",
     "reverted {vandal} — we do NOT say that here",
     "fixed link to {seealsoish} (it was broken, like us)",

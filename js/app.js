@@ -10,7 +10,7 @@
 
   // every view in #page, and the one helper that hides all the others —
   // settings, login and the article all fight over the same space
-  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "updates-view", "history-view", "talk-view", "edit-view", "user-view", "admin-view"];
+  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "quiz-view", "talk-view", "edit-view", "user-view", "admin-view"];
   function hideViewsExcept(id) {
     VIEWS.forEach((v) => {
       const el = document.getElementById(v);
@@ -344,12 +344,50 @@
     ctx.strokeRect(1, 1, w - 2, h - 2);
   }
 
-  function render(word) {
+  function render(word, rev) {
     const art = Article.build(word);
     currentWord = word;
+    currentRev = rev || 0;
     setActiveTab("article");
+
+    // revision time travel: older revisions render sparser and older
+    let revNote = null;
+    if (currentRev > 0) {
+      const h = HISTORY.build(word, null);
+      const r = h.revs[currentRev];
+      if (r) {
+        art.sections = art.sections.slice(0, Math.max(1, art.sections.length - currentRev));
+        art.lead = art.lead.split(". ")[0] + ".";
+        revNote = r;
+      } else {
+        currentRev = 0;
+      }
+    }
     document.title = art.title + " - Wikish";
     $("#article-title").textContent = art.title;
+    // watch toggle lives next to the title
+    let wb = document.getElementById("watch-btn");
+    if (!wb) {
+      wb = document.createElement("button");
+      wb.id = "watch-btn";
+      wb.type = "button";
+      $("#article-title").insertAdjacentElement("afterend", wb);
+      wb.addEventListener("click", () => {
+        if (!currentWord) return;
+        const m = loadWatch();
+        const k = normalizeWord(currentWord);
+        if (m[k]) {
+          delete m[k];
+          toast("unwatched. it will never know.");
+        } else {
+          m[k] = { since: new Date().toLocaleDateString() };
+          toast("watched. it can't change, but now you'll check.");
+        }
+        saveWatch(m);
+        updateWatchBtn();
+      });
+    }
+    updateWatchBtn();
 
     // infobox
     const ib = art.infobox;
@@ -382,6 +420,11 @@
 
     // lead + sections
     let html = "";
+    if (revNote) {
+      html +=
+        `<div class="mstab rev-banner">You are viewing revision #${currentRev} from ${escapeHtml(revNote.date)} — “${escapeHtml(revNote.summary)}”. ` +
+        `<a href="?q=${encodeURIComponent(word)}">return to the latest</a></div>`;
+    }
     if (art.banner) html += `<div class="mstab">${escapeHtml(art.banner)}</div>`;
     if (art.hatnote) html += `<p class="hatnote">${art.hatnote}</p>`;
     html += `<p class="pron">${escapeHtml(art.pron)}</p>`;
@@ -402,6 +445,12 @@
     });
     // build toc as a string first — #toc only exists once #content is set
     html += `<div id="toc"><div class="toc-title">Contents</div><ol>${tocItems.join("")}</ol></div>`;
+    // sponsored content: closes on the second click, like all good ads
+    const adRng = PRNG.makeRng("ad:" + art.word);
+    html +=
+      `<div class="adbox"><span class="ad-tag">sponsored</span>` +
+      `<span class="ad-text">${escapeHtml(adRng.pick(CORPUS.ads))}</span>` +
+      `<button class="ad-close" type="button" title="no">×</button></div>`;
     html += secHtml.join("");
     if (art.stub) {
       html += `<div class="stubbox">{{stub}} — this article is a stub. You can help Wikish by expanding it. Nobody will.</div>`;
@@ -414,6 +463,8 @@
     // URL sync
     const url = new URL(location);
     url.searchParams.set("q", word);
+    if (currentRev > 0) url.searchParams.set("rev", currentRev);
+    else url.searchParams.delete("rev");
     history.replaceState(null, "", url);
 
     // local edits win: your words replace the generated ones on this device
@@ -448,6 +499,22 @@
           toast('pronouncing "' + art.title + '" (badly)');
         } catch (e) {
           toast("the pronunciation escaped.");
+        }
+      });
+    }
+
+    // sponsored ad: first click scolds, second click frees you
+    const adClose = document.querySelector("#content .ad-close");
+    if (adClose) {
+      adClose.addEventListener("click", () => {
+        const box = adClose.closest(".adbox");
+        if (!box) return;
+        if (!box.dataset.warned) {
+          box.dataset.warned = "1";
+          toast("the ad cannot be closed. it is eternal.");
+        } else {
+          box.remove();
+          toast("the ad is gone. it will be back. they always come back.");
         }
       });
     }
@@ -562,6 +629,7 @@
         return;
       }
       KERF.enable();
+      bumpStat("kerfuffle");
       toast("MAXIMUM KERFUFFLE ENGAGED. good luck out there.");
       updateAdmin();
       refreshEmergency();
@@ -575,6 +643,7 @@
       openAdmin(word);
       return;
     }
+    bumpStat("searches");
     if (isDomainish(word)) {
       showDomain(word);
       return;
@@ -594,8 +663,8 @@
     let html =
       `<h1>${escapeHtml(h.title)}: revision history</h1>` +
       `<p class="talk-stat">${escapeHtml(h.stat)}</p>` +
-      `<table class="hist-table"><tr><th></th><th>date</th><th>user</th><th>size</th><th>summary</th></tr>`;
-    for (const r of h.revs) {
+      `<table class="hist-table"><tr><th></th><th>date</th><th>user</th><th>size</th><th>summary</th><th></th></tr>`;
+    h.revs.forEach((r, i) => {
       html +=
         `<tr class="${r.current ? "hist-current" : ""}">` +
         `<td><span class="hist-dot">${r.current ? "●" : "○"}</span>${r.current ? ' <span class="hist-cur">latest</span>' : ""}</td>` +
@@ -603,8 +672,9 @@
         `<td><a href="#" class="talk-user">${escapeHtml(r.user)}</a></td>` +
         `<td>${r.size.toLocaleString()} B (${r.delta >= 0 ? "+" : ""}${r.delta})</td>` +
         `<td>${escapeHtml(r.summary)}${r.minor ? ' <span class="hist-minor">(minor)</span>' : ""}</td>` +
+        `<td class="hist-actions">${r.current ? '<span class="hist-latest">current</span>' : `<a href="?q=${encodeURIComponent(currentWord)}&rev=${i}">view as of</a>`}</td>` +
         `</tr>`;
-    }
+    });
     html += `</table><p class="edit-hint">diff and older-revision links are decorative, like everything else here.</p>`;
     const view = document.getElementById("history-view");
     view.innerHTML = html;
@@ -618,6 +688,181 @@
     setActiveTab("history");
     kerfCheck();
     window.scrollTo(0, 0);
+  }
+
+  // ---------- local stats (your real numbers, the void's fake ones) ----------
+  const STATS_KEY = "wikish-stats";
+  function loadStats() {
+    try {
+      return JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+  function bumpStat(k) {
+    const s = loadStats();
+    s[k] = (s[k] || 0) + 1;
+    if (!s.first) s.first = new Date().toISOString();
+    s.last = new Date().toISOString();
+    try {
+      localStorage.setItem(STATS_KEY, JSON.stringify(s));
+    } catch (e) {}
+  }
+
+  function showStats() {
+    const s = loadStats();
+    const days = s.first ? Math.max(1, Math.ceil((Date.now() - new Date(s.first)) / 86400000)) : 1;
+    const rows = [
+      ["visits", s.visits || 0],
+      ["pages generated", s.searches || 0],
+      ["domains looked up", s.domains || 0],
+      ["talk pages read", s.talks || 0],
+      ["edits saved locally", s.edits || 0],
+      ["quiz completions", s.quiz || 0],
+      ["kerfuffle engagements", s.kerfuffle || 0],
+      ["days since first visit", days],
+    ];
+    const globals = [
+      ["articles in existence (theoretical)", "8,589,934,592"],
+      ["active editors", "you, plus three (3) bots"],
+      ["article of the day served", "today, exactly once, to everyone"],
+      ["bread reserves", "classified"],
+      ["uptime", "one (1) day and counting"],
+      ["jr sessions stuck mid-task today", "2 (both recovered by the same guy)"],
+    ];
+    let html =
+      "<h1>Wikish statistics</h1>" +
+      '<p class="domain-sub">your numbers are real (localStorage). the global ones are aspirational.</p>' +
+      '<h2 class="domain-h2">Yours</h2><table class="domain-table">';
+    for (const r of rows) html += `<tr><th>${escapeHtml(r[0])}</th><td>${escapeHtml(String(r[1]))}</td></tr>`;
+    html += '</table><h2 class="domain-h2">Site-wide (fabricated with confidence)</h2><table class="domain-table">';
+    for (const r of globals) html += `<tr><th>${escapeHtml(r[0])}</th><td>${escapeHtml(r[1])}</td></tr>`;
+    html += "</table>";
+    document.getElementById("stats-view").innerHTML = html;
+    hideViewsExcept("stats-view");
+    kerfCheck();
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- watchlist (pages that never change, watched anyway) ----------
+  const WATCH_KEY = "wikish-watch";
+  function loadWatch() {
+    try {
+      return JSON.parse(localStorage.getItem(WATCH_KEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+  function saveWatch(m) {
+    try {
+      localStorage.setItem(WATCH_KEY, JSON.stringify(m));
+    } catch (e) {}
+  }
+
+  function updateWatchBtn() {
+    const btn = document.getElementById("watch-btn");
+    if (!btn || !currentWord) return;
+    const on = !!loadWatch()[normalizeWord(currentWord)];
+    btn.textContent = on ? "★ watching" : "☆ watch";
+    btn.classList.toggle("watching", on);
+  }
+
+  function showWatchlist() {
+    const w = loadWatch();
+    const keys = Object.keys(w);
+    const dayKey = new Date().toDateString();
+    let html =
+      "<h1>Your watchlist</h1>" +
+      `<p class="domain-sub">${
+        keys.length
+          ? keys.length + " page" + (keys.length === 1 ? "" : "s") + " watched. the 'new edits' are lies — pages here never change."
+          : "nothing watched yet. star an article to track its non-existent edits."
+      }</p>`;
+    if (keys.length) {
+      html += '<table class="domain-table"><tr><th>page</th><th>watched since</th><th>status</th><th></th></tr>';
+      for (const k of keys) {
+        const rng = PRNG.makeRng("watch:" + k + dayKey);
+        const fake = rng.int(1, 7);
+        html +=
+          `<tr><td><a href="?q=${encodeURIComponent(k)}">${escapeHtml(Article.titleCase(k))}</a></td>` +
+          `<td>${escapeHtml(w[k].since || "unknown")}</td>` +
+          `<td class="watch-lie">${fake} new edit${fake === 1 ? "" : "s"} (a lie)</td>` +
+          `<td><button class="watch-remove" data-w="${escapeHtml(k)}" type="button">unwatch</button></td></tr>`;
+      }
+      html += "</table>";
+    }
+    const view = document.getElementById("watchlist-view");
+    view.innerHTML = html;
+    view.querySelectorAll(".watch-remove").forEach((b) => {
+      b.addEventListener("click", () => {
+        const m = loadWatch();
+        delete m[b.dataset.w];
+        saveWatch(m);
+        toast("unwatched. it will never know.");
+        showWatchlist();
+      });
+    });
+    hideViewsExcept("watchlist-view");
+    kerfCheck();
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- personality quiz: which wikish article are you ----------
+  function showQuiz() {
+    const qs = CORPUS.quiz;
+    let idx = 0;
+    const answers = [];
+    const view = document.getElementById("quiz-view");
+    const As = ["bread", "filing", "mango", "void", "sideways", "liquidation", "tophat", "reactor", "objection", "pixel", "cursed", "bureau", "loaf", "fax", "hostile"];
+    const Bs = ["corporation", "incident", "engine", "syndicate", "protocol", "foundation", "alliance", "paradox", "accord", "catastrophe", "institute", "directive", "machine", "number"];
+
+    function renderQ() {
+      if (idx >= qs.length) {
+        finish();
+        return;
+      }
+      const q = qs[idx];
+      let html =
+        "<h1>Which wikish article are you?</h1>" +
+        `<p class="domain-sub">question ${idx + 1} of ${qs.length} — answer honestly, it doesn't matter, the void decides.</p>` +
+        `<div class="quiz-progress">${"█".repeat(idx)}${"░".repeat(qs.length - idx)}</div>` +
+        `<div class="quiz-q">${escapeHtml(q.q)}</div><div class="quiz-opts">`;
+      q.a.forEach((opt, i) => {
+        html += `<button class="quiz-opt" data-i="${i}" type="button">${escapeHtml(opt)}</button>`;
+      });
+      html += "</div>";
+      view.innerHTML = html;
+      view.querySelectorAll(".quiz-opt").forEach((b) => {
+        b.addEventListener("click", () => {
+          answers.push(parseInt(b.dataset.i, 10));
+          idx++;
+          renderQ();
+        });
+      });
+      hideViewsExcept("quiz-view");
+      kerfCheck();
+      window.scrollTo(0, 0);
+    }
+
+    function finish() {
+      // every answer contributes: base-4 number → picks both word halves
+      const n = answers.reduce((a, v) => a * 4 + v, 0);
+      const word = As[n % As.length] + " " + Bs[Math.floor(n / As.length) % Bs.length];
+      bumpStat("quiz");
+      const art = Article.build(word);
+      view.innerHTML =
+        `<h1>You are: ${escapeHtml(art.title)}</h1>` +
+        '<p class="domain-sub">the quiz has spoken. the quiz is never wrong. the quiz is also never right.</p>' +
+        `<p class="lead quiz-lead">${art.lead}</p>` +
+        '<div class="quiz-btns"><button id="quiz-open" type="button">open full article</button><button id="quiz-again" type="button">retake</button></div>';
+      view.querySelector("#quiz-open").addEventListener("click", () => search(word));
+      view.querySelector("#quiz-again").addEventListener("click", () => showQuiz());
+      hideViewsExcept("quiz-view");
+      kerfCheck();
+      window.scrollTo(0, 0);
+    }
+
+    renderQ();
   }
 
   // ---------- update log (footer link) ----------
@@ -686,6 +931,7 @@
       return;
     }
     currentDomain = d;
+    bumpStat("domains");
     const r = DOMAIN.lookup(d);
     const result = document.getElementById("domain-result");
     if (!result) return;
@@ -722,6 +968,7 @@
 
   // ---------- talk pages ----------
   let currentWord = null;
+  let currentRev = 0;
 
   function setActiveTab(k) {
     document.querySelectorAll(".tab").forEach((t) =>
@@ -747,6 +994,7 @@
       toast("talk pages are for articles that exist (allegedly). open one first.");
       return;
     }
+    bumpStat("talks");
     // Auth is a script-scoped const (js/auth.js), NOT window.Auth — bare
     // identifier is the only correct access from here
     const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
@@ -866,6 +1114,7 @@
         ts: new Date().toLocaleString(),
       };
       saveEdits(map);
+      bumpStat("edits");
       toast("saved locally. it exists now, on this device, forever.");
       render(currentWord);
       setActiveTab("article");
@@ -970,6 +1219,7 @@
   };
 
   function init() {
+    bumpStat("visits");
     $("#search-form").addEventListener("submit", (e) => {
       e.preventDefault();
       search($("#search-input").value);
@@ -999,7 +1249,7 @@
         const k = t.dataset.tab;
         if (k === "article") {
           // back from settings, login, talk or admin if any is open
-          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view", "domain-view", "updates-view", "history-view"].some(
+          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "quiz-view"].some(
             (id) => {
               const el = document.getElementById(id);
               return el && !el.classList.contains("hidden");
@@ -1047,6 +1297,58 @@
         showUpdates();
       });
     }
+
+    // statistics + watchlist (footer)
+    const statsLink = document.getElementById("stats-link");
+    if (statsLink) {
+      statsLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        showStats();
+      });
+    }
+    const watchLink = document.getElementById("watchlist-link");
+    if (watchLink) {
+      watchLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        showWatchlist();
+      });
+    }
+
+    // personality quiz (landing)
+    const quizLink = document.getElementById("quiz-link");
+    if (quizLink) {
+      quizLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        showQuiz();
+      });
+    }
+
+    // cookie banner — cursed consent, shown once ever
+    try {
+      if (!localStorage.getItem("wikish-cookies")) {
+        const bar = document.createElement("div");
+        bar.id = "cookie-bar";
+        bar.innerHTML =
+          '<span class="cookie-txt">🍪 wikish uses cookies. mostly bread cookies. we will not explain further.</span>' +
+          '<button id="cookie-accept" type="button">accept</button>' +
+          '<button id="cookie-reject" type="button">reject</button>' +
+          '<button id="cookie-manage" type="button">manage</button>';
+        document.body.appendChild(bar);
+        bar.querySelector("#cookie-accept").addEventListener("click", () => {
+          try { localStorage.setItem("wikish-cookies", "accepted"); } catch (e) {}
+          bar.remove();
+          toast("cookies accepted. the bread thanks you.");
+        });
+        bar.querySelector("#cookie-reject").addEventListener("click", () => {
+          try { localStorage.setItem("wikish-cookies", "rejected"); } catch (e) {}
+          bar.remove();
+          toast("rejected. we kept them anyway.");
+        });
+        bar.querySelector("#cookie-manage").addEventListener("click", () => {
+          toast("cookie settings: all cookies, all bread, no regrets. this is the only setting.");
+        });
+      }
+    } catch (e) {}
 
     // settings — dark mode toggle, persisted
     const themeBtn = $("#settings-btn");
@@ -1097,6 +1399,7 @@
           setTimeout(() => location.reload(), 700);
         } else {
           KERF.enable();
+          bumpStat("kerfuffle");
           toast("emergency restart. kerfuffle is back — no admin required.");
         }
         refreshEmergency();
@@ -1104,15 +1407,17 @@
       });
     }
 
-    // deep link (?d=domain or ?q=article)
+    // deep link (?d=domain or ?q=article, optional &rev=N time travel)
     const params = new URL(location).searchParams;
     const dq = params.get("d");
     const q = params.get("q");
+    const rev = parseInt(params.get("rev") || "0", 10);
     if (dq) {
       showDomain(dq);
     } else if (q) {
       $("#search-input").value = q;
-      search(q);
+      if (rev > 0) render(q, rev);
+      else search(q);
     }
   }
 

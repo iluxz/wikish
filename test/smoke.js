@@ -213,6 +213,24 @@ if (!Array.isArray(UPDATES) || UPDATES.length < 10 || !UPDATES[0].v)
   fail("update log data");
 else ok("update log data (" + UPDATES.length + " entries)");
 
+// --- mashup, quiz, ads content ---
+const mash = Article.build("bread + obj");
+mash.lead.includes("Bread") && mash.lead.includes("Obj")
+  ? ok("mashup lead ({A}/{B} halves)")
+  : fail("mashup lead", mash.lead.slice(0, 90));
+JSON.stringify(Article.build("bread + obj")) === JSON.stringify(Article.build("BREAD + OBJ"))
+  ? ok("mashup deterministic")
+  : fail("mashup deterministic");
+Array.isArray(CORPUS.quiz) && CORPUS.quiz.length === 5 && CORPUS.quiz.every((q) => q.a.length === 4)
+  ? ok("quiz data (5 questions x4 answers)")
+  : fail("quiz data");
+Array.isArray(CORPUS.ads) && CORPUS.ads.length >= 6
+  ? ok("ad pool (" + CORPUS.ads.length + " ads)")
+  : fail("ad pool");
+Array.isArray(CORPUS.mashleads) && CORPUS.mashleads.length >= 3
+  ? ok("mashup leads (" + CORPUS.mashleads.length + ")")
+  : fail("mashup leads");
+
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");

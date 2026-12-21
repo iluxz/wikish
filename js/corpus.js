@@ -907,6 +907,51 @@ const CORPUS = {
     "This article relies excessively on vibes.",
   ],
 
+  // ---------- mashup leads ({A}/{B} are the two halves of "x + y") ----------
+  mashleads: [
+    "{Wc} is the unholy fusion of {A} and {B} — a {adj} {thing} that nobody asked for and nobody can stop.",
+    "Scientists spliced {A} with {B} and got {Wc}. The lab burned down; the {thing} survived. It has been {adj} ever since.",
+    "{A} met {B} in {Y} at a {City} conference. {Wc} is what {disaster} looked like afterward, and it is {adj} about it.",
+    "Part {A}, part {B}, entirely {Wc}: a {adj} hybrid with {employees} documented sightings and one very confused {Mag} review.",
+  ],
+
+  // ---------- sponsored ads (article in-flow) ----------
+  ads: [
+    "Sponsored — Brain Liquidation Inc.: your bread portfolio is up0%. (it is not.)",
+    "Sponsored — Luxvidia h1000z: costs the GDP of France, runs GTA6 at30fps anyway.",
+    "Sponsored — Mango Pipeline Industries: sidewaysload your toast today.",
+    "Sponsored — Nobro Technologies: are you a bro? (unfortunately, yes.)",
+    "Sponsored — Hello Co: we are not hi co. never were.",
+    "Sponsored — Potato Computing: computing, but potato.",
+    "Sponsored — the void: stop looking at this ad. it sees you.",
+    "Sponsored — Breadbox Industries: boxes for bread, bread for boxes.",
+    "Sponsored — Panicking Corp: we have always been panicking.",
+  ],
+
+  // ---------- personality quiz: which wikish article are you ----------
+  quiz: [
+    {
+      q: "Your build fails at3am. You:",
+      a: ["blame the void", "read the error message once, cry", "delete everything and start over", "statedit your own patience ×5"],
+    },
+    {
+      q: "Pick a bread:",
+      a: ["the good bread", "a loaf with documented history", "bread (as a concept)", "a mango (wrong, but confident)"],
+    },
+    {
+      q: "The alarm trips. You:",
+      a: ["run", "negotiate with the bots", "become the alarm", "blame jbo"],
+    },
+    {
+      q: "Choose a filing cabinet:",
+      a: ["the unionized one", "one that remembers what you did", "the void's cabinet", "three raccoons in a trenchcoat"],
+    },
+    {
+      q: "Success is:",
+      a: ["the breadening", "all tests green", "sideways", "HELL TO ALL!!!!"],
+    },
+  ],
+
   license: [
     "MIT (but angrier)",
     "GPLv3 (you knew)",
