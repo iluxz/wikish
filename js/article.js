@@ -463,6 +463,8 @@ const Article = (function () {
     // actually IS (a band shows members/label, a transit line shows
     // termini/ridership), built from the same facts as the prose
     const extras = [];
+    let base = []; // per-type base rows (see below) — corporations get the
+    // corporate set, people get born/years-active, etc.
     if (!preset) {
     const ex = (k, v) => {
       if (v != null && v !== "") extras.push([k, String(v)]);
@@ -560,6 +562,46 @@ const Article = (function () {
         ex("Key person", facts.Founder2);
         ex("Nickname", facts.Nick);
     }
+    // base infobox rows per type — the corporate set (founded / founder /
+    // headquarters / CEO / revenue / employees) only fits ORGANIZATIONS.
+    // a person article must not claim a CEO, a song must not have staff.
+    // same facts as the prose, just the labels that actually apply.
+    const baseFor = {
+      person: () => [
+        ["Born", year + ", " + facts.City],
+        ["Years active", year + "\u2013" + (isDead ? fateYear : "present")],
+        ["Net worth", "$" + rng.int(1, 999) + "." + rng.int(0, 9) + "M"],
+      ],
+      videogame: () => [
+        ["Developer", facts.Studio],
+        ["Publisher", facts.Publisher],
+        ["Released", String(year)],
+      ],
+      os: () => [["Developer", facts.Founder], ["Released", String(year)]],
+      food: () => [["Cuisine", facts.Country], ["First served", String(year)]],
+      conspiracy: () => [["Proposed by", facts.Founder], ["First posted", String(year)]],
+      sportsclub: () => [["Founded", String(year)], ["Chairman", facts.Founder2]],
+      band: () => [["Formed", String(year)], ["Origin", facts.City]],
+      town: () => [["Founded", String(year)], ["Founder", facts.Founder], ["Country", facts.Country]],
+      software: () => [["Developer", facts.Studio], ["Released", String(year)]],
+      internet: () => [["First seen", String(year)], ["Origin", facts.City]],
+      holiday: () => [["First observed", String(year)], ["Significance", fx("event")]],
+      cult: () => [["Founded", String(year)], ["Founder", facts.Founder]],
+      appliance: () => [["Manufacturer", facts.Other], ["Released", String(year)]],
+      school: () => [["Founded", String(year)], ["Founder", facts.Founder], ["Location", facts.City]],
+      transit: () => [["Opened", String(year)], ["Operator", facts.Other], ["Locale", facts.City]],
+      song: () => [["Released", String(year)], ["Songwriter", facts.Founder]],
+    };
+    base = (baseFor[type.id] || function () {
+      return [
+        ["Founded", String(year)],
+        ["Founder(s)", facts.Founder],
+        ["Headquarters", facts.City2],
+        ["CEO", facts.ceo],
+        ["Revenue", "$" + rng.int(1, 999) + "." + rng.int(0, 9) + "M"],
+        ["Employees", employees.toLocaleString()],
+      ];
+    })();
     }
 
     // infobox — built from the SAME facts as the prose
@@ -597,6 +639,8 @@ const Article = (function () {
             extra
           ),
       extras,
+      base,
+      fateRow: !preset && type.id !== "person", // "Fate: Acquired by X" is not a person thing
     };
     if (preset) infobox.presetRows = preset.info;
 

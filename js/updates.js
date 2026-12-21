@@ -2,6 +2,17 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.11",
+    date: "2026-12-21",
+    title: "the infobox knows what it is",
+    items: [
+      "person infoboxes no longer claim a CEO, revenue, headquarters, employees or a founder — they show Born / Years active / Net worth instead (plus the existing Occupation / Known for / Nationality / Aliases)",
+      "every type now gets base rows that fit: games show Developer/Publisher/Released, towns show Founded/Founder/Country, songs show Released/Songwriter, transit shows Opened/Operator/Locale, etc. —17 type layouts, orgs keep the full corporate set",
+      "Fate row dropped for people (\"Fate: Acquired by Brain Liquidation Inc.\" is not a person thing)",
+      "smoke now asserts it: person articles in the sample must carry no corporate rows AND the sample must actually contain a person + an org (no vacuous pass)",
+    ],
+  },
+  {
     v: "3.10",
     date: "2026-12-21",
     title: "the pool grows",

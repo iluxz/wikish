@@ -387,20 +387,22 @@
     // infobox
     const ib = art.infobox;
     // infobox rows: presets bring their own real-info rows, everyone else
-    // gets the standard corporate set + type extras
+    // gets per-type base rows from the generator (corporate set for orgs,
+    // born/years-active for people — no CEO on a person) + type extras
     const baseRows = ib.presetRows
       ? ib.presetRows
-      : [
-          ["Type", ib.type],
-          ["Founded", String(ib.founded)],
-          ["Founder(s)", ib.founder],
-          ["Headquarters", ib.hq],
-          ["CEO", ib.ceo],
-          ["Revenue", ib.revenue],
-          ["Employees", ib.employees.toLocaleString()],
-        ];
+      : [["Type", ib.type]].concat(
+          ib.base || [
+            ["Founded", String(ib.founded)],
+            ["Founder(s)", ib.founder],
+            ["Headquarters", ib.hq],
+            ["CEO", ib.ceo],
+            ["Revenue", ib.revenue],
+            ["Employees", ib.employees.toLocaleString()],
+          ]
+        );
     const midRows = ib.presetRows ? [] : ib.extras || [];
-    const endRows = ib.presetRows ? [] : [["Fate", ib.fate]];
+    const endRows = ib.presetRows || ib.fateRow === false ? [] : [["Fate", ib.fate]];
     const rowHtml = (arr) =>
       arr
         .map((r) => `<tr><th>${escapeHtml(String(r[0]))}</th><td>${escapeHtml(String(r[1]))}</td></tr>`)

@@ -159,6 +159,32 @@ conF.length === 0 ? ok("consistency: founder (lead == infobox)")
 conE.length === 0 ? ok("consistency: employees (lead == infobox)")
   : fail("consistency: employees", conE.slice(0, 5).join(" | "));
 
+// --- type-aware infobox: a person must never claim a CEO / revenue / HQ,
+// and an org must still have them ---
+const ibBad = [];
+let ibSawPerson = 0;
+let ibSawOrg = 0;
+for (const w of words) {
+  const a = Article.build(w);
+  if (a.isPreset) continue; // presets carry their own rows
+  const keys = (a.infobox.base || []).map((r) => r[0]);
+  if (a.type === "person") {
+    ibSawPerson++;
+    for (const bad of ["CEO", "Revenue", "Headquarters", "Employees", "Founded", "Founder(s)"]) {
+      if (keys.indexOf(bad) >= 0) ibBad.push(`${w}: person has ${bad}`);
+    }
+    if (keys.indexOf("Born") < 0) ibBad.push(`${w}: person missing Born`);
+    if (a.infobox.fateRow !== false) ibBad.push(`${w}: person still gets a Fate row`);
+  } else if (a.type === "corporation") {
+    ibSawOrg++;
+    if (keys.indexOf("CEO") < 0 || keys.indexOf("Founded") < 0) ibBad.push(`${w}: org missing corporate rows`);
+  }
+}
+if (!ibSawPerson) ibBad.push("no person article in the sample (check is vacuous)");
+if (!ibSawOrg) ibBad.push("no corporation in the sample (check is vacuous)");
+ibBad.length === 0 ? ok(`infobox base rows are type-aware (${ibSawPerson} person, ${ibSawOrg} corp)`)
+  : fail("infobox base rows", ibBad.slice(0, 5).join(" | "));
+
 // --- domain lookup: leak-free, deterministic, valid-looking ---
 const domLeaks = [];
 const domSample = ["bread.com", "obj.void", "the-void.net", "mango.pipeline", "please-panic.io", "jbo.inc"];
