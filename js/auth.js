@@ -170,7 +170,7 @@ const Auth = (function () {
     $("#account-wrap").classList.toggle("hidden", !u);
     if (u) {
       $("#account-name").textContent = u.name;
-      Auth.drawAvatar($("#account-avatar"), u.name);
+      Avatars.draw($("#account-avatar"), u.name);
       $("#account-since").textContent = "member since " + formatDate(u.since);
       $("#account-session").textContent = u.session || "wk_expired(???)";
       renderPfpPicker(u.name);
