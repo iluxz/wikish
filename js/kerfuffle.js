@@ -1,6 +1,6 @@
 // wikish kerfuffle mode — garbled words, rainbow everything, emoji artillery.
-// activated ONLY through the admin panel (admin: please panic) and ONLY on
-// tuesdays. persisted in localStorage so it survives reloads until ended.
+// activated ONLY through the admin panel (admin: please panic), max intensity,
+// persisted in localStorage so it survives reloads until ended.
 const KERF = (function () {
   const KEY = "wikish-kerfuffle";
   const LOOK = {
@@ -10,7 +10,7 @@ const KERF = (function () {
     s: "\u0455", t: "\u03c4", u: "\u03c5", v: "\u0475", w: "\u03c9", x: "\u0445",
     y: "\u03b3", z: "\u1e93",
   };
-  const EMOJI = ["\ud83c\udf08", "✨", "\ud83c\udf5e", "\ud83d\udd2d", "\ud83d\udd25", "\ud83d\udc80", "⭐", "\ud83e\udd21", "\ud83c\udf1f"];
+  const EMOJI = ["🌈", "✨", "🍞", "🥭", "🔥", "💀", "⭐", "🤡", "🌟", "🎉", "🪩", "🦝", "💬", "⚠️", "👾", "🛸", "🌀", "💥"];
   let fxTimer = null;
   let titleTimer = null;
   const garbled = new WeakSet();
@@ -62,8 +62,8 @@ const KERF = (function () {
       s.className = "kerf-emoji";
       s.textContent = EMOJI[Math.floor(Math.random() * EMOJI.length)];
       s.style.left = Math.random() * 100 + "vw";
-      s.style.animationDuration = (burst ? 1.2 + Math.random() * 1.5 : 3 + Math.random() * 4) + "s";
-      if (burst) s.style.top = 30 + Math.random() * 40 + "vh";
+      s.style.animationDuration = (burst ? 0.9 + Math.random() * 1.6 : 1.5 + Math.random() * 2) + "s";
+      if (burst) s.style.top = Math.random() * 70 + "vh";
       s.addEventListener("animationend", () => s.remove());
       document.body.appendChild(s);
     }
@@ -72,12 +72,12 @@ const KERF = (function () {
   function startFx() {
     if (fxTimer) return;
     document.body.classList.add("kerfuffle");
-    spawnEmoji(14, true); // activation burst
-    fxTimer = setInterval(() => spawnEmoji(3, false), 2200);
+    spawnEmoji(40, true); // activation detonation
+    fxTimer = setInterval(() => spawnEmoji(7, false), 700);
     const base = document.title;
     titleTimer = setInterval(() => {
       document.title = garbleText(base || "Wikish");
-    }, 1600);
+    }, 700);
   }
 
   function stopFx() {
@@ -119,5 +119,5 @@ const KERF = (function () {
     if (active()) startFx();
   }
 
-  return { active, enable, disable, decorate, boot, garbleText };
+  return { active, enable, disable, decorate, boot, garbleText, burst: (n) => spawnEmoji(n || 8, true) };
 })();

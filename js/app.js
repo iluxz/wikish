@@ -438,9 +438,12 @@
 
   const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-  // re-garble whatever was just rendered while kerfuffle is on
+  // re-garble whatever was just rendered while kerfuffle is on (+ confetti)
   function kerfCheck() {
-    if (typeof KERF !== "undefined" && KERF.active()) KERF.decorate();
+    if (typeof KERF !== "undefined" && KERF.active()) {
+      KERF.decorate();
+      KERF.burst(10);
+    }
   }
 
   // admin: [passcode] typed into search opens the panel (passcode = "please panic")
@@ -487,12 +490,9 @@
     if (on) {
       btn.textContent = "kerfuffle: ON — click to end";
       btn.classList.add("kerf-on");
-    } else if (day === 2) {
+    } else {
       btn.textContent = "kerfuffle: armed — click to engage";
       btn.classList.add("kerf-armed");
-    } else {
-      const until = (2 - day + 7) % 7;
-      btn.textContent = "locked until tuesday (" + until + " day" + (until === 1 ? "" : "s") + ")";
     }
     const stats = document.getElementById("admin-stats");
     if (stats) {
@@ -515,17 +515,8 @@
         updateAdmin();
         return;
       }
-      const day = new Date().getDay();
-      if (day !== 2) {
-        toast(
-          "kerfuffle only activates on tuesdays. today is " +
-            DAY_NAMES[day] +
-            ". the void is rigid about this."
-        );
-        return;
-      }
       KERF.enable();
-      toast("KERFUFFLE ENGAGED. good luck out there.");
+      toast("MAXIMUM KERFUFFLE ENGAGED. good luck out there.");
       updateAdmin();
     });
   }

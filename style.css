@@ -423,41 +423,66 @@ a.new, a.red { color: #d33; }
 
 /* kerfuffle mode: rainbow everything, garbled words, emoji artillery */
 body.kerfuffle {
-  background-image: linear-gradient(90deg, #ff2222, #ff9900, #ffee00, #33cc33, #0099ff, #9933ff, #ff2222);
+  background-image: linear-gradient(90deg, #ff0040, #ff8c00, #ffe600, #33ff77, #00d4ff, #8a2be2, #ff0040);
   background-size: 400% 100%;
-  animation: kerf-bg 5s linear infinite;
+  animation: kerf-bg 1.6s linear infinite;
+  animation-duration: 1.6s;
 }
 @keyframes kerf-bg {
   0% { background-position: 0% 50%; }
   100% { background-position: 400% 50%; }
 }
-/* hue-rotate leaves black/white/gray text readable — only colors cycle */
+/* hue-rotate leaves black/white/gray text readable — only colors cycle.
+   the translate jitter makes the whole page tremble with rage */
 body.kerfuffle #page,
 body.kerfuffle #topbar,
 body.kerfuffle #tabs {
-  animation: kerf-hue 4s linear infinite;
+  animation: kerf-hue 0.9s linear infinite;
 }
 @keyframes kerf-hue {
-  from { filter: hue-rotate(0deg); }
-  to { filter: hue-rotate(360deg); }
+  0% { filter: hue-rotate(0deg) saturate(1.6); transform: translate(0, 0); }
+  12% { filter: hue-rotate(45deg) saturate(1.9); transform: translate(1px, -1px); }
+  25% { filter: hue-rotate(90deg) saturate(1.6); transform: translate(-1px, 1px); }
+  37% { filter: hue-rotate(135deg) saturate(2); transform: translate(1px, 1px); }
+  50% { filter: hue-rotate(180deg) saturate(1.6); transform: translate(-1px, -1px); }
+  62% { filter: hue-rotate(225deg) saturate(2); transform: translate(1px, -1px); }
+  75% { filter: hue-rotate(270deg) saturate(1.6); transform: translate(-1px, 1px); }
+  87% { filter: hue-rotate(315deg) saturate(1.9); transform: translate(1px, 1px); }
+  100% { filter: hue-rotate(360deg) saturate(1.6); transform: translate(0, 0); }
 }
 body.kerfuffle #wikish-toast {
-  border: 2px solid #ff0;
-  box-shadow: 0 0 12px #f0f;
+  border: 3px solid #ff0;
+  box-shadow: 0 0 18px #f0f, 0 0 30px #0ff;
+  animation: kerf-hue 0.9s linear infinite;
+}
+/* tabs strobe like a nightclub */
+body.kerfuffle .tab { animation: kerf-flash 0.4s steps(2) infinite; }
+@keyframes kerf-flash {
+  50% { background: #ff00cc; color: #000; }
+}
+/* infobox art loses its mind */
+body.kerfuffle .ib-logo canvas,
+body.kerfuffle .ib-photo canvas {
+  animation: kerf-wobble 0.55s ease-in-out infinite alternate;
+}
+@keyframes kerf-wobble {
+  from { transform: rotate(-5deg) scale(1.05); }
+  to { transform: rotate(5deg) scale(1.12); }
 }
 .kerf-emoji {
   position: fixed;
   top: -48px;
-  font-size: 26px;
+  font-size: 36px;
   z-index: 9999;
   pointer-events: none;
   animation-name: kerf-fall;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
   user-select: none;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));
 }
 @keyframes kerf-fall {
-  to { transform: translateY(115vh) rotate(720deg); }
+  to { transform: translateY(120vh) rotate(1080deg); }
 }
 
 /* ---------- infobox photo / pronunciation / aotd ---------- */
