@@ -373,22 +373,10 @@
     if (!wb) {
       wb = document.createElement("button");
       wb.id = "watch-btn";
+      wb.className = "watch-btn";
       wb.type = "button";
       $("#article-title").insertAdjacentElement("afterend", wb);
-      wb.addEventListener("click", () => {
-        if (!currentWord) return;
-        const m = loadWatch();
-        const k = normalizeWord(currentWord);
-        if (m[k]) {
-          delete m[k];
-          toast("unwatched. it will never know.");
-        } else {
-          m[k] = { since: new Date().toLocaleDateString() };
-          toast("watched. it can't change, but now you'll check.");
-        }
-        saveWatch(m);
-        updateWatchBtn();
-      });
+      wb.addEventListener("click", toggleWatch);
     }
     updateWatchBtn();
 
@@ -474,18 +462,10 @@
         `<span class="song-meta">${sm.bpm} BPM · ${escapeHtml(sm.key)}</span>` +
         `</div>`;
     }
-    // sponsored content: closes on the second click, like all good ads
-    const adRng = PRNG.makeRng("ad:" + art.word);
-    html +=
-      `<div class="adbox"><span class="ad-tag">sponsored</span>` +
-      `<span class="ad-text">${escapeHtml(adRng.pick(CORPUS.ads))}</span>` +
-      `<button class="ad-close" type="button" title="no">×</button></div>`;
-    // generated animated figure — corpus's own "gif" (deterministic SMIL svg)
+    // sponsored content + generated animated figure (shared with domain view)
+    html += adBoxHtml(art.word);
     if (!art.isPreset && PRNG.makeRng("figchance:" + art.word).chance(0.5)) {
-      const fig = GIFGEN.build(word);
-      html +=
-        `<figure class="artfig"><div class="artfig-box">${fig.svg}</div>` +
-        `<figcaption>${escapeHtml(fig.caption)}</figcaption></figure>`;
+      html += figHtml(word);
     }
     html += secHtml.join("");
     if (art.stub) {
@@ -613,20 +593,7 @@
     }
 
     // sponsored ad: first click scolds, second click frees you
-    const adClose = document.querySelector("#content .ad-close");
-    if (adClose) {
-      adClose.addEventListener("click", () => {
-        const box = adClose.closest(".adbox");
-        if (!box) return;
-        if (!box.dataset.warned) {
-          box.dataset.warned = "1";
-          toast("the ad cannot be closed. it is eternal.");
-        } else {
-          box.remove();
-          toast("the ad is gone. it will be back. they always come back.");
-        }
-      });
-    }
+    wireAdBox(document.querySelector("#content"));
     kerfCheck();
   }
 
@@ -869,11 +836,12 @@
   }
 
   function updateWatchBtn() {
-    const btn = document.getElementById("watch-btn");
-    if (!btn || !currentWord) return;
-    const on = !!loadWatch()[normalizeWord(currentWord)];
-    btn.textContent = on ? "★ watching" : "☆ watch";
-    btn.classList.toggle("watching", on);
+    document.querySelectorAll(".watch-btn").forEach((btn) => {
+      if (!currentWord) return;
+      const on = !!loadWatch()[normalizeWord(currentWord)];
+      btn.textContent = on ? "★ watching" : "☆ watch";
+      btn.classList.toggle("watching", on);
+    });
   }
 
   function showWatchlist() {
@@ -1040,11 +1008,30 @@
       return;
     }
     currentDomain = d;
+    // the domain becomes "the current page": talk/history/edit/watch all
+    // now operate on it (they take any string, domains included)
+    currentWord = d;
+    currentRev = 0;
     bumpStat("domains");
     const r = DOMAIN.lookup(d);
     const result = document.getElementById("domain-result");
     if (!result) return;
-    result.innerHTML = domainHtml(r);
+    let html = `<button class="watch-btn" type="button"></button>`;
+    html += domainHtml(r);
+    html += adBoxHtml(d);
+    if (PRNG.makeRng("figchance:" + d).chance(0.5)) html += figHtml(d);
+    result.innerHTML = html;
+    wireAdBox(result);
+    wireWatch(result);
+    updateWatchBtn();
+    // its own floating-emblem favicon, like an article's
+    try {
+      const dr = PRNG.makeRng(d);
+      const fav = document.createElement("canvas");
+      fav.width = fav.height = 128;
+      drawLogo(fav, dr.seed, dr.int(0, 359), d.charAt(0).toUpperCase(), d.split(".")[0], true);
+      setFavicon(fav.toDataURL("image/png"));
+    } catch (e) {}
     const url = new URL(location);
     url.searchParams.delete("q");
     url.searchParams.set("d", d);
@@ -1153,6 +1140,65 @@
       document.head.appendChild(link);
     }
     link.href = href;
+  }
+
+  // ---------- shared per-page furniture (articles + domains use these) ----------
+  function adBoxHtml(seedWord) {
+    const rng = PRNG.makeRng("ad:" + seedWord);
+    return (
+      `<div class="adbox"><span class="ad-tag">sponsored</span>` +
+      `<span class="ad-text">${escapeHtml(rng.pick(CORPUS.ads))}</span>` +
+      `<button class="ad-close" type="button" title="no">×</button></div>`
+    );
+  }
+
+  function figHtml(word) {
+    const fig = GIFGEN.build(word);
+    return (
+      `<figure class="artfig"><div class="artfig-box">${fig.svg}</div>` +
+      `<figcaption>${escapeHtml(fig.caption)}</figcaption></figure>`
+    );
+  }
+
+  function wireAdBox(root) {
+    const btn = root && root.querySelector(".ad-close");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const box = btn.closest(".adbox");
+      if (!box) return;
+      if (!box.dataset.warned) {
+        box.dataset.warned = "1";
+        toast("the ad cannot be closed. it is eternal.");
+      } else {
+        box.remove();
+        toast("the ad is gone. it will be back. they always come back.");
+      }
+    });
+  }
+
+  // watch toggle shared by article header + domain header
+  function toggleWatch() {
+    if (!currentWord) return;
+    const m = loadWatch();
+    const k = normalizeWord(currentWord);
+    if (m[k]) {
+      delete m[k];
+      toast("unwatched. it will never know.");
+    } else {
+      m[k] = { since: new Date().toLocaleDateString() };
+      toast("watched. it can't change, but now you'll check.");
+    }
+    saveWatch(m);
+    updateWatchBtn();
+  }
+
+  function wireWatch(root) {
+    if (!root) return;
+    root.querySelectorAll(".watch-btn").forEach((b) => {
+      if (b.dataset.wired) return;
+      b.dataset.wired = "1";
+      b.addEventListener("click", toggleWatch);
+    });
   }
 
   // ---------- local edits (localStorage, your device, forever) ----------

@@ -608,6 +608,7 @@ body.kerfuffle .ib-photo canvas {
   font-style: italic;
   margin: 0 0 12px;
 }
+#domain-result .watch-btn { margin-bottom: 10px; }
 .domain-form { display: flex; max-width: 460px; margin-bottom: 16px; }
 .domain-form input {
   flex: 1;
