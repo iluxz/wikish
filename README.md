@@ -1,16 +1,6 @@
 # wikish
 
-the free encyclopedia anyone can edit (nobody should)
-
-type any word → get an instant fake wikipedia-style article, fully cursed.
-
-- **deterministic** — the same word always generates the same article (`?q=bread` is shareable forever)
-- **seeded prng** — xmur3 + mulberry32, zero randomness on reload
-- **6 article types** — corporation, video game, person, operating system, food, conspiracy theory
-- **infobox** with a procedurally drawn logo, a fake CEO who is probably missing, and a fate like "lost in the mail"
-- **sections** — history, controversy (always exists), references citing *The Breadening: A Memoir*, categories like `Articles written at 3am`
-- **dark mode** — in settings, saved to localStorage, no white flash
-- **lore-drenched** — brain liquidation inc., sidewaysloading, the bread foundation, jbo in the reactor, tabula mines
+the free encyclopedia anyone can edit
 
 ## run it
 
