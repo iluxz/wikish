@@ -8,6 +8,7 @@ const UPDATES = [
     items: [
       "change your pfp from the account panel:13 preset faces (the cube, tophat, horse, globe, brilliant, void, skull, spark, terminal, jr, glitch, bread, classic letter) + custom upload",
       "custom images shrink to128px (webp, png fallback) before they travel — stored server-side, same face on github pages / githack / pages.dev",
+      "horse and bread presets got real photos (lux's picks — a horse nose and an actual loaf), squished to128px webp like everything else",
       "pfps now render on talk page signatures and user pages, plus the account button and panel",
       "CORS fixed: authorization header was missing from preflight — cross-host token POSTs (talk + avatar) from github.io could never have worked",
     ],

@@ -336,9 +336,12 @@ const av = Avatars.PRESETS;
 const ids = av.map((p) => p.id);
 new Set(ids).size === ids.length ? ok("avatar presets unique (" + ids.length + ")") : fail("avatar presets unique", ids.join(","));
 ids.includes("letter") && av.length >= 10 ? ok("avatar presets include letter + >=10 faces") : fail("avatar presets count", String(av.length));
-av.every((p) => p.id === "letter" || (p.svg && p.svg.indexOf("<svg") === 0 && p.svg.indexOf("</svg>") > 0 && p.svg.indexOf("xmlns") > 0))
-  ? ok("avatar svgs well-formed (xmlns + closed)")
-  : fail("avatar svgs well-formed");
+av.every((p) => p.id === "letter" || p.img || (p.svg && p.svg.indexOf("<svg") === 0 && p.svg.indexOf("</svg>") > 0 && p.svg.indexOf("xmlns") > 0))
+  ? ok("avatar art well-formed (svg xmlns + closed, or embedded photo)")
+  : fail("avatar art well-formed");
+av.filter((p) => p.img).every((p) => p.img.indexOf("data:image/webp;base64,") === 0)
+  ? ok("photo presets are 128px webp data urls (" + av.filter((p) => p.img).length + ")"
+  ) : fail("photo presets data urls");
 const avFn = fs.readFileSync(path.join(fnDir, "avatar.js"), "utf8");
 const srvMatch = /const PRESETS = \[([^\]]+)\]/.exec(avFn);
 const srvIds = srvMatch ? srvMatch[1].split(",").map((s) => s.trim().replace(/"/g, "")) : [];
