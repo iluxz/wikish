@@ -909,6 +909,59 @@ body.kerfuffle .ib-photo canvas {
   background: #262a2e; color: #e8eaed; border-color: #3a3f44;
 }
 
+/* ---------- music: song player + lyrics TTS ---------- */
+.songplayer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 620px;
+  border: 1px solid #a2a9b1;
+  background: #f8f9fa;
+  padding: 10px 14px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+.song-btn {
+  padding: 9px 20px;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid #36c;
+  background: #36c;
+  color: #fff;
+  border-radius: 4px;
+}
+.song-btn:hover { background: #2a4fa0; }
+.song-mute {
+  padding: 8px 11px;
+  font-size: 15px;
+  cursor: pointer;
+  border: 1px solid #a2a9b1;
+  background: #fff;
+  border-radius: 4px;
+}
+.song-title { font-weight: bold; font-size: 14px; }
+.song-meta { color: #54595d; font-size: 12px; font-style: italic; }
+.lyrics-tts {
+  display: block;
+  margin: 4px 0 10px;
+  padding: 7px 14px;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  cursor: pointer;
+  border: 1px solid #a2a9b1;
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+.lyrics-tts:hover { border-color: #36c; color: #36c; }
+[data-theme="dark"] .songplayer { background: #202327; border-color: #3a3f44; }
+[data-theme="dark"] .song-btn { background: #7aa2f7; border-color: #7aa2f7; color: #101418; }
+[data-theme="dark"] .song-btn:hover { background: #5f8ee0; }
+[data-theme="dark"] .song-mute { background: #262a2e; border-color: #3a3f44; }
+[data-theme="dark"] .song-meta { color: #9aa0a6; }
+[data-theme="dark"] .lyrics-tts { background: #262a2e; border-color: #3a3f44; color: #e8eaed; }
+[data-theme="dark"] .lyrics-tts:hover { border-color: #7aa2f7; color: #7aa2f7; }
+
 /* ---------- login gate (polite popup, site locked until sign-in) ---------- */
 #login-gate {
   position: fixed;

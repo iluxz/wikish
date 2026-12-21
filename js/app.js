@@ -349,6 +349,9 @@
     currentWord = word;
     currentRev = rev || 0;
     setActiveTab("article");
+    // navigating away stops any music and any recitation
+    if (typeof SONG !== "undefined") SONG.stop();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
 
     // revision time travel: older revisions render sparser and older
     let revNote = null;
@@ -445,6 +448,17 @@
     });
     // build toc as a string first — #toc only exists once #content is set
     html += `<div id="toc"><div class="toc-title">Contents</div><ol>${tocItems.join("")}</ol></div>`;
+    // song player: the article makes its own beats (click = user-initiated audio)
+    if (art.type === "song") {
+      const sm = SONG.meta(word);
+      html +=
+        `<div class="songplayer">` +
+        `<button class="song-btn" type="button">▶ play</button>` +
+        `<button class="song-mute" type="button" title="mute">🔊</button>` +
+        `<span class="song-title">${escapeHtml(art.title)}</span>` +
+        `<span class="song-meta">${sm.bpm} BPM · ${escapeHtml(sm.key)}</span>` +
+        `</div>`;
+    }
     // sponsored content: closes on the second click, like all good ads
     const adRng = PRNG.makeRng("ad:" + art.word);
     html +=
@@ -500,6 +514,79 @@
         } catch (e) {
           toast("the pronunciation escaped.");
         }
+      });
+    }
+
+    // song player wiring: play/stop + mute toggle (mute before testing, always)
+    const songBtn = document.querySelector("#content .song-btn");
+    if (songBtn) {
+      const muteBtn = document.querySelector("#content .song-mute");
+      let muted = false;
+      songBtn.addEventListener("click", () => {
+        if (SONG.isPlaying(word)) {
+          SONG.stop();
+          songBtn.textContent = "▶ play";
+        } else {
+          SONG.play(word);
+          songBtn.textContent = "⏸ stop";
+          toast("now playing: " + art.title + " (generated live from the word \"" + word + "\")");
+        }
+      });
+      if (muteBtn) {
+        muteBtn.addEventListener("click", () => {
+          muted = !muted;
+          SONG.setMuted(muted);
+          muteBtn.textContent = muted ? "🔇" : "🔊";
+          toast(muted ? "muted. the beat continues in your heart." : "unmuted. brace yourself.");
+        });
+      }
+    }
+
+    // lyrics section: TTS reader, quotes extracted from the rendered prose
+    // (insert FIRST — the handler below queries for this button)
+    const lyricsSection = Array.from(document.querySelectorAll("#content .section")).find(
+      (s) => ((s.querySelector(".mw-headline") || {}).textContent || "") === "Lyrics"
+    );
+    if (lyricsSection) {
+      const text = lyricsSection.textContent;
+      const lines = [...new Set((text.match(/[\u201c"]([^\u201c\u201d"]{8,})[\u201d"]/g) || []).map((m) => m.slice(1, -1)))];
+      const ttsBtn = document.createElement("button");
+      ttsBtn.className = "lyrics-tts";
+      ttsBtn.type = "button";
+      ttsBtn.textContent = "🔊 read the lyrics";
+      ttsBtn.dataset.lines = JSON.stringify(lines);
+      lyricsSection.insertBefore(ttsBtn, lyricsSection.querySelector("p"));
+    }
+
+    // lyrics TTS: speak the quoted lyric lines, one after another
+    const lyricsBtn = document.querySelector("#content .lyrics-tts");
+    if (lyricsBtn) {
+      lyricsBtn.addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) {
+          toast("this browser refuses to sing. honestly, fair.");
+          return;
+        }
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          lyricsBtn.textContent = "🔊 read the lyrics";
+          return;
+        }
+        const lines = JSON.parse(lyricsBtn.dataset.lines || "[]");
+        if (!lines.length) {
+          toast("no lyrics extracted. the song refuses to be read.");
+          return;
+        }
+        lyricsBtn.textContent = "🔇 stop reading";
+        toast("reciting the lyrics. with feeling.");
+        lines.forEach((line, i) => {
+          const u = new SpeechSynthesisUtterance(line);
+          u.rate = 0.92;
+          u.pitch = 1.05;
+          u.onend = () => {
+            if (i === lines.length - 1) lyricsBtn.textContent = "🔊 read the lyrics";
+          };
+          window.speechSynthesis.speak(u);
+        });
       });
     }
 

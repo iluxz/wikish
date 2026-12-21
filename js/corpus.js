@@ -139,6 +139,18 @@ const CORPUS = {
       sections: ["history", "evidence", "controversy", "legal", "seealso"],
     },
     {
+      id: "song",
+      lead: [
+        "{Wc} is a {year} {genre} single by {artist}, released via {Publisher} in {Y}. It runs {N3} minutes, peaked at number {N3} on the {Mag} chart, and is best known for the line \"{lyric}\".",
+        "Nobody agrees on what {Wc} really sounds like, but {artist} insists it is {genre} and {Mag} insists it is \"{quote}\". Released in {Y} via {Publisher}, it has {N} streams and {N2} formal complaints.",
+        "{Wc} began as a {genre} demo in {Y} and became {artist}'s {adj} hit. The chorus — \"{lyric}\" — has been sung {N} times at karaoke, mostly against people's will.",
+        "Part anthem, part {disaster}: {Wc} is the {genre} single {artist} swears they will never perform again. They have performed it {N} times since saying that.",
+      ],
+      artists: ["Glaçir", "Funk1d (post-disappearance)", "The Bread Ensemble", "Woya", "OBJ & the Void", "C00LK1DD (acoustic)", "Mango Pipeline", "Sideways Stan", "The Filing Cabinet Choir", "jbo in the reactor", "Half a Braincell Solo Project"],
+      genres: ["breadwave", "sideways funk", "mango core", "void ambient", "filing techno", "reactor rock", "tophat trap", "panic disco"],
+      sections: ["history", "lyrics", "reception", "controversy", "legacy", "seealso"],
+    },
+    {
       id: "sportsclub",
       lead: [
         "{Wc} is a {adj} professional sports club based in {City}, {Country}, founded in {Y} by {Founder}. The team competes in {league} and plays home games at {stadium}. It has won {N} {trophy}, most recently in {Y2}.",
@@ -565,6 +577,16 @@ const CORPUS = {
         ],
       ],
     },
+    lyrics: {
+      title: "Lyrics",
+      paras: [
+        [
+          "The most-quoted passage goes: \u201c{lyric}\u201d — a line so {adj} that {Mag} reprinted it in full and then apologized.",
+          "The bridge introduces a second thought, \u201c{lyric2}\u201d, which {respout} at every live show.",
+          "Singalongs of \u201c{lyric}\u201d have been documented at {N} events, {N2} of them funerals.",
+        ],
+      ],
+    },
     legacy: {
       title: "Legacy",
       paras: [
@@ -905,6 +927,32 @@ const CORPUS = {
     "This article may be too long to read comfortably.",
     "This article is written from the point of view of the void.",
     "This article relies excessively on vibes.",
+  ],
+
+  // ---------- song lyrics (quoted inside the Music section) ----------
+  lyric: [
+    "eat the rich, but bake them first",
+    "sideways till the wheels fall off",
+    "i left my heart in the filing cabinet",
+    "bread in the club and we are rising",
+    "404 not found (in love)",
+    "the moon's a render farm and baby we're the processes",
+    "slow down, you're already late",
+    "i texted the void, it read it, it left me on seen",
+    "hold the line, the bread is proofing",
+    "my sleep schedule is a horror genre",
+    "we're all just NPCs in someone's bad save file",
+    "drop it like the framerate on a mango pipeline",
+  ],
+  lyric2: [
+    "i came, i saw, i made it worse",
+    "hold the door (it's a bread door)",
+    "if you can read this you're too close to the bass",
+    "the CEO is missing and the stock is up",
+    "whispered 'please panic' into the void, it said 'already did'",
+    "got that sideways loading, no down no up",
+    "counting sheep made of filing cabinets",
+    "every day i wake up and choose horizontal logistics",
   ],
 
   // ---------- mashup leads ({A}/{B} are the two halves of "x + y") ----------

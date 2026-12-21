@@ -28,6 +28,7 @@ const Article = (function () {
     endpoints: "endpoint",
     markets: "market",
     plats: "plat",
+    artists: "artist",
   };
 
   function titleCase(s) {
@@ -226,6 +227,7 @@ const Article = (function () {
     conspiracy: "Conspiracy theory",
     sportsclub: "Sports club",
     band: "Musical group",
+    song: "Song",
     town: "Town",
     software: "Software",
     internet: "Internet phenomenon",
@@ -509,6 +511,15 @@ const Article = (function () {
         ex("Termini", facts.endpoint + " \u2013 " + facts.endpoint2);
         ex("Ridership", rng.int(1, 999) + "k daily");
         break;
+      case "song": {
+        const sm = typeof SONG !== "undefined" ? SONG.meta(word) : null;
+        ex("Artist", facts.artist);
+        ex("Genre", facts.genre);
+        ex("Label", facts.Publisher);
+        ex("Length", rng.int(2, 4) + ":" + String(rng.int(10, 59)).padStart(2, "0"));
+        if (sm) ex("Tempo", sm.bpm + " BPM (" + sm.key + ")");
+        break;
+      }
       default: // corporation
         ex("Industry", facts.thing);
         ex("Key person", facts.Founder2);

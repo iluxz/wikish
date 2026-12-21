@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js"]
+const src = ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.Article = Article; globalThis.TALK = TALK; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.Article = Article; globalThis.TALK = TALK; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -231,10 +231,36 @@ Array.isArray(CORPUS.mashleads) && CORPUS.mashleads.length >= 3
   ? ok("mashup leads (" + CORPUS.mashleads.length + ")")
   : fail("mashup leads");
 
+// --- song type + generated music ---
+const songType = CORPUS.types.find((t) => t.id === "song");
+songType && Array.isArray(songType.lead) && songType.lead.length >= 4 && CORPUS.sections.lyrics
+  ? ok("song type (" + songType.lead.length + " leads) + lyrics section")
+  : fail("song type + lyrics section");
+Array.isArray(CORPUS.lyric) && CORPUS.lyric.length >= 8 && Array.isArray(CORPUS.lyric2)
+  ? ok("lyric pools (" + CORPUS.lyric.length + "/" + CORPUS.lyric2.length + ")")
+  : fail("lyric pools");
+JSON.stringify(SONG.buildPattern("beat")) === JSON.stringify(SONG.buildPattern("BEAT"))
+  ? ok("song pattern deterministic (case-insensitive)")
+  : fail("song pattern deterministic");
+const pat = SONG.buildPattern("beat");
+pat.bpm >= 84 && pat.bpm <= 138 && pat.kick.length === 16 && pat.bass.length === 64 && pat.lead.length === 16
+  ? ok("song pattern shape (16 steps,4-bar bass, bpm " + pat.bpm + ")")
+  : fail("song pattern shape");
+const songArt = (function () {
+  const A = ["beat", "track", "melody", "anthem", "groove", "riff", "bassline", "chorus", "hook", "vinyl", "remix", "single", "tempo", "lyric", "encore", "setlist"];
+  const B = ["", "song", "mix", "track", "edit", "version", "part", "night", "city", "radio"];
+  for (const a of A) for (const b of B) {
+    const w = b ? a + " " + b : a;
+    if (Article.build(w).type === "song") return w;
+  }
+  return null;
+})();
+songArt ? ok("song article reachable (" + songArt + ")") : fail("song article reachable", "no candidate hashed to song");
+
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js", "kerfuffle.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "article.js", "talk.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });
