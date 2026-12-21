@@ -10,7 +10,7 @@
 
   // every view in #page, and the one helper that hides all the others —
   // settings, login and the article all fight over the same space
-  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "talk-view", "edit-view", "user-view"];
+  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "talk-view", "edit-view", "user-view", "admin-view"];
   function hideViewsExcept(id) {
     VIEWS.forEach((v) => {
       const el = document.getElementById(v);
@@ -414,6 +414,7 @@
         }
       });
     }
+    kerfCheck();
   }
 
   // ---------- article of the day (date-seeded: everyone gets the same one) ----------
@@ -435,9 +436,107 @@
     document.getElementById("landing-view").appendChild(box);
   }
 
+  const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  // re-garble whatever was just rendered while kerfuffle is on
+  function kerfCheck() {
+    if (typeof KERF !== "undefined" && KERF.active()) KERF.decorate();
+  }
+
+  // admin: [passcode] typed into search opens the panel (passcode = "please panic")
+  function openAdmin(word) {
+    const pass = word.replace(/^admin:\s*/i, "").trim().toLowerCase();
+    let tries = 0;
+    try {
+      tries = parseInt(localStorage.getItem("wikish-admin-tries") || "0", 10);
+    } catch (e) {}
+    if (pass !== "please panic") {
+      try {
+        localStorage.setItem("wikish-admin-tries", String(tries + 1));
+      } catch (e) {}
+      const lines = [
+        "the void noticed that.",
+        "wrong. the void is disappointed.",
+        "that is not it, and the void already knew it would not be.",
+        "attempt " + (tries + 1) + " logged. the void keeps receipts.",
+        "still wrong. the passcode is not \"password\", shockingly.",
+      ];
+      toast(lines[Math.min(tries, lines.length - 1)]);
+      $("#search-input").value = "";
+      return;
+    }
+    try {
+      localStorage.removeItem("wikish-admin-tries");
+    } catch (e) {}
+    updateAdmin();
+    hideViewsExcept("admin-view");
+    toast("admin panel unlocked. nothing here works — that is by design.");
+    window.scrollTo(0, 0);
+  }
+
+  function updateAdmin() {
+    const btn = document.getElementById("kerfuffle-btn");
+    if (!btn) return;
+    const on = typeof KERF !== "undefined" && KERF.active();
+    const day = new Date().getDay();
+    let tries = 0;
+    try {
+      tries = parseInt(localStorage.getItem("wikish-admin-tries") || "0", 10);
+    } catch (e) {}
+    btn.classList.remove("kerf-on", "kerf-armed");
+    if (on) {
+      btn.textContent = "kerfuffle: ON — click to end";
+      btn.classList.add("kerf-on");
+    } else if (day === 2) {
+      btn.textContent = "kerfuffle: armed — click to engage";
+      btn.classList.add("kerf-armed");
+    } else {
+      const until = (2 - day + 7) % 7;
+      btn.textContent = "locked until tuesday (" + until + " day" + (until === 1 ? "" : "s") + ")";
+    }
+    const stats = document.getElementById("admin-stats");
+    if (stats) {
+      stats.textContent =
+        "today: " + DAY_NAMES[day] +
+        " · failed passcode attempts: " + tries +
+        " · kerfuffle: " + (on ? "ENGAGED" : "dormant") +
+        " · bread reserves: classified";
+    }
+  }
+
+  function wireAdmin() {
+    const btn = document.getElementById("kerfuffle-btn");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      if (KERF.active()) {
+        KERF.disable();
+        toast("kerfuffle ended. reality restored.");
+        setTimeout(() => location.reload(), 700);
+        updateAdmin();
+        return;
+      }
+      const day = new Date().getDay();
+      if (day !== 2) {
+        toast(
+          "kerfuffle only activates on tuesdays. today is " +
+            DAY_NAMES[day] +
+            ". the void is rigid about this."
+        );
+        return;
+      }
+      KERF.enable();
+      toast("KERFUFFLE ENGAGED. good luck out there.");
+      updateAdmin();
+    });
+  }
+
   function search(word) {
     word = (word || "").trim();
     if (!word) return;
+    if (/^admin:/i.test(word)) {
+      openAdmin(word);
+      return;
+    }
     render(word);
     window.scrollTo(0, 0);
   }
@@ -504,6 +603,7 @@
     }
     hideViewsExcept("talk-view");
     setActiveTab("talk");
+    kerfCheck();
     window.scrollTo(0, 0);
   }
 
@@ -558,6 +658,7 @@
       `</div>`;
     hideViewsExcept("edit-view");
     setActiveTab("edit");
+    kerfCheck();
     window.scrollTo(0, 0);
 
     $("#edit-save").addEventListener("click", () => {
@@ -642,6 +743,7 @@
         : `<p class="edit-hint">this user page was generated on the spot, like everything else here.</p>`);
     $("#user-view").innerHTML = html;
     hideViewsExcept("user-view");
+    kerfCheck();
     window.scrollTo(0, 0);
     // links inside user page navigate normally (?q=), but keep tab honest
     setActiveTab("article");
@@ -703,8 +805,8 @@
         e.preventDefault();
         const k = t.dataset.tab;
         if (k === "article") {
-          // back from settings, login or talk if any is open
-          const overlayOpen = ["settings-view", "login-view", "talk-view"].some(
+          // back from settings, login, talk or admin if any is open
+          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view"].some(
             (id) => {
               const el = document.getElementById(id);
               return el && !el.classList.contains("hidden");
@@ -765,6 +867,10 @@
 
     // article of the day (date-seeded)
     aotdBox();
+
+    // admin panel + kerfuffle mode
+    wireAdmin();
+    kerfCheck();
 
     // deep link
     const q = new URL(location).searchParams.get("q");

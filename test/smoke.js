@@ -176,7 +176,7 @@ withViewer.mine && withViewer.mine.posts[0].user === "Niggity" && withViewer.thr
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "article.js", "talk.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "article.js", "talk.js", "kerfuffle.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });

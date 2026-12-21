@@ -64,6 +64,43 @@
 
     <div id="user-view" class="hidden"></div>
 
+    <div id="admin-view" class="hidden">
+      <h1>WIKISH ADMIN PANEL</h1>
+      <p class="admin-sub">unofficial · unauthorized · unhinged</p>
+      <div class="admin-card">
+        <div class="admin-row">
+          <div class="admin-info">
+            <strong>kerfuffle mode</strong>
+            <span class="admin-desc">garbles every word, rainbowifies everything, deploys emoji artillery. can only be activated from this panel, and only on tuesdays. the void is rigid about this.</span>
+          </div>
+          <button id="kerfuffle-btn">checking the void…</button>
+        </div>
+        <div class="admin-row locked">
+          <div class="admin-info">
+            <strong>bread reserves</strong>
+            <span class="admin-desc">classified. corporate said no, twice.</span>
+          </div>
+          <span class="setting-lock">🔒</span>
+        </div>
+        <div class="admin-row locked">
+          <div class="admin-info">
+            <strong>disable fridays</strong>
+            <span class="admin-desc">pending. fridays filed a formal objection.</span>
+          </div>
+          <span class="setting-lock">🔒</span>
+        </div>
+        <div class="admin-row locked">
+          <div class="admin-info">
+            <strong>ban the void</strong>
+            <span class="admin-desc">the void banned you first.</span>
+          </div>
+          <span class="setting-lock">🔒</span>
+        </div>
+      </div>
+      <p class="admin-stats" id="admin-stats"></p>
+      <p class="admin-hint">wrong passcodes are logged forever. the void keeps receipts.</p>
+    </div>
+
     <div id="settings-view" class="hidden">
       <h1>Settings</h1>
       <div class="settings-card">
@@ -176,6 +213,7 @@
   <script src="js/corpus.js"></script>
   <script src="js/article.js"></script>
   <script src="js/talk.js"></script>
+  <script src="js/kerfuffle.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
 </body>

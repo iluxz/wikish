@@ -367,6 +367,99 @@ a.new, a.red { color: #d33; }
 }
 #wikish-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* ---------- admin panel + kerfuffle mode ---------- */
+#admin-view h1 {
+  font-weight: normal;
+  font-size: 28px;
+  border-bottom: 1px solid #a2a9b1;
+  padding-bottom: 4px;
+  margin: 0 0 2px;
+}
+.admin-sub {
+  color: #54595d;
+  font-size: 13px;
+  font-style: italic;
+  margin: 0 0 14px;
+}
+.admin-card {
+  max-width: 640px;
+  border: 1px solid #a2a9b1;
+  background: #f8f9fa;
+}
+.admin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eaecf0;
+}
+.admin-row:last-child { border-bottom: none; }
+.admin-info { display: flex; flex-direction: column; gap: 2px; }
+.admin-desc { font-size: 12px; color: #54595d; font-style: italic; }
+#kerfuffle-btn {
+  padding: 8px 14px;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  cursor: pointer;
+  border: 1px solid #a2a9b1;
+  background: #f8f9fa;
+  white-space: nowrap;
+}
+#kerfuffle-btn.kerf-armed { border-color: #36c; color: #36c; font-weight: bold; }
+#kerfuffle-btn.kerf-on { border-color: #d33; color: #d33; font-weight: bold; animation: kerf-pulse 1s steps(2) infinite; }
+@keyframes kerf-pulse { 50% { filter: hue-rotate(180deg); } }
+.admin-stats { color: #54595d; font-size: 12px; margin-top: 12px; }
+.admin-hint { color: #72777d; font-size: 11px; font-style: italic; }
+[data-theme="dark"] #admin-view h1 { border-bottom-color: #3a3f44; }
+[data-theme="dark"] .admin-sub,
+[data-theme="dark"] .admin-stats,
+[data-theme="dark"] .admin-desc { color: #9aa0a6; }
+[data-theme="dark"] .admin-card { background: #202327; border-color: #3a3f44; }
+[data-theme="dark"] .admin-row { border-bottom-color: #33383d; }
+[data-theme="dark"] #kerfuffle-btn { background: #262a2e; color: #e8eaed; border-color: #3a3f44; }
+[data-theme="dark"] #kerfuffle-btn.kerf-armed { border-color: #7aa2f7; color: #7aa2f7; }
+[data-theme="dark"] #kerfuffle-btn.kerf-on { border-color: #ff6b6b; color: #ff6b6b; }
+
+/* kerfuffle mode: rainbow everything, garbled words, emoji artillery */
+body.kerfuffle {
+  background-image: linear-gradient(90deg, #ff2222, #ff9900, #ffee00, #33cc33, #0099ff, #9933ff, #ff2222);
+  background-size: 400% 100%;
+  animation: kerf-bg 5s linear infinite;
+}
+@keyframes kerf-bg {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 400% 50%; }
+}
+/* hue-rotate leaves black/white/gray text readable — only colors cycle */
+body.kerfuffle #page,
+body.kerfuffle #topbar,
+body.kerfuffle #tabs {
+  animation: kerf-hue 4s linear infinite;
+}
+@keyframes kerf-hue {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
+}
+body.kerfuffle #wikish-toast {
+  border: 2px solid #ff0;
+  box-shadow: 0 0 12px #f0f;
+}
+.kerf-emoji {
+  position: fixed;
+  top: -48px;
+  font-size: 26px;
+  z-index: 9999;
+  pointer-events: none;
+  animation-name: kerf-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  user-select: none;
+}
+@keyframes kerf-fall {
+  to { transform: translateY(115vh) rotate(720deg); }
+}
+
 /* ---------- infobox photo / pronunciation / aotd ---------- */
 .ib-photo { border-top: 1px solid #eaecf0; text-align: center; padding: 8px; background: #fff; }
 .ib-photo canvas { border: 1px solid #c8ccd1; display: block; margin: 0 auto; }
