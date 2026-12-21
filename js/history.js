@@ -9,6 +9,23 @@ const HISTORY = (function () {
     "NeutralityPolice", "TheCEO (missing)", "WikiGoblin42", "UndoWarChampion",
   ];
 
+  const VANDALS = [
+    "Xx_BreadBoy_xX", "Mangoz_69", "definitely_not_jbo", "Sir_RVV",
+    "BreadPhreak1998", "void_fan_2007", "N0Scope_Edit0r",
+  ];
+
+  const VANDAL_SUMMARIES = [
+    "rvv rvv rvv",
+    "LOL",
+    "removed the boring parts (everything)",
+    "bread is a slur",
+    "THIS PAGE IS WRONG",
+    "replaced the intro with \"no\"",
+    "vandalism (i am the drama)",
+    "800 exclamation marks added",
+    "deleted the truth (it was embarrassing)",
+  ];
+
   const SUMMARIES = [
     "added bread (again)",
     "undid vandalism by {vandal}",
@@ -46,17 +63,24 @@ const HISTORY = (function () {
     const months = ["Jan", "Mar", "May", "Jul", "Sep", "Nov", "Feb", "Oct", "Apr", "Dec"];
     const count = rng.int(4, 9);
     const baseYear = art.facts.Y2 || 2020;
+    //1-2 revisions are actual vandalism (never the current one — that's
+    // what the revert button is FOR). history remembers the war crimes.
+    const vandalSpots = new Set();
+    const nVand = rng.int(1, 2);
+    while (vandalSpots.size < nVand) vandalSpots.add(rng.int(1, count - 1));
     const revs = [];
     for (let i = count - 1; i >= 0; i--) {
-      const user = i === 0 && viewer ? viewer : rng.pick(USERS);
+      const isV = vandalSpots.has(i);
+      const user = isV ? rng.pick(VANDALS) : i === 0 && viewer ? viewer : rng.pick(USERS);
       revs.push({
         current: i === 0,
+        vandal: isV,
         date: `${rng.int(1, 28)} ${rng.pick(months)} ${baseYear + (count - 1 - i)} ${String(rng.int(0, 23)).padStart(2, "0")}:${String(rng.int(0, 59)).padStart(2, "0")}`,
         user,
         size: rng.int(1200, 48000),
-        delta: rng.int(-900, 4200),
-        minor: rng.chance(0.4),
-        summary: fill(rng.pick(SUMMARIES)),
+        delta: isV ? -rng.int(500, 9000) : rng.int(-900, 4200),
+        minor: isV ? false : rng.chance(0.4),
+        summary: isV ? rng.pick(VANDAL_SUMMARIES) : fill(rng.pick(SUMMARIES)),
       });
     }
     // built oldest → newest; reverse so current revision is first

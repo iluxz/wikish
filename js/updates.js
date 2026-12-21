@@ -2,6 +2,17 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.12",
+    date: "2026-12-21",
+    title: "wars, stars and badges",
+    items: [
+      "revision history now contains REAL vandalism (rvv rvv by Xx_BreadBoy_xX) with a working revert button — reverting creates a new current revision, the vandal answers back, and after 3 rounds NeutralityPolice shows up and bans them",
+      "quality ratings: every article has a deterministic class (Stub→FA) with honest tags (unreferenced, orphan, peacock tone...) shown as an assessment box on talk pages; FA articles get a gold star chip next to the title",
+      "article of the day is now the ★ featured article of the day (single source of truth in Article.aotd() — badge and box can't drift apart)",
+      "achievements: 8 real badges backed by localStorage — first edit, first talk post, preset hunter (all presets read), well read (25 articles), night owl (2-4am), regular (7 days), vandal slayer (win an edit war), watcher — unlock toasts + shown on YOUR user page",
+    ],
+  },
+  {
     v: "3.11",
     date: "2026-12-21",
     title: "the infobox knows what it is",

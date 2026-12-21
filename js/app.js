@@ -384,6 +384,23 @@
     }
     updateWatchBtn();
 
+    // quality chip: gold star for featured articles, silver for good ones
+    const rt = Article.rating(word);
+    const oldChip = document.getElementById("quality-chip");
+    if (oldChip) oldChip.remove();
+    if (rt.isFA || rt.isGA) {
+      const chip = document.createElement("span");
+      chip.id = "quality-chip";
+      chip.className = rt.isFA ? "qchip qchip-fa" : "qchip qchip-ga";
+      chip.textContent = rt.isFA ? "★ featured article" : "good article";
+      chip.title = rt.isFA ? "rated FA — the best this wiki can do" : "rated GA — suspiciously competent";
+      $("#article-title").insertAdjacentElement("afterend", chip);
+    }
+    // achievement tracking: every generated article counts, presets collect
+    if (typeof ACH !== "undefined") {
+      ACH.trackView(art.word, !!art.isPreset, typeof PRESETS !== "undefined" ? Object.keys(PRESETS).length : 10);
+    }
+
     // infobox
     const ib = art.infobox;
     // infobox rows: presets bring their own real-info rows, everyone else
@@ -605,18 +622,13 @@
 
   // ---------- article of the day (date-seeded: everyone gets the same one) ----------
   function aotdBox() {
-    const d = new Date();
-    const key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-    const rng = PRNG.makeRng("aotd:" + key);
-    const A = ["bread", "filing", "mango", "void", "sideways", "liquidation", "tophat", "reactor", "objection", "pixel", "cursed", "bureau", "loaf", "fax", "hostile"];
-    const B = ["corporation", "incident", "engine", "syndicate", "protocol", "foundation", "alliance", "paradox", "accord", "catastrophe", "institute", "directive", "machine", "number"];
-    const word = rng.pick(A) + " " + rng.pick(B);
-    const art = Article.build(word);
+    const a = Article.aotd();
+    const art = Article.build(a.word);
     const box = document.createElement("div");
     box.className = "aotd";
     box.innerHTML =
-      `<div class="aotd-label">article of the day · ${key}</div>` +
-      `<a class="aotd-link" href="?q=${encodeURIComponent(word)}">${escapeHtml(art.title)}</a>` +
+      `<div class="aotd-label">★ featured article of the day · ${a.key}</div>` +
+      `<a class="aotd-link" href="?q=${encodeURIComponent(a.word)}">${escapeHtml(art.title)}</a>` +
       `<p class="aotd-snippet">${escapeHtml(art.lead.replace(/<[^>]*>/g, "").slice(0, 170))}…</p>` +
       `<p class="aotd-hint">seeded by the date — everyone reading this today gets the same cursed article</p>`;
     document.getElementById("landing-view").appendChild(box);
@@ -747,30 +759,122 @@
     }
     const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
     const h = HISTORY.build(currentWord, u ? u.name : null);
-    let html =
-      `<h1>${escapeHtml(h.title)}: revision history</h1>` +
-      `<p class="talk-stat">${escapeHtml(h.stat)}</p>` +
-      `<table class="hist-table"><tr><th></th><th>date</th><th>user</th><th>size</th><th>summary</th><th></th></tr>`;
-    h.revs.forEach((r, i) => {
-      html +=
-        `<tr class="${r.current ? "hist-current" : ""}">` +
-        `<td><span class="hist-dot">${r.current ? "●" : "○"}</span>${r.current ? ' <span class="hist-cur">latest</span>' : ""}</td>` +
-        `<td>${escapeHtml(r.date)}</td>` +
-        `<td><a href="#" class="talk-user">${escapeHtml(r.user)}</a></td>` +
-        `<td>${r.size.toLocaleString()} B (${r.delta >= 0 ? "+" : ""}${r.delta})</td>` +
-        `<td>${escapeHtml(r.summary)}${r.minor ? ' <span class="hist-minor">(minor)</span>' : ""}</td>` +
-        `<td class="hist-actions">${r.current ? '<span class="hist-latest">current</span>' : `<a href="?q=${encodeURIComponent(currentWord)}&rev=${i}">view as of</a>`}</td>` +
-        `</tr>`;
-    });
-    html += `</table><p class="edit-hint">diff and older-revision links are decorative, like everything else here.</p>`;
-    const view = document.getElementById("history-view");
-    view.innerHTML = html;
-    view.querySelectorAll(".talk-user").forEach((a) => {
-      a.addEventListener("click", (e) => {
-        e.preventDefault();
-        showUser(a.textContent.trim());
+    // mutable copy — reverting vandalism REWRITES history (new revisions
+    // appear at the top, just like a real edit war)
+    const revs = h.revs.map((r, i) => Object.assign({ id: "r" + i }, r));
+    const reverted = {};
+    let liveN = 0;
+    let wars = 0;
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    function nowStamp() {
+      const d = new Date();
+      return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function paint() {
+      let html =
+        `<h1>${escapeHtml(h.title)}: revision history</h1>` +
+        `<p class="talk-stat">${escapeHtml(h.stat)}</p>` +
+        `<table class="hist-table"><tr><th></th><th>date</th><th>user</th><th>size</th><th>summary</th><th></th></tr>`;
+      revs.forEach((r, i) => {
+        html +=
+          `<tr class="${r.current ? "hist-current" : ""}${r.vandal ? " hist-vandal" : ""}${r.winner ? " hist-good" : ""}">` +
+          `<td><span class="hist-dot">${r.current ? "●" : "○"}</span>${r.current ? ' <span class="hist-cur">latest</span>' : ""}</td>` +
+          `<td>${escapeHtml(r.date)}</td>` +
+          `<td><a href="#" class="talk-user">${escapeHtml(r.user)}</a></td>` +
+          `<td>${r.size.toLocaleString()} B (${r.delta >= 0 ? "+" : ""}${r.delta})</td>` +
+          `<td>${escapeHtml(r.summary)}${r.vandal ? ' <span class="hist-vandtag">(vandalism)</span>' : ""}${r.minor ? ' <span class="hist-minor">(minor)</span>' : ""}</td>` +
+          `<td class="hist-actions">` +
+          (r.current
+            ? '<span class="hist-latest">current</span>'
+            : `<a href="?q=${encodeURIComponent(currentWord)}&rev=${i}">view as of</a>`) +
+          (r.vandal && reverted[r.id]
+            ? ' <span class="hist-revert done">reverted</span>'
+            : r.vandal
+              ? ` <a href="#" class="hist-revert" data-rev="${r.id}">revert</a>`
+              : "") +
+          `</td>` +
+          `</tr>`;
       });
-    });
+      html += `</table><p class="edit-hint">diff and older-revision links are decorative, like everything else here. the revert button is not.</p>`;
+      const view = document.getElementById("history-view");
+      view.innerHTML = html;
+      view.querySelectorAll(".talk-user").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          showUser(a.textContent.trim());
+        });
+      });
+      view.querySelectorAll("a.hist-revert").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          doRevert(a.dataset.rev);
+        });
+      });
+    }
+
+    // revert = a NEW current revision, and the vandal always answers.
+    // escalation: they undo your undo → they get worse → admin steps in.
+    function doRevert(id) {
+      const target = revs.find((r) => r.id === id);
+      if (!target || reverted[id]) return;
+      reverted[id] = true;
+      const vandal = target.user;
+      const me = u ? u.name : "you";
+      const bump = () => revs.forEach((r) => (r.current = false));
+      bump();
+      revs.unshift({
+        id: "live" + ++liveN,
+        current: true,
+        vandal: false,
+        winner: true,
+        date: nowStamp(),
+        user: me,
+        size: Math.max(200, target.size + target.delta),
+        delta: -target.delta,
+        minor: false,
+        summary: "reverted vandalism by " + vandal,
+      });
+      toast("reverted. the page is safe... for now.");
+      paint();
+      setTimeout(() => {
+        wars++;
+        bump();
+        if (wars >= 3) {
+          revs.unshift({
+            id: "live" + ++liveN,
+            current: true,
+            vandal: false,
+            winner: true,
+            date: nowStamp(),
+            user: "NeutralityPolice",
+            size: revs[0].size + 12,
+            delta: 0,
+            minor: false,
+            summary: "blocked " + vandal + " — edit war over",
+          });
+          paint();
+          toast("NeutralityPolice has entered the chat. " + vandal + " is banned. edit war won.");
+          if (typeof ACH !== "undefined") ACH.unlock("vandal-slayer");
+          return;
+        }
+        revs.unshift({
+          id: "live" + ++liveN,
+          current: true,
+          vandal: true,
+          date: nowStamp(),
+          user: vandal,
+          size: Math.max(200, revs[0].size - 400),
+          delta: -400,
+          minor: false,
+          summary: wars === 1 ? "rvv rvv rvv (undo of your undo)" : "undid your revert. undid your life.",
+        });
+        paint();
+        toast(vandal + " reverted your revert. edit war #" + wars + ".");
+      }, 1400);
+    }
+
+    paint();
     hideViewsExcept("history-view");
     setActiveTab("history");
     kerfCheck();
@@ -1121,8 +1225,18 @@
     // identifier is the only correct access from here
     const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
     const title = Article.titleCase(currentWord);
+    const rt = Article.rating(currentWord);
+    const assess =
+      `<div class="assess ${rt.isFA ? "assess-fa" : rt.isGA ? "assess-ga" : ""}">` +
+      `<span class="assess-badge">${rt.isFA ? "★" : escapeHtml(rt.cls)}</span>` +
+      `<span>This article is rated <b>${rt.isFA ? "featured" : escapeHtml(rt.cls) + "-class"}</b> on wikish's quality scale.` +
+      (rt.tags.length
+        ? ` tagged: ${rt.tags.map(escapeHtml).join(", ")}.`
+        : " no issues. suspicious.") +
+      `</span></div>`;
     let html =
       `<h1>Talk:${escapeHtml(title)}</h1>` +
+      assess +
       `<p class="talk-stat" id="talk-stat">consulting the community…</p>` +
       `<div class="talk-comment">` +
       `<textarea id="talk-input" placeholder="sign your comment with ~~~~" ${u ? "" : "disabled"}></textarea>` +
@@ -1207,6 +1321,7 @@
             : "posted. the cloud has heard you."
         );
         Backend.getTalk(currentWord).then(renderCommunity);
+        if (typeof ACH !== "undefined") ACH.unlock("talk-post");
       });
     }
     hideViewsExcept("talk-view");
@@ -1285,6 +1400,7 @@
     } else {
       m[k] = { since: new Date().toLocaleDateString() };
       toast("watched. it can't change, but now you'll check.");
+      if (typeof ACH !== "undefined") ACH.bumpWatch();
     }
     saveWatch(m);
     updateWatchBtn();
@@ -1368,6 +1484,7 @@
       };
       saveEdits(map);
       bumpStat("edits");
+      if (typeof ACH !== "undefined") ACH.unlock("first-edit");
       toast("saved locally. it exists now, on this device, forever.");
       render(currentWord);
       setActiveTab("article");
@@ -1402,10 +1519,6 @@
         .replace(/\{N\}/g, String(rng.int(2, 900)))
         .replace(/\{Y\}/g, String(rng.int(2014, 2026)))
         .replace(/\{adj\}/g, rng.pick(CORPUS.types[0].adj));
-    const badges = rng.sample(
-      ["verified (self-certified)", "bread-adjacent", "frequent flyer", "talk page veteran", "definitely not three raccoons"],
-      rng.int(2, 3)
-    );
     const contribs = [];
     const As = ["bread", "filing", "mango", "void", "sideways", "liquidation", "tophat", "reactor", "objection", "pixel", "cursed", "bureau", "loaf", "fax", "hostile"];
     const Bs = ["corporation", "incident", "engine", "syndicate", "protocol", "foundation", "alliance", "paradox", "accord", "catastrophe", "institute", "directive", "machine", "number"];
@@ -1413,6 +1526,15 @@
     for (let i = 0; i < n; i++) {
       contribs.push(isSelf && mine.length ? mine[i] : rng.pick(As) + " " + rng.pick(Bs));
     }
+    // badges: YOUR user page shows real achievements, everyone else's
+    // keeps the generated ones (nobody can prove they didn't earn those)
+    const badges =
+      isSelf && typeof ACH !== "undefined" && ACH.badges().length
+        ? ACH.badges()
+        : rng.sample(
+            ["verified (self-certified)", "bread-adjacent", "frequent flyer", "talk page veteran", "definitely not three raccoons"],
+            rng.int(2, 3)
+          );
 
     let html =
       `<h1>User:${escapeHtml(name)}</h1>` +
@@ -1422,7 +1544,7 @@
       `<p class="user-name">${escapeHtml(name)} ${isSelf ? '<span class="user-you">(that is you)</span>' : ""}</p>` +
       `<p class="user-bio">${escapeHtml(fill(rng.pick(USER_BIOS)))}</p>` +
       `<p class="user-stats">member since ${rng.int(2014, 2026)} · ${isSelf && mine.length ? mine.length + " local edit" + (mine.length === 1 ? "" : "s") : rng.int(3, 842) + " edits"} · last seen ${rng.pick(["in the void", "on a talk page", "at3am", "nowhere good"])}</p>` +
-      `<p class="user-badges">${badges.map((b) => `<span class="cat">${escapeHtml(b)}</span>`).join("")}</p>` +
+      `<p class="user-badges">${badges.map((b) => `<span class="ach-chip">${escapeHtml(b)}</span>`).join("")}</p>` +
       `</div></div>` +
       `<h2 class="user-h2">Contributions</h2>` +
       `<ul class="user-contribs">` +
@@ -1533,6 +1655,7 @@
 
   function init() {
     bumpStat("visits");
+    if (typeof ACH !== "undefined") ACH.trackDay();
     // cloud probe: on cloudflare pages this lights up the real backend;
     // on github pages it404s quietly and everything stays localStorage
     Backend.init().then((ok) => {

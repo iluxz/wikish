@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js", "avatars.js"]
+const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js", "avatars.js", "achievements.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG; globalThis.Avatars = Avatars;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG; globalThis.Avatars = Avatars; globalThis.ACH = ACH;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -412,6 +412,29 @@ usFn.includes('prefix: "user:"') && usFn.includes("onRequestGet")
 beSrc.includes("async function getUsers") ? ok("backend client getUsers") : fail("backend client getUsers");
 const appSrc = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
 const idxSrc = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+
+// --- wars, stars and badges (vandalism + quality ratings + achievements) ---
+const histSrc = fs.readFileSync(path.join(__dirname, "..", "js", "history.js"), "utf8");
+histSrc.includes("VANDALS") && histSrc.includes("vandal: isV")
+  ? ok("history vandalism: vandal pool + flagged revisions")
+  : fail("history vandalism");
+const rat = Article.rating("bread");
+["Stub", "Start", "C", "B", "GA", "FA"].indexOf(rat.cls) >= 0 &&
+  JSON.stringify(Article.rating("bread")) === JSON.stringify(Article.rating("BREAD"))
+  ? ok("quality rating deterministic (" + rat.cls + "-class)")
+  : fail("quality rating");
+const aotd1 = Article.aotd(new Date(2026, 11, 21));
+aotd1.key === "2026-12-21" && !!aotd1.word &&
+  JSON.stringify(Article.aotd(new Date(2026, 11, 21))) === JSON.stringify(aotd1)
+  ? ok("aotd single source of truth (date-seeded: " + aotd1.word + ")")
+  : fail("aotd");
+ACH.DEFS.length >= 8 && typeof ACH.unlock === "function" && Array.isArray(ACH.badges())
+  ? ok("achievements module (" + ACH.DEFS.length + " defs, storage-guarded)")
+  : fail("achievements module");
+(appSrc.match(/ACH\.unlock/g) || []).length >= 3 && appSrc.includes("hist-revert") && appSrc.includes("assess-badge")
+  ? ok("app hooks: revert UI + assessment box + " + (appSrc.match(/ACH\.unlock/g) || []).length + " achievement unlocks")
+  : fail("app hooks");
+idxSrc.includes("js/achievements.js") ? ok("achievements script tag") : fail("achievements script tag");
 idxSrc.includes('data-tab="users"') && idxSrc.indexOf('data-tab="users"') < idxSrc.indexOf('data-tab="talk"')
   ? ok("user lookup is a top-nav tab (next to domain)")
   : fail("user lookup tab placement");
@@ -422,7 +445,7 @@ appSrc.includes("function showUsers") && appSrc.includes('k === "users"') && app
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });

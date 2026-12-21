@@ -667,5 +667,32 @@ const Article = (function () {
     };
   }
 
-  return { build, titleCase, fill, unknownKeys };
+  // ---------- quality assessment (deterministic, wikipedia-ish ladder) ----------
+  // same seed → same class forever. FA articles get the gold star treatment,
+  // everyone else gets honest tags about their flaws.
+  const RATE_LADDER = ["Stub", "Stub", "Stub", "Start", "C", "C", "B", "B", "GA", "FA"];
+  const RATE_TAGS = [
+    "unreferenced", "orphan", "notability disputes", "original research",
+    "peacock tone", "overly long", "vandalism-prone", "lists as prose",
+  ];
+  function rating(word) {
+    const rng = PRNG.makeRng("rate:" + normalizeWord(word));
+    const cls = rng.pick(RATE_LADDER);
+    const tags = cls === "FA" ? [] : rng.sample(RATE_TAGS, rng.int(1, 2));
+    return { cls, tags, isFA: cls === "FA", isGA: cls === "GA" };
+  }
+
+  // ---------- article of the day (date-seeded: everyone gets the same one) ----------
+  // single source of truth — the landing box AND the featured-article badge
+  // both call this, so "featured" can never drift from what the box shows
+  function aotd(now) {
+    const d = now || new Date();
+    const key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    const rng = PRNG.makeRng("aotd:" + key);
+    const A = ["bread", "filing", "mango", "void", "sideways", "liquidation", "tophat", "reactor", "objection", "pixel", "cursed", "bureau", "loaf", "fax", "hostile"];
+    const B = ["corporation", "incident", "engine", "syndicate", "protocol", "foundation", "alliance", "paradox", "accord", "catastrophe", "institute", "directive", "machine", "number"];
+    return { key, word: rng.pick(A) + " " + rng.pick(B) };
+  }
+
+  return { build, titleCase, fill, unknownKeys, rating, aotd };
 })();

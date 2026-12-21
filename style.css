@@ -364,8 +364,7 @@ a.new, a.red { color: #d33; }
 .talk-pfp { width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; margin-right: 2px; }
 .user-avatar { display: block; }
 
-/* user lookup directory */
-.user-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+/* user lookup directory */.user-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .user-row {
   display: flex; align-items: center; gap: 10px; width: 100%;
   background: #fff; border: 1px solid #c8ccd1; border-radius: 8px;
@@ -376,6 +375,47 @@ a.new, a.red { color: #d33; }
 .user-row-name { font-weight: bold; color: #202122; }
 .user-row-since { margin-left: auto; color: #72777d; font-size: 12px; }
 #users-filter-input { width: 100%; box-sizing: border-box; }
+
+/* quality chips + talk assessment */
+.qchip {
+  display: inline-block; margin-left: 10px; padding: 2px 10px;
+  border-radius: 12px; font-size: 12px; font-weight: bold; vertical-align: middle;
+}
+.qchip-fa { background: #ffcf3f; color: #3d2c00; border: 1px solid #d4a800; }
+.qchip-ga { background: #e8eaed; color: #3c4043; border: 1px solid #bdc1c6; }
+.assess {
+  display: flex; gap: 10px; align-items: center; margin: 10px 0;
+  background: #f8f9fa; border: 1px solid #c8ccd1; border-radius: 8px;
+  padding: 10px 14px; font-size: 13px; color: #3c4043;
+}
+.assess-fa { background: #fff8e1; border-color: #d4a800; }
+.assess-ga { background: #f1f3f4; border-color: #bdc1c6; }
+.assess-badge {
+  min-width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #54595d; color: #fff; font-weight: bold; font-size: 15px;
+}
+.assess-fa .assess-badge { background: #ffcf3f; color: #3d2c00; }
+.assess-ga .assess-badge { background: #80868b; }
+
+/* vandalism + edit wars */
+.hist-vandal td { background: #fff3f3; }
+.hist-vandal .hist-dot { color: #d93025; }
+.hist-vandtag {
+  color: #d93025; font-size: 10px; border: 1px solid #d93025;
+  border-radius: 8px; padding: 0 6px; text-transform: uppercase;
+}
+.hist-good td { background: #e9f7ec; }
+a.hist-revert { color: #d93025; font-weight: bold; margin-left: 6px; }
+a.hist-revert:hover { text-decoration: underline; }
+span.hist-revert.done { color: #2a6e3f; font-size: 11px; margin-left: 6px; }
+
+/* achievement chips (user pages) */
+.ach-chip {
+  display: inline-block; background: #f8f9fa; border: 1px solid #c8ccd1;
+  border-radius: 12px; padding: 2px 10px; margin: 2px 4px 2px 0;
+  font-size: 12px; color: #3c4043;
+}
 .mini-btn {
   padding: 5px 12px;
   font-family: inherit;
@@ -1467,3 +1507,10 @@ body.gate-locked { overflow: hidden; }
 [data-theme="dark"] .user-row:hover { border-color: #7aa2f7; background: #202327; }
 [data-theme="dark"] .user-row-name { color: #e8eaed; }
 [data-theme="dark"] .user-row-since { color: #9aa0a6; }
+[data-theme="dark"] .assess { background: #16191d; border-color: #3a3f44; color: #e8eaed; }
+[data-theme="dark"] .assess-fa { background: #2a2410; border-color: #d4a800; }
+[data-theme="dark"] .assess-ga { background: #202327; }
+[data-theme="dark"] .hist-vandal td { background: #2a1a1a; }
+[data-theme="dark"] .hist-good td { background: #16241a; }
+[data-theme="dark"] .ach-chip { background: #262a2e; border-color: #3a3f44; color: #e8eaed; }
+[data-theme="dark"] .qchip-ga { background: #3a3f44; color: #e8eaed; border-color: #54595d; }
