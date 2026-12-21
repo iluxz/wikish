@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js", "avatars.js", "achievements.js"]
+const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "avatars.js", "achievements.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG; globalThis.Avatars = Avatars; globalThis.ACH = ACH;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.SPECIAL = SPECIAL; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG; globalThis.Avatars = Avatars; globalThis.ACH = ACH;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -442,10 +442,67 @@ appSrc.includes("function showUsers") && appSrc.includes('k === "users"') && app
   ? ok("user lookup view + tab case + User: search prefix")
   : fail("user lookup view");
 
+// --- wiki feel (v3.13): did-you-know, internal links, maintenance, protection,
+// talk archives + signatures, page views, special pages, backlink scanner ---
+const v13 = words.map((w) => Article.build(w));
+const dykOk = v13.filter((a) => a.dyk);
+dykOk.length > 0 && dykOk.every((a) => a.dyk.length === 3 && !JSON.stringify(a.dyk).match(BRACE_RE))
+  ? ok("did you know (" + dykOk.length + "/" + v13.length + " articles, 3 facts each, brace-free)")
+  : fail("did you know");
+const linked = v13.filter((a) =>
+  a.sections.some((s) => !s.isFurniture && !s.isCategories && s.html.join(" ").includes('href="?q='))
+);
+linked.length > 0 ? ok("internal links (" + linked.length + "/" + v13.length + " articles link out)") : fail("internal links");
+const maint = v13.filter((a) => a.sections.some((s) => s.html.join(" ").includes("maint-tag")));
+maint.length > 0 ? ok("maintenance templates (" + maint.length + "/" + v13.length + " tagged)") : fail("maintenance templates");
+v13.every((a) => a.sections.some((s) => s.title === "See also" && s.html.join(" ").includes("en.wikipedia.org")))
+  ? ok("interwiki link on every See also")
+  : fail("interwiki link on every See also");
+let protWord = null;
+for (const w of words) {
+  if (Article.protection(w)) {
+    protWord = w;
+    break;
+  }
+}
+protWord && JSON.stringify(Article.protection(protWord)) === JSON.stringify(Article.protection(protWord))
+  ? ok("protection: deterministic lock (" + protWord + ' → "' + Article.protection(protWord).reason + '")')
+  : fail("protection");
+const rc = SPECIAL.recentChanges();
+Array.isArray(rc) && rc.length >= 12 && rc.every((r) => r.title && r.user && r.summary && typeof r.minsAgo === "number")
+  ? ok("recent changes feed (" + rc.length + " entries)")
+  : fail("recent changes feed");
+const wp = SPECIAL.wantedPages();
+Array.isArray(wp) && wp.length === 12 && wp.every((r) => r.title && r.links >= 3)
+  ? ok("wanted pages (" + wp.length + ")")
+  : fail("wanted pages");
+const lp = SPECIAL.lonelyPages();
+Array.isArray(lp) && lp.length === 10 && lp.every((r) => r.title && r.since && r.reason)
+  ? ok("lonely pages (" + lp.length + ")")
+  : fail("lonely pages");
+const cands13 = ["bread corporation", "fax machine", "mango incident"];
+const sl1 = SPECIAL.scanLinks("bread", cands13);
+const sl2 = SPECIAL.scanLinks("bread", cands13);
+Array.isArray(sl1) && JSON.stringify(sl1) === JSON.stringify(sl2) && sl1.every((h) => h.title && h.word)
+  ? ok("what-links-here scanner core (" + sl1.length + " hits in " + cands13.length + " candidates)")
+  : fail("what-links-here scanner");
+SPECIAL.PAGES.length >= 5 && SPECIAL.PAGES.every((p) => p.id && p.label && p.desc)
+  ? ok("special pages index (" + SPECIAL.PAGES.length + " pages)")
+  : fail("special pages index");
+appSrc.includes("function showSpecial") && appSrc.includes("/^special:/i.test(word)") && idxSrc.includes("js/special.js")
+  ? ok("special pages wiring: view + Special: search prefix + script tag")
+  : fail("special pages wiring");
+appSrc.includes("renderTalkArchive") && appSrc.includes("~{4,}") && appSrc.includes("talk-sigline")
+  ? ok("talk: archives + ~~~~ signature expansion")
+  : fail("talk archives/signature");
+appSrc.includes("wikish-pageviews") && idxSrc.includes('id="special-link"') && idxSrc.includes('id="wlh-link"')
+  ? ok("page views counter + footer special/what-links-here links")
+  : fail("page views/footer links");
+
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });

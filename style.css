@@ -1514,3 +1514,95 @@ body.gate-locked { overflow: hidden; }
 [data-theme="dark"] .hist-good td { background: #16241a; }
 [data-theme="dark"] .ach-chip { background: #262a2e; border-color: #3a3f44; color: #e8eaed; }
 [data-theme="dark"] .qchip-ga { background: #3a3f44; color: #e8eaed; border-color: #54595d; }
+
+
+/* ---------- wiki feel (v3.13): did-you-know, maintenance, protection, special pages ---------- */
+.dyk {
+  background: #eaf3ff;
+  border: 1px solid #b8d4f0;
+  border-left: 4px solid #36c;
+  padding: 8px 12px;
+  margin: 10px 0 14px;
+  font-size: 13px;
+  color: #202122;
+}
+.dyk-title { font-weight: bold; color: #0645ad; margin-bottom: 4px; }
+.dyk ul { margin: 0; padding-left: 18px; }
+.dyk li { margin: 2px 0; }
+.maint-tag {
+  color: #d33;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: help;
+  white-space: nowrap;
+}
+.prot-banner { background: #fef6e0; border-color: #f0d78c; border-left-color: #fc0; }
+.viewcount { background: #f8f9fa; border-color: #a2a9b1; border-left-color: #54595d; color: #54595d; font-size: 12px; }
+.interwiki { font-size: 12px; color: #54595d; margin: 4px 0 0; }
+.interwiki a::after { content: " \2197"; font-size: 10px; }
+.user-mods { color: #54595d; font-size: 12px; margin: 2px 0 6px; }
+.mod-rb { color: #1a7f37; }
+.mod-bl { color: #54595d; }
+.mod-ban { color: #d33; font-weight: bold; }
+.mod-flag { color: #d33; font-style: italic; }
+
+/* talk archives + signatures */
+.talk-btns { display: flex; gap: 6px; margin-top: 6px; }
+#talk-sign { background: #f8f9fa; border: 1px solid #a2a9b1; color: #202122; font-family: inherit; }
+#talk-sign:hover { background: #eaecf0; }
+.talk-archives { border: 1px solid #a2a9b1; background: #f8f9fa; padding: 8px 12px; margin-top: 14px; font-size: 13px; }
+.talk-archives h2 { margin: 0 0 4px; font-size: 15px; }
+.arch-list a { font-weight: bold; }
+.arch-note { color: #54595d; font-size: 12px; font-style: italic; margin: 4px 0 0; }
+.arch-banner { background: #fef6e0; border-color: #f0d78c; border-left-color: #fc0; }
+.talk-sigline { color: #54595d; font-size: 13px; font-style: italic; border-left: 2px solid #c8ccd1; padding-left: 8px; margin-top: 8px; }
+.arch-back { font-size: 13px; margin-top: 12px; }
+
+/* special pages */
+.special-desc { color: #54595d; font-size: 13px; }
+.special-nav { border-top: 1px solid #c8ccd1; margin-top: 18px; padding-top: 8px; font-size: 12px; color: #54595d; }
+.special-list { font-size: 13px; }
+.special-list li { margin: 5px 0; }
+.redlink { color: #d73333; }
+.wl-count { color: #54595d; font-size: 12px; }
+.lonely-reason { color: #72777d; font-size: 12px; font-style: italic; }
+.wlh-stat { font-size: 13px; }
+.rc-list { border: 1px solid #c8ccd1; font-size: 13px; }
+.rc-row { padding: 5px 10px; border-bottom: 1px solid #eaecf0; }
+.rc-row:last-child { border-bottom: none; }
+.rc-time { color: #54595d; font-size: 12px; display: inline-block; min-width: 88px; }
+.rc-delta { font-weight: bold; font-size: 12px; }
+.rc-pos { color: #1a7f37; }
+.rc-neg { color: #d33; }
+.rc-sum { color: #202122; }
+.rc-minor { color: #72777d; font-size: 11px; }
+.rc-vandal { background: #fee7e6; }
+.rc-local { background: #eaf3ff; }
+.rc-localtag { color: #0645ad; font-size: 11px; }
+
+/* dark theme */
+[data-theme="dark"] .dyk { background: #1a2a3a; border-color: #2a4a6a; border-left-color: #7aa2f7; color: #e8eaed; }
+[data-theme="dark"] .dyk-title { color: #7aa2f7; }
+[data-theme="dark"] .maint-tag { color: #ff6b6b; }
+[data-theme="dark"] .prot-banner { background: #33301a; border-color: #5c5430; border-left-color: #f0c040; color: #e8eaed; }
+[data-theme="dark"] .viewcount { background: #16191d; border-color: #3a3f44; border-left-color: #54595d; color: #9aa0a6; }
+[data-theme="dark"] .interwiki { color: #9aa0a6; }
+[data-theme="dark"] .user-mods { color: #9aa0a6; }
+[data-theme="dark"] .mod-bl { color: #9aa0a6; }
+[data-theme="dark"] .mod-rb { color: #4caf7d; }
+[data-theme="dark"] .mod-ban, [data-theme="dark"] .mod-flag { color: #ff6b6b; }
+[data-theme="dark"] .talk-archives { background: #16191d; border-color: #3a3f44; }
+[data-theme="dark"] .arch-note { color: #72777d; }
+[data-theme="dark"] .arch-banner { background: #33301a; border-color: #5c5430; border-left-color: #f0c040; color: #e8eaed; }
+[data-theme="dark"] .talk-sigline { color: #9aa0a6; border-left-color: #3a3f44; }
+[data-theme="dark"] .special-desc, [data-theme="dark"] .special-nav { color: #9aa0a6; }
+[data-theme="dark"] .special-nav { border-top-color: #3a3f44; }
+[data-theme="dark"] .rc-list { border-color: #3a3f44; }
+[data-theme="dark"] .rc-row { border-bottom-color: #262a2e; }
+[data-theme="dark"] .rc-vandal { background: #2a1a1a; }
+[data-theme="dark"] .rc-local { background: #1a2a3a; }
+[data-theme="dark"] .rc-sum { color: #e8eaed; }
+[data-theme="dark"] .rc-time, [data-theme="dark"] .wl-count, [data-theme="dark"] .lonely-reason { color: #9aa0a6; }
+[data-theme="dark"] .wlh-stat { color: #e8eaed; }
+[data-theme="dark"] #talk-sign { background: #262a2e; border-color: #3a3f44; color: #e8eaed; }
+[data-theme="dark"] #talk-sign:hover { background: #33383d; }

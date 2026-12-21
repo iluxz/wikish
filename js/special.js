@@ -1,0 +1,182 @@
+// wikish special pages — recent changes, wanted/lonely pages, what-links-here.
+// feeds are date-seeded (everyone sees the same chaos per day), the backlink
+// scanner chunks over a sample of the corpus so the UI never freezes.
+const SPECIAL = (function () {
+  const A = ["bread", "filing", "mango", "void", "sideways", "liquidation", "tophat", "reactor", "objection", "pixel", "cursed", "bureau", "loaf", "fax", "hostile"];
+  const B = ["corporation", "incident", "engine", "syndicate", "protocol", "foundation", "alliance", "paradox", "accord", "catastrophe", "institute", "directive", "machine", "number"];
+
+  function norm(w) {
+    return String(w == null ? "" : w).trim().toLowerCase();
+  }
+
+  const PAGES = [
+    { id: "recentchanges", label: "RecentChanges", desc: "every edit, newest first" },
+    { id: "wantedpages", label: "WantedPages", desc: "linked often, written never" },
+    { id: "lonelypages", label: "LonelyPages", desc: "articles nobody links to" },
+    { id: "whatlinkshere", label: "WhatLinksHere", desc: "backlinks for the current page" },
+    { id: "random", label: "RandomPage", desc: "a coin flip with 8.5 billion sides" },
+  ];
+
+  function fmtAgo(m) {
+    if (m < 1) return "just now";
+    if (m < 60) return m + " min ago";
+    const h = Math.floor(m / 60);
+    return h + " h ago";
+  }
+
+  // ---------- recent changes: your real local edits + deterministic site chaos ----------
+  function recentChanges() {
+    const d = new Date();
+    const key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    const rng = PRNG.makeRng("rc:" + key);
+    const USERS = (typeof HISTORY !== "undefined" && HISTORY.USERS) || ["BreadEnjoyer87"];
+    const VANDALS = (typeof HISTORY !== "undefined" && HISTORY.VANDALS) || ["Xx_BreadBoy_xX"];
+    const SUMS = [
+      "added bread (again)",
+      "reverted to last known good bread",
+      "fixed a typo (the typo WAS the content)",
+      "intro copyedit, mostly vibes",
+      "undid vandalism",
+      "cited the same magazine four times for one claim",
+      "removed the fan club section",
+      "bot edit: standardized bread capitalization",
+      "expanded the controversy section (it expanded itself)",
+      "replaced spaces with existential dread",
+      "removed personal fanfiction about the founder",
+      "fixed a link (it was broken, like us)",
+    ];
+    const VSUMS = [
+      "rvv rvv rvv",
+      "LOL",
+      "removed the boring parts (everything)",
+      "bread is a slur",
+      "THIS PAGE IS WRONG",
+      'replaced the intro with "no"',
+    ];
+    const out = [];
+    const n = rng.int(12, 20);
+    for (let i = 0; i < n; i++) {
+      const vandal = rng.chance(0.22);
+      out.push({
+        title: rng.pick(A) + " " + rng.pick(B),
+        user: vandal ? rng.pick(VANDALS) : rng.pick(USERS),
+        summary: vandal ? rng.pick(VSUMS) : rng.pick(SUMS),
+        delta: vandal ? -rng.int(500, 9000) : rng.int(-200, 3200),
+        minor: !vandal && rng.chance(0.4),
+        vandal,
+        local: false,
+        minsAgo: rng.int(3, 720),
+      });
+    }
+    // your device's real activity floats to the top (minsAgo: -1 sorts first)
+    try {
+      if (typeof localStorage !== "undefined") {
+        const map = JSON.parse(localStorage.getItem("wikish-edits") || "{}");
+        for (const k of Object.keys(map)) {
+          out.push({
+            title: k,
+            user: map[k].by || "you",
+            summary: "your local edit (this device only)",
+            delta: (map[k].text || "").length - 4000,
+            minor: false,
+            vandal: false,
+            local: true,
+            minsAgo: -1,
+            ts: map[k].ts || "",
+          });
+        }
+      }
+    } catch (e) {}
+    out.sort((x, y) => x.minsAgo - y.minsAgo);
+    return out;
+  }
+
+  // ---------- wanted pages: linked constantly, written never ----------
+  function wantedPages() {
+    const rng = PRNG.makeRng("wanted:" + new Date().toDateString());
+    const pool = typeof CORPUS !== "undefined" && Array.isArray(CORPUS.seealso) && CORPUS.seealso.length
+      ? CORPUS.seealso
+      : ["bread corporation"];
+    return rng.sample(pool, 12).map((t) => ({ title: t, links: rng.int(3, 60) }));
+  }
+
+  // ---------- lonely pages: orphans, honestly labeled ----------
+  function lonelyPages() {
+    const rng = PRNG.makeRng("lonely:" + new Date().toDateString());
+    const pool = typeof CORPUS !== "undefined" && Array.isArray(CORPUS.seealso) && CORPUS.seealso.length
+      ? CORPUS.seealso
+      : ["bread corporation"];
+    return rng.sample(pool, 10).map((t) => ({
+      title: t,
+      since: rng.int(2016, 2026),
+      reason: rng.pick([
+        "orphan — nothing links here",
+        "orphan — linked only from a redirect that was deleted",
+        "orphan — the article linking to it was nominated for deletion",
+        "orphan — even the talk page left",
+        "orphan — the only link came from the bread foundation, who deny everything",
+      ]),
+    }));
+  }
+
+  // ---------- what links here: the backlink scanner ----------
+  // candidate titles: title-pool combos + seealso first words. the scanner
+  // builds each candidate and looks for an href pointing at the target —
+  // same encoding the article engine emits, compared case-insensitively.
+  function candidates() {
+    const list = [];
+    for (const a of A) for (const b of B) list.push(a + " " + b);
+    if (typeof CORPUS !== "undefined" && Array.isArray(CORPUS.seealso)) {
+      for (const t of CORPUS.seealso) {
+        const fw = String(t).split(" ")[0];
+        if (fw && list.indexOf(fw) < 0) list.push(fw);
+      }
+    }
+    return list;
+  }
+
+  // sync core (testable): scan a given candidate list, return linkers
+  function scanLinks(word, cands) {
+    const target = norm(word);
+    const pat = ('href="?q=' + encodeURIComponent(target) + '"').toLowerCase();
+    const hits = [];
+    for (const c of cands) {
+      const a = Article.build(c);
+      if (a.word === target) continue;
+      let linked = a.lead.toLowerCase().indexOf(pat) >= 0;
+      if (!linked) {
+        for (const s of a.sections) {
+          if (s.html.join(" ").toLowerCase().indexOf(pat) >= 0) {
+            linked = true;
+            break;
+          }
+        }
+      }
+      if (linked) hits.push({ title: a.title, word: a.word });
+    }
+    return hits;
+  }
+
+  // async wrapper: chunked so the progress counter can actually paint
+  function whatLinksHere(word, onProgress, done) {
+    const target = norm(word);
+    const rng = PRNG.makeRng("wlh:" + target);
+    const all = candidates();
+    const sample = rng.sample(all, Math.min(all.length, 300));
+    const hits = [];
+    let i = 0;
+    function chunk() {
+      const end = Math.min(i + 40, sample.length);
+      const part = scanLinks(target, sample.slice(i, end));
+      for (const h of part) hits.push(h);
+      i = end;
+      if (onProgress) onProgress(i, sample.length);
+      if (i < sample.length) setTimeout(chunk, 0);
+      else if (done) done(hits, sample.length);
+    }
+    chunk();
+    return sample.length;
+  }
+
+  return { PAGES, fmtAgo, recentChanges, wantedPages, lonelyPages, scanLinks, whatLinksHere };
+})();

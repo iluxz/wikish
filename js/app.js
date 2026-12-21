@@ -10,7 +10,7 @@
 
   // every view in #page, and the one helper that hides all the others —
   // settings, login and the article all fight over the same space
-  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "users-view", "quiz-view", "talk-view", "edit-view", "user-view", "admin-view"];
+  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "users-view", "quiz-view", "talk-view", "edit-view", "user-view", "admin-view", "special-view"];
   function hideViewsExcept(id) {
     VIEWS.forEach((v) => {
       const el = document.getElementById(v);
@@ -451,12 +451,27 @@
         `<a href="?q=${encodeURIComponent(word)}">return to the latest</a></div>`;
     }
     if (art.banner) html += `<div class="mstab">${escapeHtml(art.banner)}</div>`;
+    // page protection: ~1 in 6 articles is locked down, and the log lies
+    const prot = currentRev === 0 && !art.isPreset ? Article.protection(word) : null;
+    if (prot) {
+      html +=
+        `<div class="mstab prot-banner">🔒 <b>Semi-protected page</b> — currently protected due to ` +
+        `${escapeHtml(prot.reason)} (escalated by ${escapeHtml(prot.by)}). ` +
+        `<a href="#" class="prot-log">view protection log</a></div>`;
+    }
     if (art.isPreset) {
       html += `<div class="mstab preset-note">📋 preset article — hand-written facts, cursed presentation. the generator had nothing to do with this one.</div>`;
     }
     if (art.hatnote) html += `<p class="hatnote">${art.hatnote}</p>`;
     html += `<p class="pron">${escapeHtml(art.pron)}</p>`;
     html += `<p class="lead">${art.lead}</p>`;
+    // did you know — trivia from the article's own facts (never contradicts)
+    if (art.dyk && art.dyk.length) {
+      html +=
+        `<div class="dyk"><div class="dyk-title">Did you know</div><ul>` +
+        art.dyk.map((f) => `<li>${escapeHtml(f)}</li>`).join("") +
+        `</ul></div>`;
+    }
 
     const tocItems = [];
     const secHtml = [];
@@ -494,6 +509,22 @@
     if (art.stub) {
       html += `<div class="stubbox">{{stub}} — this article is a stub. You can help Wikish by expanding it. Nobody will.</div>`;
     }
+    // page views: counted on this device, labeled honestly
+    let viewcountHtml = "";
+    if (currentRev === 0) {
+      try {
+        const PV_KEY = "wikish-pageviews";
+        const pvs = JSON.parse(localStorage.getItem(PV_KEY) || "{}");
+        const pvKey = normalizeWord(word);
+        pvs[pvKey] = (pvs[pvKey] || 0) + 1;
+        localStorage.setItem(PV_KEY, JSON.stringify(pvs));
+        const n = pvs[pvKey];
+        viewcountHtml =
+          `<div class="mstab viewcount">👁 <b>${n.toLocaleString()}</b> view${n === 1 ? "" : "s"} of this page` +
+          ` (counted on this device — the cloud watches quietly)</div>`;
+      } catch (e) {}
+    }
+    html += viewcountHtml;
 
     currentEditorNote = art.editorNote;
     $("#content").innerHTML = html + `<p class="editnote">${escapeHtml(loggedByline())}</p>`;
@@ -516,6 +547,7 @@
       $("#content").innerHTML =
         `<div class="mstab">You are viewing YOUR local edit of this article. It exists only on this device, forever.</div>` +
         paras +
+        viewcountHtml +
         `<p class="editnote">This page was last edited by ${escapeHtml(ed.by)} at ${escapeHtml(ed.ts)}. Revert from the edit tab.</p>`;
     }
 
@@ -617,6 +649,14 @@
 
     // sponsored ad: first click scolds, second click frees you
     wireAdBox(document.querySelector("#content"));
+    // protection log — naturally, it is also protected
+    const protLog = document.querySelector("#content .prot-log");
+    if (protLog) {
+      protLog.addEventListener("click", (e) => {
+        e.preventDefault();
+        toast("the protection log is protected. you should have seen this coming.");
+      });
+    }
     kerfCheck();
   }
 
@@ -740,6 +780,11 @@
     // User:foo — the wiki way to look someone up (footer has the directory)
     if (/^user:/i.test(word)) {
       showUser(word.replace(/^user:\s*/i, ""));
+      return;
+    }
+    // Special:Foo — the wiki's back rooms
+    if (/^special:/i.test(word)) {
+      showSpecial(word.replace(/^special:\s*/i, ""));
       return;
     }
     bumpStat("searches");
@@ -1240,10 +1285,23 @@
       `<p class="talk-stat" id="talk-stat">consulting the community…</p>` +
       `<div class="talk-comment">` +
       `<textarea id="talk-input" placeholder="sign your comment with ~~~~" ${u ? "" : "disabled"}></textarea>` +
-      `<button id="talk-post" ${u ? "" : "disabled"}>post</button>` +
-      `<p class="talk-hint">${u ? "posting as " + escapeHtml(u.name) : "log in to comment — reading is free, obviously"}</p>` +
+      `<div class="talk-btns"><button id="talk-post" ${u ? "" : "disabled"}>post</button>` +
+      `<button id="talk-sign" ${u ? "" : "disabled"} title="insert your signature">~~~~</button></div>` +
+      `<p class="talk-hint">${u ? "posting as " + escapeHtml(u.name) + " — ~~~~ expands to your signature" : "log in to comment — reading is free, obviously"}</p>` +
+      `</div>` +
+      `<div class="talk-archives">` +
+      `<h2>Archives</h2>` +
+      `<p class="arch-list"><a href="#" data-arch="1">Archive 1</a> · <a href="#" data-arch="2">Archive 2</a> · <a href="#" data-arch="3">Archive 3</a></p>` +
+      `<p class="arch-note">old discussions are frozen here, like dinosaurs. archives are read-only.</p>` +
       `</div>`;
     $("#talk-view").innerHTML = html;
+    // archive links — frozen threads, seeded per article + archive number
+    $("#talk-view").querySelectorAll("[data-arch]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        renderTalkArchive(+a.dataset.arch);
+      });
+    });
 
     // community messages ONLY — no generated threads anymore. the void
     // leaves the talking to actual people.
@@ -1271,7 +1329,14 @@
         msgs
           .map(
             (m) =>
-              `<div class="talk-post"><p>${escapeHtml(m.text)}</p>` +
+              `<div class="talk-post">` +
+              (m.text || "")
+                .split(/\n+/)
+                .map((line) => {
+                  const isSig = /^— /.test(line.trim());
+                  return `<p${isSig ? ' class="talk-sigline"' : ""}>${escapeHtml(line)}</p>`;
+                })
+                .join("") +
               `<p class="talk-sig"><canvas class="talk-pfp" width="16" height="16" data-av-name="${escapeHtml(m.user)}"></canvas> — <a href="#" class="talk-user">${escapeHtml(m.user)}</a>` +
               `${Backend.online ? ' <span class="talk-cloud">(cloud)</span>' : " (local)"}` +
               ` · ${escapeHtml(new Date(m.ts).toLocaleString())}</p></div>`
@@ -1306,8 +1371,11 @@
           toast("empty comment. bold strategy.");
           return;
         }
+        // ~~~~ expands to a signature, wiki-style; a missing one gets appended
+        const sig = "— " + u.name + " (" + new Date().toLocaleString() + ")";
+        const body = /~{4,}/.test(v) ? v.replace(/~{4,}/g, sig) : v + "\n\n" + sig;
         post.disabled = true;
-        const res = await Backend.postTalk(currentWord, u.name, v);
+        const res = await Backend.postTalk(currentWord, u.name, body);
         post.disabled = false;
         if (res && res.error === "session") {
           toast("your session expired — log out and back in to post.");
@@ -1324,9 +1392,72 @@
         if (typeof ACH !== "undefined") ACH.unlock("talk-post");
       });
     }
+    // sign button: drops ~~~~ into the box for the lazy (all of us)
+    const signBtn = document.getElementById("talk-sign");
+    if (signBtn && u) {
+      signBtn.addEventListener("click", () => {
+        const ta = document.getElementById("talk-input");
+        if (!ta) return;
+        ta.focus();
+        ta.value += (ta.value && !/\s$/.test(ta.value) ? " " : "") + "~~~~";
+      });
+    }
     hideViewsExcept("talk-view");
     setActiveTab("talk");
     kerfCheck();
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- talk archives: frozen seeded threads, read-only forever ----------
+  function renderTalkArchive(n) {
+    if (!currentWord) return;
+    const rng = PRNG.makeRng("arch:" + normalizeWord(currentWord) + ":" + n);
+    const AU = (typeof HISTORY !== "undefined" && HISTORY.USERS) || ["BreadEnjoyer87"];
+    const THREADS = [
+      "is anyone else seeing this? the bread line is NOT cited anywhere",
+      "reverting that edit again. third time this week.",
+      "i think the founder section is fine actually, leave it alone",
+      "can we talk about the doors claim? source? SOURCE?",
+      "nominate for featured article. fight me in the parking lot",
+      "this talk page has more effort than the article itself",
+      "reminder: sign your posts with ~~~~ (i am not doing this for you)",
+      'the CEO is listed as "Nobody" — honestly, accurate',
+      "someone added {{citation needed}} to the TITLE",
+      "archiving this because nobody was reading it (including me)",
+      "i came back from 2019 to say this article was better then",
+      "whoever reverted me: i remember your face",
+      "petition to rename this article. no reason. vibes only",
+    ];
+    const count = rng.int(4, 8);
+    const posts = [];
+    for (let i = 0; i < count; i++) {
+      const who = rng.pick(AU);
+      const text = rng.pick(THREADS).replace("{N}", String(rng.int(2, 90)));
+      const stamp =
+        rng.int(1, 28) + " " + rng.pick(["Jan", "Mar", "May", "Jul", "Sep", "Nov"]) +
+        " " + (2016 + n * 2 + rng.int(0, 2)) + ", " +
+        String(rng.int(0, 23)).padStart(2, "0") + ":" + String(rng.int(0, 59)).padStart(2, "0");
+      posts.push(
+        `<div class="talk-post"><p>${escapeHtml(text)}</p>` +
+        `<p class="talk-sig"><canvas class="talk-pfp" width="16" height="16" data-av-name="${escapeHtml(who)}"></canvas> — <a href="#" class="talk-user">${escapeHtml(who)}</a> · ${escapeHtml(stamp)}</p></div>`
+      );
+    }
+    $("#talk-view").innerHTML =
+      `<h1>Talk:${escapeHtml(Article.titleCase(currentWord))} — Archive ${n}</h1>` +
+      `<div class="mstab arch-banner">🗄 you are viewing an archived discussion (${count} posts, frozen). it is read-only, like your opinions.</div>` +
+      `<div class="talk-thread talk-archive">${posts.join("")}</div>` +
+      `<p class="arch-back"><a href="#" id="arch-back">← back to the current talk page</a></p>`;
+    Avatars.paintAll($("#talk-view"));
+    $("#talk-view").querySelectorAll(".talk-user").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        showUser(a.textContent.trim());
+      });
+    });
+    document.getElementById("arch-back").addEventListener("click", (e) => {
+      e.preventDefault();
+      showTalk();
+    });
     window.scrollTo(0, 0);
   }
 
@@ -1544,6 +1675,21 @@
       `<p class="user-name">${escapeHtml(name)} ${isSelf ? '<span class="user-you">(that is you)</span>' : ""}</p>` +
       `<p class="user-bio">${escapeHtml(fill(rng.pick(USER_BIOS)))}</p>` +
       `<p class="user-stats">member since ${rng.int(2014, 2026)} · ${isSelf && mine.length ? mine.length + " local edit" + (mine.length === 1 ? "" : "s") : rng.int(3, 842) + " edits"} · last seen ${rng.pick(["in the void", "on a talk page", "at3am", "nowhere good"])}</p>` +
+      (() => {
+        // moderation stats — deterministic, and nobody can prove you didn't
+        // earn every single one of them
+        const mr = PRNG.makeRng("mod:" + String(name).toLowerCase().trim());
+        const rollbacks = mr.int(0, 240);
+        const blocks = mr.int(0, 12);
+        const bans = mr.int(0, 3);
+        return (
+          `<p class="user-mods">moderation: <span class="mod-rb">${rollbacks} rollback${rollbacks === 1 ? "" : "s"}</span>` +
+          ` · <span class="mod-bl">${blocks} block${blocks === 1 ? "" : "s"}</span>` +
+          ` · <span class="mod-ban">${bans} ban${bans === 1 ? "" : "s"}</span>` +
+          (bans ? (isSelf ? ' <span class="mod-flag">(appeal pending)</span>' : ' <span class="mod-flag">(currently banned)</span>') : "") +
+          `</p>`
+        );
+      })() +
       `<p class="user-badges">${badges.map((b) => `<span class="ach-chip">${escapeHtml(b)}</span>`).join("")}</p>` +
       `</div></div>` +
       `<h2 class="user-h2">Contributions</h2>` +
@@ -1629,6 +1775,146 @@
     const a = ["bread", "filing", "mango", "void", "sideways", "liquidation", "tophat", "reactor", "objection", "pixel", "cursed", "bureau", "loaf", "fax", "hostile"];
     const b = ["corporation", "incident", "engine", "syndicate", "protocol", "foundation", "alliance", "paradox", "accord", "catastrophe", "institute", "directive"];
     return rng.pick(a) + " " + rng.pick(b);
+  }
+
+  // ---------- special pages: RecentChanges, WantedPages, LonelyPages, WhatLinksHere ----------
+  function showSpecial(page, arg) {
+    page = String(page || "index").trim().toLowerCase().replace(/\s+/g, "");
+    if (page === "random" || page === "randompage") {
+      search(randomWord());
+      return;
+    }
+    if (page === "whatlinkshere" && !arg && !currentWord) {
+      toast("open an article first — \"what links here\" needs a \"here\".");
+      return;
+    }
+    const view = document.getElementById("special-view");
+    const nav =
+      `<div class="special-nav"><span>special pages:</span> ` +
+      SPECIAL.PAGES.map((p) => `<a href="#" data-sp="${p.id}">${p.label}</a>`).join(" · ") +
+      `</div>`;
+    let h1 = "Special:" + page;
+    let body = "";
+
+    if (page === "recentchanges" || page === "rc") {
+      h1 = "Special:RecentChanges";
+      const rows = SPECIAL.recentChanges();
+      body =
+        `<p class="special-desc">the recent activity across wikish — your real local edits first, then deterministic site-wide chaos. same chaos for everyone, per day.</p>` +
+        `<div class="rc-list">` +
+        rows
+          .map(
+            (r) =>
+              `<div class="rc-row${r.vandal ? " rc-vandal" : ""}${r.local ? " rc-local" : ""}">` +
+              `<span class="rc-time">${escapeHtml(r.local ? r.ts || "just now" : SPECIAL.fmtAgo(r.minsAgo))}</span> ` +
+              `<a href="?q=${encodeURIComponent(r.title)}">${escapeHtml(Article.titleCase(r.title))}</a> ` +
+              `<span class="rc-user">(<a href="#" class="rc-ulink">${escapeHtml(r.user)}</a>)</span> ` +
+              `<span class="rc-delta ${r.delta < 0 ? "rc-neg" : "rc-pos"}">${r.delta >= 0 ? "+" : ""}${r.delta.toLocaleString()}</span> ` +
+              `<span class="rc-sum">${escapeHtml(r.summary)}</span>` +
+              `${r.minor ? ' <span class="rc-minor">(minor)</span>' : ""}` +
+              `${r.vandal ? ' <span class="hist-vandtag">(vandalism)</span>' : ""}` +
+              `${r.local ? ' <span class="rc-localtag">(this device)</span>' : ""}</div>`
+          )
+          .join("") +
+        `</div>`;
+    } else if (page === "wantedpages" || page === "wanted") {
+      h1 = "Special:WantedPages";
+      const rows = SPECIAL.wantedPages();
+      body =
+        `<p class="special-desc">pages that get linked constantly and written never. here everything eventually exists — these just have not been clicked yet.</p>` +
+        `<ul class="special-list">` +
+        rows
+          .map(
+            (r) =>
+              `<li><a href="?q=${encodeURIComponent(r.title.split(" ")[0])}" class="redlink">${escapeHtml(r.title)}</a> ` +
+              `<span class="wl-count">${r.links} link${r.links === 1 ? "" : "s"}</span></li>`
+          )
+          .join("") +
+        `</ul>`;
+    } else if (page === "lonelypages" || page === "lonely") {
+      h1 = "Special:LonelyPages";
+      const rows = SPECIAL.lonelyPages();
+      body =
+        `<p class="special-desc">orphan pages — nothing links to them, and the feeling is mutual.</p>` +
+        `<ul class="special-list">` +
+        rows
+          .map(
+            (r) =>
+              `<li><a href="?q=${encodeURIComponent(r.title.split(" ")[0])}">${escapeHtml(r.title)}</a> ` +
+              `<span class="wl-count">orphan since ${r.since}</span><br><span class="lonely-reason">${escapeHtml(r.reason)}</span></li>`
+          )
+          .join("") +
+        `</ul>`;
+    } else if (page === "whatlinkshere" || page === "wlh") {
+      const t = arg || currentWord;
+      if (!t) {
+        toast("open an article first — \"what links here\" needs a \"here\".");
+        return;
+      }
+      h1 = "Special:WhatLinksHere";
+      body =
+        `<p class="special-desc">scanning the corpus for links to <b>${escapeHtml(Article.titleCase(t))}</b>… ` +
+        `<span id="wlh-progress">warming up the scanner</span></p>` +
+        `<div id="wlh-results" class="special-list"><p class="talk-empty">the scanner samples ~300 articles per run — the other 8.5 billion were on lunch.</p></div>`;
+      setTimeout(() => startWlh(t), 40);
+    } else if (page === "specialpages" || page === "index" || page === "special") {
+      h1 = "Special:SpecialPages";
+      body =
+        `<p class="special-desc">all special pages. they are special because nobody generated them — a refreshing change.</p>` +
+        `<ul class="special-list">` +
+        SPECIAL.PAGES.map((p) => `<li><a href="#" data-sp="${p.id}">${p.label}</a> — ${escapeHtml(p.desc)}</li>`).join("") +
+        `</ul>`;
+    } else {
+      body = `<p class="special-desc">this special page is so special it does not exist. impressive, really.</p>`;
+    }
+
+    view.innerHTML = `<h1>${escapeHtml(h1)}</h1>${body}${nav}`;
+    hideViewsExcept("special-view");
+    document.title = h1 + " - Wikish";
+    window.scrollTo(0, 0);
+    view.querySelectorAll("[data-sp]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        showSpecial(a.dataset.sp, currentWord);
+      });
+    });
+    view.querySelectorAll(".rc-ulink").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        showUser(a.textContent.trim());
+      });
+    });
+  }
+
+  // the backlink scan: chunked so the progress counter actually paints
+  function startWlh(t) {
+    const prog = document.getElementById("wlh-progress");
+    const res = document.getElementById("wlh-results");
+    if (!res) return; // navigated away before the scanner started
+    SPECIAL.whatLinksHere(
+      t,
+      (done, total) => {
+        const p = document.getElementById("wlh-progress");
+        if (p) p.textContent = done + " / " + total + " articles scanned";
+      },
+      (hits, total) => {
+        const r = document.getElementById("wlh-results");
+        if (!r) return;
+        if (!hits.length) {
+          r.innerHTML =
+            `<p class="talk-empty">nothing links to ${escapeHtml(Article.titleCase(t))}. ` +
+            `it is an island — sad, self-sufficient, alone.</p>`;
+          return;
+        }
+        r.innerHTML =
+          `<p class="wlh-stat">${hits.length} page${hits.length === 1 ? "" : "s"} link here ` +
+          `(sampled ${total} of 8,589,934,592 articles):</p><ul>` +
+          hits
+            .map((h) => `<li><a href="?q=${encodeURIComponent(h.word)}">${escapeHtml(h.title)}</a></li>`)
+            .join("") +
+          `</ul>`;
+      }
+    );
   }
 
   // toast — replaces native alert() so browser dialog-blocking can't kill the jokes
@@ -1861,6 +2147,24 @@
       watchLink.addEventListener("click", (e) => {
         e.preventDefault();
         showWatchlist();
+      });
+    }
+
+    // special pages (footer)
+    const specialLink = document.getElementById("special-link");
+    if (specialLink) {
+      specialLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        showSpecial("index");
+      });
+    }
+    // what links here — a real backlink check now, not a toast joke
+    const wlhLink = document.getElementById("wlh-link");
+    if (wlhLink) {
+      wlhLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (currentWord) showSpecial("whatlinkshere", currentWord);
+        else toast("open an article first — \"what links here\" needs a \"here\".");
       });
     }
 

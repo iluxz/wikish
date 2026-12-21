@@ -2,6 +2,25 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.13",
+    date: "2026-12-21",
+    title: "the wiki feel",
+    items: [
+      "did you know: every article now opens with a Did You Know box — 3 trivia items built from the SAME facts registry as the article, so the trivia can never contradict the prose (presets opt out)",
+      "internal links: real entity names in the body prose (founder, city, company, label, studio...) are now blue links to their own generated articles — the wiki web, assembled from facts",
+      "maintenance templates: [citation needed], [cleanup], [original research], [update this], [who?] sprinkled inline after the first sentence of a body paragraph",
+      "page protection: ~1 in 6 articles is semi-protected (repeated vandalism, the bread line incident, someone replacing the intro with \"no\") — with a protection log link that is itself protected",
+      "page views counter under every article, honestly labeled (counted on this device)",
+      "recent changes: Special:RecentChanges — your real local edits float to the top, then deterministic site-wide chaos for the day, vandalism tagged red, delta colored",
+      "special pages: RecentChanges / WantedPages / LonelyPages / WhatLinksHere / RandomPage — reachable from the new footer link or by typing Special: in the search box",
+      "what links here: the footer link is no longer a toast joke — it chunk-scans ~300 sampled articles with a live progress counter and reports real backlinks (or honestly tells you your article is an island)",
+      "talk page archives: Archive 1-3 with frozen seeded discussions, read-only, with a way back to the living present",
+      "talk signatures: ~~~~ expands to — username (timestamp) on post; forget it and one is appended anyway; a ~~~~ button was added for the lazy",
+      "interwiki: every See also section links out to real Wikipedia (↗) for comparison",
+      "user pages now show moderation stats: rollbacks, blocks, bans — deterministic, so nobody can prove you didn't earn them (appeal pending, for you)",
+    ],
+  },
+  {
     v: "3.12",
     date: "2026-12-21",
     title: "wars, stars and badges",

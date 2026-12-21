@@ -407,17 +407,21 @@ const Article = (function () {
       });
     }
 
-    // see also (always, generated links)
+    // see also (always, generated links) + one honest interwiki link out
     const alsoCount = rng.int(4, 7);
     const picks = rng.sample(CORPUS.seealso, alsoCount);
     sections.push({
       title: "See also",
+      isFurniture: true,
       html: [
         '<p class="seealso">' +
           picks
             .map((t) => `<a href="?q=${encodeURIComponent(t.split(" ")[0])}">${t}</a>`)
             .join(" · ") +
           "</p>",
+        '<p class="interwiki">elsewhere: <a href="https://en.wikipedia.org/w/index.php?search=' +
+          encodeURIComponent(title) +
+          '" target="_blank" rel="noopener">Wikipedia</a> — the real encyclopedia, for comparison</p>',
       ],
     });
 
@@ -431,6 +435,7 @@ const Article = (function () {
     }
     sections.push({
       title: "References",
+      isFurniture: true,
       html: ['<ol class="refs">' + refs.join("") + "</ol>"],
     });
 
@@ -439,6 +444,7 @@ const Article = (function () {
       const bookPicks = rng.sample(CORPUS.books, rng.int(2, 4));
       sections.push({
         title: "Further reading",
+        isFurniture: true,
         html: ['<ul class="refs">' + bookPicks.map((b) => `<li>${b}</li>`).join("") + "</ul>"],
       });
     }
@@ -604,6 +610,98 @@ const Article = (function () {
     })();
     }
 
+    // ---------- wiki-feel furniture (v3.13): did-you-know, internal links,
+    // maintenance templates — all deterministic from the article's own rng ----------
+
+    // did-you-know: 3 trivia items built from the SAME facts registry as the
+    // prose, so the trivia can never contradict the article (presets opt out
+    // — hand-written articles get no generated trivia)
+    let dyk = null;
+    if (!preset) {
+      const dykPool = [
+        "... that " + title + " was founded in " + year + " in " + facts.City + "?",
+        "... that " + facts.Mega + " once offered $" + rng.int(2, 999) + "." + rng.int(0, 9) + "M to acquire " + title + "?",
+        "... that the company's CEO is " + facts.ceo + "?",
+        "... that the official nickname, " + facts.Nick + ", predates the company itself?",
+        "... that the " + facts.City2 + " headquarters has " + rng.int(2, 40) + " doors, none of which open outward?",
+        "... that " + facts.Crackpot + " blames " + title + " for the " + rng.pick(CORPUS.disaster || ["great filing fire"]) + "?",
+        "... that " + title + " survived " + rng.int(3, 17) + " attempts to " + rng.pick(["rebrand", "move headquarters", "delete the bread", "file for bankruptcy"]) + "?",
+        '... that its cover story in ' + facts.Mag + ' — "' + facts.quote + '" — won nothing?',
+        "... that " + facts.employees.toLocaleString() + " people work there, give or take " + rng.int(1, 90) + "?",
+      ];
+      dyk = rng.sample(dykPool, 3).map(fixArticle);
+    }
+
+    // maintenance templates: [citation needed] etc. dropped inline where they
+    // belong — after the first sentence of a body paragraph
+    if (!preset) {
+      const bodySecs = sections.filter((s) => s.title && !s.isCategories && !s.isNavbox && !s.isFurniture);
+      const maintTags = ["[citation needed]", "[cleanup]", "[original research]", "[update this]", "[who?]"];
+      if (bodySecs.length && rng.chance(0.45)) {
+        const nTags = rng.chance(0.35) ? 2 : 1;
+        for (let t = 0; t < nTags; t++) {
+          const s = rng.pick(bodySecs);
+          const hi = rng.int(0, s.html.length - 1);
+          const tag = rng.pick(maintTags);
+          const p = s.html[hi];
+          const dot = p.indexOf(". ");
+          if (dot >= 0) {
+            s.html[hi] =
+              p.slice(0, dot + 2) +
+              '<span class="maint-tag" title="someone should really deal with this">' + tag + "</span> " +
+              p.slice(dot + 2);
+          } else {
+            s.html[hi] = p + '<span class="maint-tag">' + tag + "</span>";
+          }
+        }
+      }
+    }
+
+    // internal links: wrap real entity names in the body prose as blue links
+    // to their own generated articles — the wiki web, assembled from facts.
+    // sections only: the lead's exact wording is what the consistency
+    // checks parse ("founded by X in Y"), so prose there stays untouched.
+    const linkNames = [];
+    for (const ln of [
+      facts.Founder, facts.Founder2, facts.Other, facts.Mega, facts.City,
+      facts.City2, facts.Publisher, facts.Studio, facts.Director, facts.Crackpot,
+    ]) {
+      if (
+        typeof ln === "string" && ln.length > 3 && ln.indexOf("{") < 0 &&
+        ln.toLowerCase() !== w && linkNames.indexOf(ln) < 0
+      ) {
+        linkNames.push(ln);
+      }
+    }
+    const wrapLink = (html, name) => {
+      const idx = html.indexOf(name);
+      if (idx < 0) return html;
+      const before = html.slice(Math.max(0, idx - 80), idx);
+      if (before.lastIndexOf("<a") > before.lastIndexOf(">")) return html; // already inside a link
+      return (
+        html.slice(0, idx) +
+        '<a href="?q=' + encodeURIComponent(name) + '">' + name + "</a>" +
+        html.slice(idx + name.length)
+      );
+    };
+    let linkWant = Math.min(linkNames.length, rng.int(2, 5));
+    for (const s of sections) {
+      if (linkWant <= 0) break;
+      if (s.isCategories || s.isNavbox || s.isFurniture || !s.title) continue;
+      for (let hi = 0; hi < s.html.length && linkWant > 0; hi++) {
+        for (let ni = 0; ni < linkNames.length && linkWant > 0; ni++) {
+          const name = linkNames[ni];
+          const wrapped = wrapLink(s.html[hi], name);
+          if (wrapped !== s.html[hi]) {
+            s.html[hi] = wrapped;
+            linkNames.splice(ni, 1);
+            linkWant--;
+            break; // one name per paragraph keeps it readable
+          }
+        }
+      }
+    }
+
     // infobox — built from the SAME facts as the prose
     const infobox = {
       logoSeed: rng.seed,
@@ -658,6 +756,7 @@ const Article = (function () {
       banner,
       stub,
       facts,
+      dyk,
       editorNote: rng.pick([
         "This page was last edited by " + rng.pick(CORPUS.founders) + " at 3:47 AM.",
         "This article may contain traces of bread.",
@@ -682,6 +781,24 @@ const Article = (function () {
     return { cls, tags, isFA: cls === "FA", isGA: cls === "GA" };
   }
 
+  // ---------- page protection (deterministic, ~1 in 6 articles) ----------
+  // wikipedia's favourite badge: locked because of what happened here.
+  // the protection log, naturally, is also protected.
+  function protection(word) {
+    const rng = PRNG.makeRng("protect:" + normalizeWord(word));
+    if (!rng.chance(0.16)) return null;
+    const reason = rng.pick([
+      "repeated vandalism",
+      "an ongoing edit war",
+      "the bread line incident",
+      "persistent spam from new accounts",
+      'someone keeps replacing the intro with "no"',
+      "a very determined fan of the CEO (missing)",
+    ]);
+    const by = rng.pick(["NeutralityPolice", "UndoWarChampion", "bread", "TheCEO (missing)", "FilingClerk42"]);
+    return { level: "semi-protected", reason, by };
+  }
+
   // ---------- article of the day (date-seeded: everyone gets the same one) ----------
   // single source of truth — the landing box AND the featured-article badge
   // both call this, so "featured" can never drift from what the box shows
@@ -694,5 +811,5 @@ const Article = (function () {
     return { key, word: rng.pick(A) + " " + rng.pick(B) };
   }
 
-  return { build, titleCase, fill, unknownKeys, rating, aotd };
+  return { build, titleCase, fill, unknownKeys, rating, aotd, protection };
 })();

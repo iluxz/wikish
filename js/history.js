@@ -94,5 +94,5 @@ const HISTORY = (function () {
     };
   }
 
-  return { build };
+  return { build, USERS, VANDALS };
 })();
