@@ -310,10 +310,713 @@ const CORPUS = {
       gripes: ["delaying with purpose", "arriving exclusively when you stop needing it", "sideways boarding disputes", "the announcements being just static", "one (1) train per lunar cycle", "the seats facing each other (why)", "a delay announced after the train left"],
       sections: ["history", "safety", "criticism", "seealso"],
     },
+
+    // ---------- wave 2 of the shelf: more rooms, same well ----------
+    {
+      id: "podcast",
+      lead: [
+        "{Wc} is a {adj} podcast hosted by {Director} that began in {Y} in {City}. It releases {N} episodes of {format} and is best known for {gripe}. {Mag} called it \"{quote}\".",
+        "Nobody agrees on what {Wc} is about. {Studio} produces it, {Director} hosts it, and {employees} people insist they have heard every episode.",
+        "Launched in {Y} as a {adj} side project, {Wc} now ships {format} on a schedule that {gripe}. It has {N} listeners and {N2} unresolved arguments.",
+        "{Wc} started when {Founder} {origin}. It became the {adj} voice of {Nick} and the subject of {N} complaints filed with {Plaintiff}.",
+        "Episodes of {Wc} average {N} minutes, {N2} of which are {gripe}. {Mag} rated the whole run {score}/10 and immediately regretted the decision."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      hosts: ["a man who says \"anyway\" too often", "two people who have never once agreed", "an AI with strong opinions about bread", "a caller who is definitely the same person", "someone reading Wikipedia badly", "the void, uncredited", "a pigeon with a podcast deal"],
+      format: ["hour-long arguments", "episodes about other episodes", "solo rambles recorded in a parked car", "interviews with nobody in particular", "true crime, but about filing", "a book club that never finishes the book", "listener mail that is mostly complaints"],
+      gripes: ["running forty minutes past the outro", "being recommended by one person forever", "ending every episode on a cliffhanger that never resolves", "opening with the same ninety seconds every time", "treating ad reads as personality"],
+      sections: ["history", "reception", "controversy", "sponsor", "seealso"],
+    },
+    {
+      id: "museum",
+      lead: [
+        "{Wc} is a {adj} museum in {City} that opened in {Y} with {N} exhibits and one {adj} gift shop. Its collection is best described as {exhibit}.",
+        "Founded in {Y} by {Founder}, {Wc} houses {N} artifacts, {N2} of which are {adj} and none of which are labeled correctly.",
+        "{Wc} charges ${N} for entry and gives you {adj} access to {wing}. {Mag} called the permanent collection \"{quote}\".",
+        "The {Y} charter of {Wc} promised {adj} education for all. Today it offers {exhibit} and a café that {gripe}.",
+        "Nobody remembers who donated {exhibit}, which is why {Wc} has displayed it under the wrong title since {Y}."
+      ],
+      exhibit: ["a filing cabinet that predates the building", "one (1) mango, preserved in resin", "a fax machine mid-transmission", "the world's second-lost map", "a chair nobody is allowed to sit on", "a portrait that has been rehung {N} times", "the original sideways prototype"],
+      wing: ["the basement wing", "the east annex (closed since {Y})", "the room with the good lighting", "the gift shop, technically", "the corridor of unresolved donations", "the void gallery"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "design", "controversy", "legacy", "seealso"],
+    },
+    {
+      id: "airport",
+      lead: [
+        "{Wc} is a {adj} airport in {City} serving {N} destinations and one bus to nowhere. It opened in {Y} and has been {adj} ever since.",
+        "Built in {Y} by {Founder} to relieve congestion, {Wc} now creates it. The {adj} terminal handles {employees} passengers a day, {N2} of whom {gripe}.",
+        "{Wc} is best known for {runway} and a baggage system that {gripe}. {Mag} gave it {score}/10 for ambiance and {N}/10 for everything else.",
+        "The {Y} expansion of {Wc} added {adj} gates, a {adj} food court, and {N} minutes of extra walking. Locals call it \"{Nick}\".",
+        "Flights leave {Wc} for {endpoint} on time, which is the single most {adj} fact about the place."
+      ],
+      runway: ["a runway that closes when it rains sideways", "two runways that share a taxiway nobody agreed to", "the short one everyone pretends not to notice", "a runway repaved every {Y} since opening", "one (1) runway and a lot of hope"],
+      endpoint: ["the gate nobody has ever seen", "the terminal with the good chairs", "the bus stand outside the fence", "platform 4 (there is no platform 4)", "the arrivals hall that is always departures"],
+      terminal: ["Terminal B (the loud one)", "the terminal with the good chairs", "the temporary terminal, in place since {Y}", "the terminal you always walk to twice", "the gate that is always at the far end"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "safety", "criticism", "operation", "seealso"],
+    },
+    {
+      id: "restaurant",
+      lead: [
+        "{Wc} is a {adj} restaurant in {City} that opened in {Y} and has not changed the menu since. It is famous for {dish}.",
+        "Founded in {Y} by {Founder}, {Wc} serves {dish} to {employees} people a night. {Mag} called it \"{quote}\" and meant it as a warning.",
+        "The signature dish at {Wc} is {dish}. Reservations open {N} weeks ahead, and the wait is {adj}.",
+        "{Wc} began as a {adj} food cart in {City} and became a {adj} institution. Critics agree on one thing: {dish}.",
+        "Reviewers describe {Wc} as \"{quote}\", which is why it holds {score}/10 from {Mag} and a {adj} health inspection record."
+      ],
+      dish: ["the house special, which changes when nobody is looking", "a {Y} recipe nobody has written down", "bread, technically", "one (1) mango, dramatically plated", "the thing on the menu with no description", "a soup that has opinions", "the good bread, again"],
+      hours: ["open whenever the sign says otherwise", "closed Tuesdays and most Wednesdays", "open {N} hours a day, {N2} of them dark", "lunch only, until lunch is over", "by appointment, and nobody has the number"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["recipe", "reception", "safety", "legal", "seealso"],
+    },
+    {
+      id: "themepark",
+      lead: [
+        "{Wc} is a {adj} theme park in {City} that opened in {Y} with {N} rides and one {adj} gift shop. Its signature attraction is {ride}.",
+        "Built by {Founder} in {Y} as a {adj} answer to {Other}, {Wc} now draws {employees} visitors a year and {N2} safety complaints.",
+        "The park's mascot is {mascot}, and {ride} remains the {adj} reason anyone queues for {N} hours. {Mag} gave it {score}/10.",
+        "{Wc} opened with {N} acres, {N2} rides, and a {adj} plan. Today it has {ride}, a gift shop the size of {City2}, and {gripe}.",
+        "Visitors describe {Wc} as \"{quote}\" — a {adj} place where the queue for {ride} is longer than the ride itself."
+      ],
+      ride: ["the roller coaster that was closed for refurbishment in {Y}", "a flume ride that soaks the wrong people", "the Ferris wheel with one permanently stuck car", "a dark ride about filing", "the spinning one nobody admits to liking", "a log flume that ends in the car park"],
+      mascot: ["a bread loaf with eyes", "a mango in a hard hat", "a pigeon union representative", "something that was cuter in {Y}", "the void, in a costume"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "safety", "reception", "controversy", "seealso"],
+    },
+    {
+      id: "crypto",
+      lead: [
+        "{Wc} is a {adj} cryptocurrency launched in {Y} by {Founder} with {N} tokens and one {adj} whitepaper. It promises {promise}.",
+        "Created in {Y} to disrupt {thing}, {Wc} instead disrupted {N} retirement accounts. Its peak value was {score}/10 of nothing.",
+        "{Wc} reached a market cap of ${N}K before {disaster}. {Founder} called it \"{quote}\"; {Plaintiff} called it something else.",
+        "The {Y} initial offering of {Wc} raised ${N}K for {promise}. By {Y2} it had {megaend} and a Discord nobody moderates.",
+        "Holders of {Wc} describe themselves as {adj} and the asset as \"early\". {Mag} described it as {score}/10 of {adj} theater."
+      ],
+      promise: ["decentralized everything", "a faster way to send money sideways", "an end to bread inflation", "financial freedom, allegedly", "a ledger nobody can argue with", "yield, but the good kind"],
+      tokenomics: ["90% held by the founding team", "burned on a schedule nobody understands", "locked until {Y3}, then unlocked immediately", "distributed fairly, if you ignore the math", "backed by one (1) very confident person"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "controversy", "legal", "reception", "seealso"],
+    },
+    {
+      id: "tvshow",
+      lead: [
+        "{Wc} is a {adj} television series that ran from {Y} to {Y2} on {network}. It is remembered for {trope}.",
+        "Created by {Founder} and produced by {Studio}, {Wc} ran {N} episodes before {disaster} ended the {adj} run.",
+        "The show follows {Wc}'s {adj} cast through {trope}, a premise {Mag} called \"{quote}\" and viewers called {score}/10.",
+        "Cancelled after {N} episodes in {Y}, {Wc} developed a {adj} following that {gripe} about the finale to this day.",
+        "At its peak {Wc} drew {employees} viewers a night, mostly for {trope} and the {adj} theme nobody can stop humming."
+      ],
+      trope: ["a will-they-won't-they that never resolves", "a dream sequence every third episode", "the same three sets, repainted", "a character introduced to be killed off", "a flashback to an event nobody remembers", "an intern who knows too much"],
+      network: ["the network that is no longer a network", "Channel 7 (the void's channel)", "a station that only broadcasts in {City}", "public access, gloriously", "the streaming service that merged twice"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "reception", "controversy", "legacy", "seealso"],
+    },
+    {
+      id: "font",
+      lead: [
+        "{Wc} is a {adj} typeface designed in {Y} by {Founder} for {usecase}. It is praised for {flaw} and reviled for {flaw}.",
+        "Released in {Y} as a {adj} alternative to {Other}, {Wc} became the house style of {N} documents nobody read.",
+        "The {Y} release of {Wc} shipped with {N} weights, {N2} ligatures, and one {adj} kerning pair that {gripe}.",
+        "{Wc} was drawn in {City} over {N} years and named after {Founder}'s {adj} mood. {Mag} called it \"{quote}\".",
+        "Designers describe {Wc} as {adj}: legible at 8pt, unreadable at 4pt, and {flaw} at every size in between."
+      ],
+      flaw: ["an ampersand that tries too hard", "a lowercase g with commitment issues", "numerals that refuse to align", "an italic that is barely trying", "a dash that is really two characters", "the notorious {Y} spacing"],
+      usecase: ["municipal forms", "the backs of cereal boxes", "one (1) very confident startup", "airport signage", "a newspaper that closed in {Y}", "laser-printed apologies"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["design", "etymology", "criticism", "legacy", "seealso"],
+    },
+    {
+      id: "bridge",
+      lead: [
+        "{Wc} is a {adj} bridge in {City} spanning {N} metres of {span}. It opened in {Y} and has been {adj} since.",
+        "Designed by {Founder} and completed in {Y}, {Wc} carries {employees} vehicles a day across {span}.",
+        "The {Y} construction of {Wc} took {N} years and {N2} lawsuits. {Mag} called the finished span \"{quote}\".",
+        "{Wc} is famous for {defect} and a {adj} maintenance schedule that {gripe}. It remains open, mostly.",
+        "Every {Y} the city inspects {Wc}, finds {defect}, files a report, and {respout}. The bridge is still standing."
+      ],
+      span: ["the river nobody can name", "a gorge with strong opinions", "four lanes of traffic and one bike path", "the void (literally, from above)", "a valley that floods on schedule"],
+      defect: ["a cable that hums in {Y} weather", "one (1) permanently damp expansion joint", "paint that has been peeling since {Y}", "a railing that leans with confidence", "a pothole on the bridge deck, technically"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "design", "safety", "controversy", "seealso"],
+    },
+    {
+      id: "lighthouse",
+      lead: [
+        "{Wc} is a {adj} lighthouse on the coast of {City}, built in {Y} to warn ships of {hazard}. It flashes every {N} seconds.",
+        "Commissioned in {Y} by {Founder}, {Wc} guided {employees} vessels a year through {hazard} and one very long fog.",
+        "The keeper of {Wc} maintained {N} lamps, {N2} logs, and a {adj} schedule. The light has not gone out since {Y}.",
+        "{Wc} stands {N} metres tall and {adj} against everything. {Mag} called its beam \"{quote}\" and the coastguard called it enough.",
+        "Automated in {Y}, {Wc} still flashes over {hazard}, still {adj}, and still the most reliable thing in {City}."
+      ],
+      hazard: ["a reef shaped like a complaint", "shallow water with a grudge", "the shoal nobody charts", "fog that arrives early", "rocks that only exist at night"],
+      keepers: ["a keeper who logged everything except the interesting bits", "the last keeper, who refused to leave", "an automated system that beeps politely", "a volunteer who shows up on the wrong days", "the pigeons, unofficially"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "safety", "legacy", "evidence", "seealso"],
+    },
+    {
+      id: "hotel",
+      lead: [
+        "{Wc} is a {adj} hotel in {City} that opened in {Y} with {N} rooms and one {adj} elevator. Its best feature is {amenity}.",
+        "Built by {Founder} in {Y} as a {adj} landmark, {Wc} hosts {employees} guests a night and {N2} noise complaints.",
+        "The {Y} renovation of {Wc} added {adj} carpet, {N} floors, and {amenity}. {Mag} rated it {score}/10 for {quote}.",
+        "Guests describe {Wc} as \"{quote}\" — {adj} service, {amenity}, and a front desk that {gripe}.",
+        "Since {Y} the hotel has offered {amenity} around the clock, which is {N} hours more than the staff are paid for."
+      ],
+      amenity: ["a pool that is technically a very large bathtub", "a breakfast buffet with one (1) option", "free wifi that requires a form", "a gym with a single treadmill", "an ice machine on the wrong floor", "a lobby piano nobody plays well"],
+      hours: ["check-in at noon, checkout at judgement", "24-hour front desk (staffed 6)", "a night bell that wakes the whole floor", "housekeeping, allegedly", "the restaurant, which is also the lobby"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "design", "safety", "criticism", "seealso"],
+    },
+    {
+      id: "supermarket",
+      lead: [
+        "{Wc} is a {adj} supermarket in {City} that opened in {Y}. It is best known for {aisle} and a {adj} loyalty scheme.",
+        "Founded in {Y} by {Founder}, {Wc} stocks {N} products across {N2} aisles, {aisle} being the {adj} one.",
+        "The {Y} opening of {Wc} promised {adj} prices and {trolley}. Today it offers {aisle} and a queue that {gripe}.",
+        "{Wc} employs {employees} people, {N2} of whom are standing near {aisle}. {Mag} called the store \"{quote}\".",
+        "Shoppers rate {Wc} {score}/10 for {aisle} and {N}/10 for the {adj} car park that {gripe}."
+      ],
+      aisle: ["the aisle that is always out of the good bread", "aisle 7, which has no sign", "the seasonal aisle (it is always one season off)", "the self-checkout aisle of unresolved disputes", "an aisle that exists only during {Y}", "the aisle with the one item you actually came for"],
+      trolley: ["a trolley with exactly three good wheels", "a trolley that selects its own direction", "the last trolley, which is always broken", "a trolley sized for one (1) item", "a trolley that squeaks in {Y}"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "reception", "controversy", "operation", "seealso"],
+    },
+    {
+      id: "circus",
+      lead: [
+        "{Wc} is a {adj} circus that formed in {Y} and toured {N} towns before {disaster}. Its star act is {act}.",
+        "Founded in {Y} by {Founder}, {Wc} employed {employees} performers, one tent, and {act}.",
+        "The {adj} big top of {Wc} hosted {act} to standing ovations and {N2} complaints filed with {Plaintiff}.",
+        "{Wc} toured from {City} to {City2} with {act}, a {adj} ringmaster, and a {gripe} that followed them everywhere.",
+        "Critics called the {Y} season of {Wc} \"{quote}\". Audiences called it {score}/10 and asked for {act} again."
+      ],
+      act: ["an acrobat who refuses to rehearse", "a clown with a {adj} grievance", "the human cannonball, who is unionized", "a trapeze act performed entirely in {City}", "an animal act where the animals are filing cabinets", "a magician who only misplaces things"],
+      adj: ["uninsured", "sequins-heavy", "one ring short of a circus", "badly rehearsed", "legally a spectacle", "loud in every sense", "under investigation"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "reception", "controversy", "legal", "seealso"],
+    },
+    {
+      id: "clock",
+      lead: [
+        "{Wc} is a {adj} clock installed in {City} in {Y}. It has not shown the correct time since {Y2}.",
+        "Presented by {Founder} in {Y}, {Wc} strikes {N} times an hour and {N2} of those are early. {Mag} called it \"{quote}\".",
+        "The {Y} mechanism of {Wc} runs on {power} and {adj} optimism. It shows {score}/10 of the correct time, permanently.",
+        "{Wc} was built to unify the town's clocks. Instead it became the {adj} reason {employees} people are late.",
+        "Since {Y} the face of {Wc} has been right twice a day, {adj} the rest of the time, and the subject of {N} petitions."
+      ],
+      power: ["a pendulum with strong feelings", "one (1) mango-derived cell", "gravity, when it cooperates", "a spring wound by whoever remembers", "the void, indirectly"],
+      strikes: ["once, on the hour, out of spite", "twice fast and once slow", "exactly {N} times, never the same twice", "silently, which is worse", "at random, for {Y}"],
+      sub: " colloquially known as \"{Nick}\",",
+      sections: ["history", "design", "criticism", "legacy", "seealso"],
+    },
+
+    {
+      id: "zoo",
+      lead: [
+        "{Wc} is a {adj} zoo in {City} that opened in {Y}. Its most popular resident is {animal}, and its least popular policy is {rule}.",
+        "Founded in {Y} by {Founder}, {Wc} houses {N} species and one {adj} gift shop. {Mag} called the {animal} exhibit \"{quote}\".",
+        "The {Y} escape of {animal} from {Wc} made local news for {N} days. {Founder} called it {adj}; {Plaintiff} called it negligence.",
+        "{Wc} employs {employees} people, {N2} of whom spend their shifts {gripe} near the {animal} enclosure.",
+        "Visitors rate {Wc} {score}/10 for {animal} and {N}/10 for the {adj} car park that {gripe}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      animal: ["a goose with a documented grudge", "the world's sleepiest {adj} reptile", "one (1) mango, adopted by mistake", "a pigeon that has unionised", "the {Y} escapee, recaptured twice", "an otter with a pending lawsuit"],
+      rule: ["feeding the animals, especially {Founder}", "standing on the {adj} benches", "making eye contact with {animal}", "photographing the {adj} enclosure flash-on", "loud breathing near the {animal}"],
+      sections: ["history", "safety", "controversy", "legacy", "seealso"],
+    },
+    {
+      id: "library",
+      lead: [
+        "{Wc} is a {adj} public library in {City} that opened in {Y} with {N} books and one {adj} policy against {rule}.",
+        "The {Y} founding of {Wc} by {Founder} promised {adj} access to {collection}. Today it offers {collection} and a printer that {gripe}.",
+        "{Wc} circulates {N} items a year, {N2} of which are {collection}. {Mag} called the reading room \"{quote}\".",
+        "Fines at {Wc} were abolished in {Y} after {disaster}, which {Founder} described as {adj} and the {City} council described as {respout}.",
+        "{Wc} keeps {employees} staff, {collection}, and one {adj} chair that {gripe}. Everyone comes for the {collection} and stays for the {gripe}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      collection: ["the good reference section", "one (1) atlas that predates the building", "a VHS of something nobody has watched", "a complete run of a magazine that folded in {Y}", "the shelf nobody is allowed to re-shelve", "a novel with the last page torn out"],
+      rule: ["eating near {collection}", "the {adj} silence policy", "reserving seats with {thing}", "sleeping in the {adj} reading room", "loud thinking"],
+      sections: ["history", "culture", "design", "seealso"],
+    },
+    {
+      id: "casino",
+      lead: [
+        "{Wc} is a {adj} casino in {City} that opened in {Y}. Its signature table is {game}, and its signature smell is {adj}.",
+        "Licensed in {Y} after {N} attempts, {Wc} runs {game} around the clock. {Founder} insists the odds are {adj}.",
+        "The {Y} roof of {Wc} leaked onto {game} for {N} weeks. {Mag} rated the evening {score}/10 and the ceiling {N}/10.",
+        "Card counters are banned from {Wc}, as is {gripe}. {Plaintiff} has sued {N} times and {respout}.",
+        "{Wc} employs {employees} people across {N} floors. {Founder} calls the operation {adj}; {Mag} calls it \"{quote}\"."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      game: ["the {adj} wheel that sticks on red", "blackjack with a {Y} rule change", "a poker room that smells of {thing}", "the slot machine nobody wins at but everybody tries", "one (1) very confident bingo caller"],
+      floor: ["the floor with the good chairs", "the basement floor (closed since {Y})", "the VIP floor, which is a normal floor", "the floor that always smells of {disaster}", "the sky floor, which does not exist"],
+      rule: ["counting cards", "standing still for too long", "photographing {game}", "bringing your own {thing}", "winning"],
+      sections: ["history", "architecture", "controversy", "legal", "seealso"],
+    },
+    {
+      id: "spa",
+      lead: [
+        "{Wc} is a {adj} day spa in {City} offering {treatment} since {Y}.",
+        "Founded by {Founder} in {Y}, {Wc} is best known for {treatment} and a {adj} waiting room that {gripe}.",
+        "The {Y} renovation added {adj} marble, {N} treatment rooms, and {treatment}. {Mag} called the result \"{quote}\".",
+        "Guests at {Wc} report that {treatment} is {adj}. {employees} therapists agree, {N2} of them out loud.",
+        "Silence is enforced at {Wc} under {rule}, which {gripe} and has been {adj} since {Y}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      treatment: ["a hot stone massage using {adj} stones", "the {Y} signature facial", "a mud wrap sourced from {City2}", "an hour in a room that is merely warm", "a {adj} salt scrub with ambitions"],
+      rule: ["the no-talking policy", "phones face-down at all times", "the {adj} robe dress code", "no eye contact in the relaxation room", "one (1) sigh per guest"],
+      sections: ["history", "architecture", "reception", "seealso"],
+    },
+    {
+      id: "brewery",
+      lead: [
+        "{Wc} is a {adj} brewery in {City} that opened in {Y}. Its house pour is {brew}, aged {N} days under {adj} conditions.",
+        "Founded by {Founder} in {Y}, {Wc} ships {brew} to {N} bars and one {adj} supermarket that {gripe}.",
+        "The {Y} batch of {brew} was a {disaster}; {rescue}, and {Mag} called the recovery {adj}.",
+        "{Wc} employs {employees} people. {Founder} describes {brew} as \"{quote}\" and the accountant describes it as {adj}.",
+        "A {adj} taproom attached to {Wc} serves {brew} at {score}/10. The {N}th glass is free; the {N2}th is {gripe}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      brew: ["the house IPA, which tastes of {disaster}", "a {adj} lager that has won nothing", "the seasonal mango thing", "a stout aged in something unrepeatable", "the {Y} recipe, unchanged and {adj}"],
+      batch: ["the batch that went sideways", "the good batch (all {N} bottles)", "the batch nobody labels", "the batch kept for {Founder}", "a batch that predates the licence"],
+      sections: ["history", "recipe", "menu", "reception", "seealso"],
+    },
+    {
+      id: "tattoo",
+      lead: [
+        "{Wc} is a {adj} tattoo parlour in {City} operating since {Y}. Its signature piece is {style}.",
+        "Run by {Founder} since {Y}, {Wc} has inked {employees} people and {N2} of them regretted it. {Mag} called {style} \"{quote}\".",
+        "Health inspections at {Wc} are {adj}: {N} visits, {N2} unannounced, all concerning {style}.",
+        "Walk-ins at {Wc} get {style} or {gripe}. Bookings get {adj} results in {N} weeks.",
+        "The {Y} flash sheet at {Wc} featured {style} and one {adj} design nobody will admit to wearing."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      style: ["the {adj} anchor that is definitely crooked", "a portrait of {Founder} nobody asked for", "the word \"sideways\" in {City} font", "one (1) mango, done in fine line", "a {Y} tribal piece with commitment issues"],
+      regret: ["the name of a person who is not around anymore", "a logo from a company that {megaend}", "the {adj} kanji that says something else", "a thing that seemed {adj} at 3am", "an outline that was always going to be finished later"],
+      sections: ["history", "reception", "safety", "seealso"],
+    },
+    {
+      id: "drivein",
+      lead: [
+        "{Wc} is a {adj} drive-in theatre in {City} that opened in {Y}. Tonight's feature is {feature}.",
+        "Founded by {Founder} in {Y}, {Wc} screens {feature} to {employees} cars, {N2} of which {gripe} during the previews.",
+        "The {Y} screen of {Wc} survived {disaster} and {adj} weather. {Mag} rated {feature} {score}/10.",
+        "Admission to {Wc} costs ${N}, or free if you bring {thing}. The {adj} policy on {thing} is enforced by {Founder}.",
+        "Critics called the {Y} season of {Wc} \"{quote}\". Audiences called it {adj} and came back for {feature}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      feature: ["a double bill that has not changed since {Y}", "the same {adj} film every Friday", "something that was new in {Y}", "a {Y} classic with the reels swapped", "a movie nobody can name but everyone has seen"],
+      policy: ["no headlights during the feature", "one (1) car, one (1) radio, no exceptions", "the {adj} rule about {thing}", "no tailgating the {adj} speaker posts", "no leaving before the credits, ever"],
+      sections: ["history", "culture", "legacy", "seealso"],
+    },
+    {
+      id: "vending",
+      lead: [
+        "{Wc} is a {adj} vending machine in {City} since {Y}. It stocks {slot} and one {adj} button that {gripe}.",
+        "Installed by {Founder} in {Y}, {Wc} accepts {N} payment methods and rejects {N2} of them. Its best seller is {slot}.",
+        "The {Y} firmware of {Wc} introduced {malfunction}, which {Mag} called \"{quote}\" and users called {adj}.",
+        "{Wc} dispenses {slot} to {employees} people a day, {N2} of whom have {gripe} with the machine since {Y}.",
+        "A {adj} service contract covers {Wc} for {N} years, during which {malfunction} is considered normal operating procedure."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      slot: ["the {adj} third slot that always jams", "one (1) mango, at a premium", "the snack nobody has ever chosen", "the thing you actually wanted, which is out", "the {Y} special that has been there since {Y}"],
+      malfunction: ["a coin that returns but slower", "the display reading {adj} numbers", "an item that drops sideways", "the card reader accepting only {Founder}'s card", "a full refund in the form of nothing"],
+      sections: ["history", "design", "schedule", "criticism", "seealso"],
+    },
+    {
+      id: "laundromat",
+      lead: [
+        "{Wc} is a {adj} laundromat in {City} open since {Y}, with {N} machines and one {adj} etiquette sign that {gripe}.",
+        "Founded by {Founder} in {Y}, {Wc} runs {machine} around the clock. {Mag} called the spin cycle \"{quote}\".",
+        "The {Y} dryer at {Wc} ate {N} quarters and {N2} socks before {disaster}. {Founder} called the aftermath {adj}.",
+        "{Wc} serves {employees} regulars. The unwritten rules are enforced by {machine} and {gripe}.",
+        "During {hours}, {Wc} is {adj}: every {machine} is taken and the folding table is {gripe}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      machine: ["the machine with the {adj} door", "washer 4, which is always busy", "the dryer that runs hot enough to {disaster}", "the {Y} model nobody knows how to start", "one (1) machine that is purely decorative"],
+      hours: ["the {adj} rush after work", "the 3am window, when {Wc} is {adj}", "Sunday mornings, which are {gripe}", "whenever {Founder} remembers to unlock", "the {N} minutes before closing"],
+      sections: ["history", "operation", "schedule", "seealso"],
+    },
+    {
+      id: "pawnshop",
+      lead: [
+        "{Wc} is a {adj} pawn shop in {City} that has operated since {Y}. Its most requested item is {item}.",
+        "Founded by {Founder} in {Y}, {Wc} offers ${N} on {item} and ${N2} on everything else. {Mag} called the appraisal \"{quote}\".",
+        "The {Y} window display of {Wc} featured {item} and one {adj} object nobody would touch. {Founder} called it {adj}.",
+        "{Wc} buys {item}, {thing}, and {gripe}. Loans are {adj} and the paperwork is {struggle}.",
+        "Regulars at {Wc} number {employees}. The counter has been {adj} since {Y}, and so has the policy on {item}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      item: ["a {adj} guitar nobody can play", "one (1) mango, appraised at ${N}K", "a VHS of something priceless", "the good stapler", "a {Y} console with no cables", "a trophy from an event that never happened"],
+      policy: ["no returns, ever", "no questions about {item}", "no selling {thing} after dark", "no haggling with {Founder}", "one (1) item per person, per {Y}"],
+      sections: ["history", "legal", "reception", "seealso"],
+    },
+
+    {
+      id: "motel",
+      lead: [
+        "{Wc} is a {adj} motel on the outskirts of {City}, open since {Y}. Every room has {feature} and one {adj} lock that {gripe}.",
+        "Built by {Founder} in {Y} as a {adj} stopover, {Wc} now hosts {employees} guests a night and {N2} noise complaints.",
+        "The {Y} renovation of {Wc} added {adj} carpet, {N} ice machines, and {feature}. {Mag} rated the stay {score}/10.",
+        "Guests describe {Wc} as \"{quote}\" — {adj} service, {feature}, and a front desk that {gripe} after midnight.",
+        "{Wc} sits beside {N} lanes of {adj} traffic. {Founder} chose the location for the {disaster} views and the {gripe}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      feature: ["a vending machine that only takes {Founder}'s card", "an ice machine on a different floor", "a window facing the {adj} car park", "a towel rack with ambitions", "a TV that receives one (1) channel"],
+      guest: ["a traveller who has not slept since {Y}", "someone's cousin, indefinitely", "a salesman with {adj} samples", "a guest who checks in {N} times a night", "the same car, every {Y}"],
+      sections: ["history", "safety", "criticism", "seealso"],
+    },
+    {
+      id: "barbershop",
+      lead: [
+        "{Wc} is a {adj} barbershop in {City} that has cut hair since {Y}. Its signature style is {cut}.",
+        "Founded by {Founder} in {Y}, {Wc} serves {employees} regulars, {N2} of whom have had {cut} since {Y}.",
+        "The {Y} chair at {Wc} broke during {cut}. {Mag} called the aftermath \"{quote}\"; {Founder} called it {adj}.",
+        "Walk-ins at {Wc} wait {N} minutes and leave with {cut}. Appointments wait {N2} minutes and leave with {gripe}.",
+        "Conversation at {Wc} covers {N} topics an hour, {adj} of them about {disaster}, none of them settled."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      cut: ["the {adj} fade that is only level on one side", "the {Y} cut nobody has asked for since", "a trim so {adj} it counts as a decision", "the house special, which is just {cut2}", "one (1) very confident fringe"],
+      cut2: ["shorter than requested", "the same as last time, allegedly", "whatever the {Y} magazine recommended", "a compromise nobody wanted"],
+      policy: ["no discussing {disaster} indoors", "cash only, {adj} exceptions", "one (1) haircut per {Founder}", "no cutting on the {Y} holiday", "the {adj} rule about walk-ins"],
+      sections: ["history", "culture", "reception", "seealso"],
+    },
+    {
+      id: "golfcourse",
+      lead: [
+        "{Wc} is a {adj} golf course near {City}, laid out in {Y}. Its hardest hole is {hole}, guarded by {hazard}.",
+        "Designed by {Founder} in {Y} over {N} acres, {Wc} employs {employees} groundskeepers and {N2} people who {gripe} about {hazard}.",
+        "The {Y} redesign of {Wc} moved {hole} {N} metres left. {Mag} called the new layout \"{quote}\"; regulars called it {adj}.",
+        "A round at {Wc} takes {N} hours, {N2} of which are spent looking for {thing} in {hazard}.",
+        "{Wc} has hosted {N} tournaments and one {adj} incident involving {hazard} and the {City} council, which {respout}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      hole: ["the par 4 that plays like a par 7", "the {adj} short one over water", "hole 7, which is technically a {disaster}", "the {Y} addition nobody enjoys", "a hole that is mostly {hazard}"],
+      hazard: ["a bunker with strong opinions", "water that is definitely {adj}", "the {City} gully", "rough that has never been cut", "one (1) very committed goose"],
+      sections: ["history", "design", "controversy", "seealso"],
+    },
+    {
+      id: "parkinglot",
+      lead: [
+        "{Wc} is a {adj} parking lot in {City} with {N} spaces and {N2} disputes. It opened in {Y}.",
+        "Paved in {Y} by {Founder} at a cost of ${N}K, {Wc} holds {employees} cars and one {adj} barrier that {gripe}.",
+        "The {Y} repainting of {Wc} cost more than the {Y} building. {Mag} called the line markings \"{quote}\".",
+        "Tickets issued at {Wc} number {N} a week. {Plaintiff} {respout}, and the {adj} appeal board has not met since {Y}.",
+        "{Wc} is {adj} by design: the signage assumes you already know which {adj} corner you parked in."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      space: ["space 4, which is always taken", "the {adj} space by the {disaster} pothole", "a space sized for one (1) very small car", "the staff space nobody is staff for", "the accessible space used as a {gripe} shortcut"],
+      dispute: ["a ticket written in {adj} handwriting", "a barrier that {Founder} insists is decorative", "a fine appealed {N} times", "a photograph that proves nothing", "a {Y} sign with the wrong rates"],
+      sections: ["history", "operation", "schedule", "seealso"],
+    },
+    {
+      id: "observatory",
+      lead: [
+        "{Wc} is a {adj} observatory above {City}, operating since {Y}. Its main instrument is {instrument}.",
+        "Built in {Y} by {Founder} to study {disaster}, {Wc} produced {discovery} and {N} papers nobody finished.",
+        "The {Y} dome of {Wc} jammed mid-{discovery}, leaving {instrument} pointed at the wrong {adj} thing for {N} nights.",
+        "{Wc} employs {employees} astronomers, {N2} of whom have {gripe} with the {adj} scheduling of {instrument}.",
+        "{Mag} credited {Wc} with {discovery} and {Founder} with \"{quote}\". The {City} council credited the {adj} grant."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      instrument: ["the {Y} refractor with a {adj} lens", "a telescope that only works when nobody watches", "the mirror nobody is allowed to clean", "an instrument repurposed from {disaster}", "one (1) very expensive {adj} tripod"],
+      discovery: ["a {adj} comet nobody could find twice", "a star that turned out to be {disaster}", "evidence of {thing} in the wrong quadrant", "a {Y} signal that was the canteen microwave", "the moon, but {adj}"],
+      sections: ["history", "design", "evidence", "seealso"],
+    },
+    {
+      id: "waterpark",
+      lead: [
+        "{Wc} is a {adj} waterpark in {City} that opened in {Y}. Its tallest attraction is {slide}, guarded by {restriction}.",
+        "Founded by {Founder} in {Y}, {Wc} draws {employees} visitors a season and {N2} safety complaints.",
+        "The {Y} opening of {Wc} added {slide}, {adj} tiling, and a {disaster} in the {City} pipe network. {Mag} rated it {score}/10.",
+        "{Wc} enforces {restriction}, which {gripe} and has been {adj} since the {Y} incident.",
+        "Queue times at {Wc} average {N} minutes for {slide}. {Founder} calls this {adj}; {Mag} calls it \"{quote}\"."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      slide: ["the slide that ends in {disaster}", "a {adj} flume with a blind corner", "the lazy river, which is not lazy", "a slide so {adj} it has its own complaint desk", "the {Y} tube nobody will ride twice"],
+      restriction: ["the {adj} height rule, measured badly", "no running, enforced by {gripe}", "one (1) rider per {Founder}", "the {Y} rule about {thing}", "no goggles, for reasons"],
+      sections: ["history", "safety", "reception", "seealso"],
+    },
+    {
+      id: "farmersmarket",
+      lead: [
+        "{Wc} is a {adj} farmers market in {City}, running every {date} since {Y}. It has {N} stalls and one {adj} queue.",
+        "Founded by {Founder} in {Y}, {Wc} sells {produce} to {employees} shoppers, {N2} of whom {gripe} about parking.",
+        "The {Y} stall plan of {Wc} moved {produce} next to {disaster}, which {Mag} called \"{quote}\" and the vendor called {adj}.",
+        "Prices at {Wc} are {adj}: {produce} costs whatever the weather was doing in {Y}.",
+        "{Wc} runs out of the good {produce} by {N}am, {adj} of the {N2} vendors have gone home, and the {disaster} is still being discussed."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      stall: ["the stall with the {adj} queue", "stall {N}, which is always the last one", "the stall that only sells {thing}", "a stall trading since {Y} with {Founder}", "the {adj} stall at the far end"],
+      produce: ["one (1) mango, at a premium", "bread that is genuinely good", "the {Y} crop, still available", "{adj} root vegetables", "a {adj} jam nobody can identify"],
+      sections: ["history", "menu", "culture", "seealso"],
+    },
+    {
+      id: "hauntedhouse",
+      lead: [
+        "{Wc} is a {adj} haunted house attraction in {City}, open since {Y}. Its most reported haunting is {haunting}.",
+        "Built by {Founder} in {Y} over an {adj} building, {Wc} employs {employees} actors and {N2} people who {gripe} after closing.",
+        "The {Y} addition of {haunting} raised visitor numbers by {N}% and lowered staff retention by {N2}%. {Mag} called it \"{quote}\".",
+        "Guests of {Wc} report {haunting} is {adj}. {Founder} maintains it is {adj} and the wiring is fine.",
+        "{Wc} survived {disaster}, {adj} reviews, and {N} inspections. It remains open, {gripe}, and the {City} favourite."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      room: ["the room where the {adj} lights fail on cue", "a corridor that is longer at night", "the {Y} room, still under construction", "the room with {thing} in it", "the exit, which is {adj} hard to find"],
+      haunting: ["a door that opens against the {adj} wind", "the {Y} recording nobody can source", "a figure that {gripe} between frames", "an {adj} cold spot by the stairs", "a sound like {disaster} at 3am"],
+      sections: ["history", "culture", "evidence", "seealso"],
+    },
+    {
+      id: "cruise",
+      lead: [
+        "{Wc} is a {adj} cruise ship operating out of {City} since {Y}. Its longest itinerary is {itinerary}.",
+        "Launched by {Founder} in {Y}, {Wc} carries {employees} passengers across {N} days of {adj} seas.",
+        "The {Y} refit of {Wc} added {deck}, {adj} lifeboats, and {N} pools. {Mag} called the voyage \"{quote}\".",
+        "Passengers on {Wc} report {itinerary} is {adj}. {Founder} describes it as {score}/10 and the {City} port authority {respout}.",
+        "A {disaster} diverted {Wc} to {City2} for {N} days. {rescue} followed, and the {adj} passengers have not stopped talking about it."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      deck: ["deck 7, which is {adj} and always damp", "the {Y} observation deck", "the deck with the good chairs", "a deck that is technically {gripe}", "the deck nobody can find"],
+      itinerary: ["{N} days of {adj} sea and one very long port", "a route that changes with the {disaster} forecast", "the {Y} itinerary, unchanged since", "three countries and a {adj} layover", "a cruise that begins and ends in {City}"],
+      sections: ["history", "safety", "controversy", "seealso"],
+    },
+
+    {
+      id: "escaperoom",
+      lead: [
+        "{Wc} is a {adj} escape room in {City}, open since {Y}. Its hardest room is {puzzle}, hinted at by {clue}.",
+        "Founded by {Founder} in {Y}, {Wc} employs {employees} game masters, {N2} of whom have heard {puzzle} explained {N} times.",
+        "The {Y} refurbishment of {Wc} replaced {puzzle} with a {adj} version. {Mag} rated it {score}/10; regulars called it \"{quote}\".",
+        "Teams escape {Wc} in {N} minutes on average, {adj} of them cheating via {clue}. {Founder} considers this {respout}.",
+        "The success rate of {Wc} sits at {N}%, which {Mag} described as {adj} and the {City} fire marshal described as {gripe}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      puzzle: ["the lock that needs {clue} three rooms away", "a {adj} combination nobody has written down", "the {Y} puzzle that was retired for being unsolvable", "a cipher based on {disaster}", "one (1) padkey with strong opinions"],
+      clue: ["a note written in {adj} handwriting", "a UV light that only works when watched", "the {Y} poster on the back wall", "a {Founder} quotation from {disaster}", "a colour code that is {adj} on purpose"],
+      sections: ["history", "culture", "reception", "seealso"],
+    },
+    {
+      id: "storageunit",
+      lead: [
+        "{Wc} is a {adj} storage facility in {City} with {N} units, operating since {Y}. Its most requested unit is {unit}.",
+        "Built by {Founder} in {Y}, {Wc} holds {employees} tenants' belongings and {N2} abandoned {contents}.",
+        "The {Y} auction of {Wc} units produced {contents}, one {adj} heirloom, and {N} complaints filed with {Plaintiff}.",
+        "Access to {Wc} is {adj}: the gate code changed in {Y} and {Founder} has not told anyone since.",
+        "{Mag} described the contents of {unit} as \"{quote}\". The tenant described them as {adj} and stopped answering."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      unit: ["B-7, which floods {adj} and slowly", "the {Y} unit nobody has opened", "the unit holding {contents}", "the smallest unit, priced as the largest", "the {adj} unit by the loading bay"],
+      contents: ["boxes labelled {adj} on all six sides", "a complete set of {thing}", "furniture from {Y} that nobody claims", "one (1) mango, still in its box", "a {Founder} collection of {disaster} memorabilia"],
+      sections: ["history", "operation", "criticism", "seealso"],
+    },
+    {
+      id: "tabloid",
+      lead: [
+        "{Wc} is a {adj} tabloid newspaper in {City}, published since {Y}. Its standard source is {source}.",
+        "Founded by {Founder} in {Y}, {Wc} prints {N} headlines a week, {N2} of which concern {disaster}.",
+        "The {Y} front page of {Wc} ran the headline \"{quote}\". {Mag} called it {adj}; {Plaintiff} called it {respout}.",
+        "{Wc} employs {employees} journalists, all of whom cite {source} and {adj} levels of regret.",
+        "Corrections at {Wc} appear {date} in {adj} type. The original claim about {disaster} remains, unpinned, at the top of the site."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      headline: ["\"YOU WON'T BELIEVE WHAT {Wc} DID NEXT\"", "\"EXPOSED: the {adj} truth about {disaster}\"", "\"{Founder} SEEN NEAR {City}\"", "\"THESE {N} THINGS ARE {adj}\"", "\"IS {thing} OVERRATED? WE ASKED NOBODY\""],
+      source: ["a source who asked to be called {Nick}", "someone who overheard {Founder} at {date}", "an unnamed {City} official, allegedly", "a document nobody has produced", "the same source as last week, {adj} as ever"],
+      sections: ["history", "controversy", "legal", "seealso"],
+    },
+    {
+      id: "energydrink",
+      lead: [
+        "{Wc} is a {adj} energy drink launched in {Y} by {Founder}. Its flavour is {flavor} and its promise is {claim}.",
+        "The {Y} release of {Wc} promised {claim}. {Mag} rated the taste {score}/10 and the {adj} aftertaste {N}/10.",
+        "{Wc} contains {N} mg of {adj} and one ingredient listed only as \"{thing}\". {Plaintiff} has {respout} about it.",
+        "Sales of {Wc} peak at {date}, when {employees} people need {claim} and cannot get it anywhere else.",
+        "The {adj} can design of {Wc} won {N} awards and {N2} complaints. {Founder} calls it {score}/10; the {City} health board {gripe}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      flavor: ["{adj} citrus, aggressively", "something that was grape in {Y}", "mango, technically", "a {adj} flavour nobody can name without pointing", "the {Y} special, still in production"],
+      claim: ["unlimited focus, legally", "the energy of {N} nights of {disaster}", "to power you sideways", "a {adj} boost that lasts {N} minutes", "whatever {Founder} had that morning"],
+      sections: ["history", "safety", "reception", "menu", "seealso"],
+    },
+    {
+      id: "photobooth",
+      lead: [
+        "{Wc} is a {adj} photo booth in {City}, installed in {Y}. Its signature setting is {setting} and its signature prop is {prop}.",
+        "Placed by {Founder} in {Y}, {Wc} has produced {N} strips, {N2} of them featuring {prop}.",
+        "The {Y} upgrade of {Wc} added {setting}, a {adj} curtain, and a flash that {gripe}. {Mag} called the results \"{quote}\".",
+        "{Wc} charges ${N} a strip. {employees} people a week use it, {N2} of them immediately regretting {setting}.",
+        "Coin returns at {Wc} are {adj}: the machine accepts {N} currencies and returns {thing} in all of them."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      setting: ["the {adj} backdrop with a crease in it", "the {Y} theme, still hanging", "black and white, for {disaster} reasons", "the {City} skyline, printed badly", "a {adj} curtain that never closes properly"],
+      prop: ["one (1) foam banana", "a {adj} hat sized for nobody", "the sign that says \"{quote}\"", "a {Y} novelty that never left", "a mango, obviously"],
+      sections: ["history", "design", "reception", "seealso"],
+    },
+
+    {
+      id: "skiresort",
+      lead: [
+        "{Wc} is a {adj} ski resort above {City}, operating since {Y}. Its hardest run is {run}, served by {lift}.",
+        "Built by {Founder} in {Y} over {N} acres, {Wc} employs {employees} staff and {N2} people who {gripe} about {lift}.",
+        "The {Y} season at {Wc} opened with {adj} snow, one working {lift}, and {disaster} on the {run} approach.",
+        "A lift pass at {Wc} costs ${N}. {Mag} rated the {run} {score}/10 and the queue for {lift} {N}/10.",
+        "{Wc} has hosted {N} races and one {adj} incident involving {Founder}, {run}, and the {City} rescue service, which {respout}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      run: ["the {adj} black run nobody signs for", "a beginner slope that is not", "the {Y} run, closed since", "a run that is mostly {disaster}", "the groomed run that is {gripe} by noon"],
+      lift: ["the chairlift that stops at the worst moment", "a {adj} tow rope with a personality", "the gondola, which only works in {City} weather", "the {Y} lift nobody maintains", "a magic carpet that is neither"],
+      sections: ["history", "safety", "reception", "seealso"],
+    },
+    {
+      id: "karaoke",
+      lead: [
+        "{Wc} is a {adj} karaoke bar in {City}, open since {Y}. Its most requested track is {tune}.",
+        "Founded by {Founder} in {Y}, {Wc} serves {employees} singers a night, {N2} of whom attempt {tune}.",
+        "The {Y} machine at {Wc} lost {N} songs to {disaster}. {Founder} replaced it with a {adj} one that {gripe}.",
+        "The queue for the microphone at {Wc} runs {N} deep. {Mag} rated the night {score}/10 and the rendition of {tune} {N}/10.",
+        "{Wc} enforces {rule}, which {gripe} and has been {adj} since the {Y} incident involving {tune}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      tune: ["the {adj} anthem everyone insists on", "a {Y} hit nobody can finish", "the song that is {N} minutes too long", "one (1) power ballad with ambition", "the track the machine refuses to load"],
+      rule: ["no duets after {date}", "one (1) song per {Founder}", "no {adj} key changes without a licence", "the {Y} rule about {tune}", "silence between songs, strictly"],
+      sections: ["history", "culture", "reception", "seealso"],
+    },
+    {
+      id: "payphone",
+      lead: [
+        "{Wc} is a {adj} payphone in {City}, installed in {Y} at {location}. It has not worked since {Y2}.",
+        "Erected by {Founder} in {Y} to serve {employees} commuters, {Wc} now serves as {adj} street furniture.",
+        "The {Y} removal attempt on {Wc} failed {N} times. {Mag} called its survival \"{quote}\"; the {City} council {respout}.",
+        "{Wc} accepted {N} currencies, {N2} of them obsolete, and produced {adj} results on the {N}th attempt.",
+        "The handset of {Wc} has been {adj} since {Y}. {Founder} calls it {score}/10; {Plaintiff} has filed to have it {maintainout}."
+      ],
+      sub: " colloquially known as \"{Nick}\",",
+      location: ["outside the {adj} laundromat", "the corner nobody crosses anymore", "the {Y} bus shelter, demolished twice", "the lobby of a building that {megaend}", "the {City} car park, by the {disaster} pothole"],
+      sections: ["history", "legacy", "criticism", "seealso"],
+    },
   ],
 
   // ---------- shared section templates ----------
   sections: {
+    sponsor: {
+      title: "Sponsorship",
+      paras: [
+        [
+          "{Wc} is sponsored by {Other}, a product {Founder} endorses at the {Y} mark of every episode.",
+          "The sponsor read lasts {N} seconds longer than the segment it interrupts, and the whole thing has been described as {adj}.",
+          "Listeners of {Wc} can skip the ad, but {Mag} reported that {N2}% do not, mostly because they have forgotten how.",
+        ],
+        [
+          "In {Y}, {Wc} took money from {Mega} to promote {thing}. {Plaintiff} called this {adj}; {Founder} called it {adj}.",
+          "The sponsorship ended after {disaster}, and {Wc} issued a statement that {statementout}.",
+          "A replacement deal with {Other} lasted {N} episodes before {respout}.",
+        ],
+        [
+          "The most {adj} sponsor of {Wc} was {Nick}, which paid ${N}K and received {N2} complaints.",
+          "Every episode closes with a line so {adj} that fans now greet each other with it, whether or not they have heard the show.",
+          "{Mag} ranked the {Wc} ad reads {score}/10 for commitment and {N}/10 for restraint.",
+        ],
+      ],
+    },
+    operation: {
+      title: "Operation",
+      paras: [
+        [
+          "{Wc} runs on {N} staff, {N2} shifts, and one {adj} rota that has not been right since {Y}.",
+          "Peak hours at {Wc} are {adj}, and {employees} people navigate them with the confidence of {gripe}.",
+          "The {Y} operating manual for {Wc} was {struggle}; the {Y2} manual is a photograph of the first one.",
+        ],
+        [
+          "Supply at {Wc} arrives from {City2} three times a week, {adj} times when it actually arrives.",
+          "A {disaster} in {Y2} halted operations for {N} hours; {rescue}, and the {adj} schedule resumed.",
+          "{Mag} described the logistics of {Wc} as \"{quote}\" and asked no follow-up questions.",
+        ],
+        [
+          "Staff turnover at {Wc} is {adj}: {employees} hired in {Y}, {N2} still there in {Y2}.",
+          "The break room contains a {adj} microwave that {disaster} and one (1) chair nobody trusts.",
+          "Training at {Wc} takes {N} days, {N2} of which are spent looking for {thing}.",
+        ],
+      ],
+    },
+    culture: {
+      title: "Cultural impact",
+      paras: [
+        [
+          "{Wc} has become shorthand for {adj} behaviour in {City}, appearing in {N} memes and one very sincere mural.",
+          "{Mag} ran a {adj} feature on {Wc} titled \"{quote}\"; readers {respout}.",
+          "A {Y} documentary about {Wc} won {N} awards and {N2} complaints filed with {Plaintiff}.",
+        ],
+        [
+          "Fans of {Wc} gather each {date} to {gripe} in an organised, {adj} fashion.",
+          "The {adj} catchphrase originating from {Wc} has been {maintainout} by {Founder}.",
+          "{Wc} was referenced in {N} television episodes, {N2} of them entirely by accident.",
+        ],
+        [
+          "Merchandise from {Wc} includes {thing} and a {adj} tote that {gripe}.",
+          "In {Y}, {Wc} was voted the {adj} thing to happen to {City} all year, narrowly beating {disaster}.",
+          "Scholars at {Mag} have described the {Wc} phenomenon as \"{quote}\" and then left the room.",
+        ],
+      ],
+    },
+    architecture: {
+      title: "Architecture",
+      paras: [
+        [
+          "{Wc} was designed by {Founder} in {Y} in the {adj} style, a choice {Mag} called \"{quote}\".",
+          "The building occupies {N} square metres and one {adj} loading dock that {gripe}.",
+          "Originally {Y} in colour, the facade was repainted {N} times before the {City} council {respout}.",
+        ],
+        [
+          "The {Y} plans for {Wc} survive in the {City} archive, along with {N} revisions and a {adj} note reading \"do not\".",
+          "Structurally the building is {adj}: it has stood since {Y} and argues with the weather about it.",
+          "{Mag} described the interior as \"{quote}\" and the exterior as the part you photograph.",
+        ],
+        [
+          "A {disaster} in {Y2} damaged the east wing; {rescue}, and the repair was {adj}.",
+          "Access to {Wc} is via {N} entrances, only {N2} of which are unlocked, {adj} of which are signposted.",
+          "The {Y} refurbishment cost ${N}K and added a {adj} stairwell that {gripe}.",
+        ],
+      ],
+    },
+    schedule: {
+      title: "Hours and schedule",
+      paras: [
+        [
+          "{Wc} publishes its hours {date}, then observes a completely different set.",
+          "The posted schedule of {Wc} has been {adj} since {Y}. {Founder} insists it is accurate and {respout}.",
+          "Opening times at {Wc} vary by {N} factors, the largest of which is {disaster}.",
+        ],
+        [
+          "Peak capacity at {Wc} is {employees} people; off-peak it is {N2} people and one {adj} intern.",
+          "{Mag} visited {Wc} {N} times during stated hours and was admitted {N2} times.",
+          "The {Y} timetable revision {Wc} {gripe} and has been described as {adj} ever since.",
+        ],
+        [
+          "Closures at {Wc} are announced {date} and take effect immediately.",
+          "A {adj} holiday schedule applies from {Y2}, during which {Wc} is {gripe} and the phone goes unanswered.",
+          "Staff report the real hours are whenever {Founder} remembers, which {Mag} called \"{quote}\".",
+        ],
+      ],
+    },
+    menu: {
+      title: "Menu",
+      paras: [
+        [
+          "The {Y} menu of {Wc} lists {N} items, of which {N2} are {thing} and one is {adj}.",
+          "Prices at {Wc} are {adj}: everything costs the same amount and nobody will say what that amount is.",
+          "{Mag} described the selection as \"{quote}\" and asked for the item with no description.",
+        ],
+        [
+          "Seasonal specials at {Wc} rotate every {N} weeks and include {thing}, {thing0}, and {gripe}.",
+          "The house recommendation is whatever {Founder} is having, which is {adj}.",
+          "A {Y} price rise of ${N}K caused {Plaintiff} to {respout} and {Wc} to {statementout}.",
+        ],
+        [
+          "Allergy information at {Wc} is {adj}: it exists, it is laminated, and it is wrong.",
+          "The most ordered item has been {thing} since {Y}; the least ordered is {adj} and still on the board.",
+          "Reviewers agree the menu at {Wc} is {score}/10 for ambition and {N}/10 for legibility.",
+        ],
+      ],
+    },
     history: {
       title: "History",
       paras: [
@@ -1261,6 +1964,21 @@ const CORPUS = {
 
   // ---------- fake IPA building blocks (used by article.js fakePron) ----------
   // letters get chunked into phoneme-ish syllables, vowels get swapped per word
+  // shared gripe: many types say "and the queue that {gripe}" without owning
+  // a gripes pool (only transit defines its own, which still wins via subs)
+  gripe: [
+    "arriving only after you stop needing it",
+    "being described as fine by everyone who has never used it",
+    "the one wheel that always squeaks",
+    "queueing for the privilege of queueing",
+    "the signage pointing at the last place you already looked",
+    "an opening hours sign written in optimism",
+    "the automatic doors deciding you are furniture",
+    "being called 'the other one' by {City}",
+    "the lift stopping at every floor but yours",
+    "a one (1) star review that reads like a cry for help"
+  ],
+
   syllables: {
     stress: "ˈ",
     schwa: "ə",
@@ -1411,9 +2129,66 @@ const CORPUS = {
   breakthrough: ["they invented the sideways file transfer", "a bread shortage created an unexpected market", "the algorithm guessed right exactly once", "a wrong number reached the right investor", "the prototype survived {disaster}"],
   careerout: ["served on {N} boards and {N2} committees that do not exist", "authored the definitive book on the subject, then disowned it", "retired, unretired, and retired again", "consulted for {N} companies, {N2} of them fictional", "lectured sideways for {N} semesters"],
   f3desc: ["refuses to work on even-numbered days", "has strong opinions about fonts", "only displays the weather in Void City", "plays one (1) sound, forever", "requires a password nobody wrote down"],
-  patchdesc: ["each one fixing a bug introduced by the last", "including one that made the boot sound louder", "one that reverted the previous patch", "and one for luck"],
-  defaultdesc: ["ships with everything disabled", "assumes you know what you're doing (you do not)", "greets you with a warning and a shrug", "starts in the state you left it (chaos)"],
-  maintainout: ["defend as 'a feature'", "apologize for annually", "have stopped answering emails about", "now describe as 'legacy behavior'"],
+  patchdesc: [
+    "each one fixing a bug introduced by the last",
+    "including one that made the boot sound louder",
+    "one that reverted the previous patch",
+    "and one for luck",
+    "one that quietly changes the licence text",
+    "a hotfix for the hotfix that hotfixed the hotfix",
+    "three cosmetic fixes and one regression",
+    "one that renames a menu nobody uses",
+    "the one everyone waited {N} months for, which changed a colour",
+    "a stability update that made {Wc} less stable",
+    "one that removes a feature and calls it a simplification",
+    "twelve bug fixes, of which {N} were bugs",
+    "a patch so small the release notes are an apology",
+    "one that finally fixes the thing from {Y}",
+    "an update that requires restarting everything twice",
+    "one that adds a warning about the previous warning",
+    "a security patch for a hole nobody has found yet",
+    "the patch that broke {thing} and shipped anyway"
+  ],
+  defaultdesc: [
+    "ships with everything disabled",
+    "assumes you know what you're doing (you do not)",
+    "greets you with a warning and a shrug",
+    "starts in the state you left it (chaos)",
+    "opens on the last screen, which was the wrong one",
+    "loads a tutorial you cannot skip and did not ask for",
+    "comes pre-configured for a {City} office",
+    "defaults to {adj}, whatever that means here",
+    "asks for permissions before it does anything",
+    "restores your settings from a version that no longer exists",
+    "begins with a dialog explaining the other dialog",
+    "ships with the good options behind three menus",
+    "starts muted, which is how you know it respects you",
+    "asks whether you want the {Y} layout or the {adj} one",
+    "opens at {N}% zoom on a screen it has never seen",
+    "requires one (1) acceptance of terms nobody read",
+    "boots into a state where the help file is the only working part",
+    "remembers your preference and then ignores it"
+  ],
+  maintainout: [
+    "defend as 'a feature'",
+    "apologize for annually",
+    "have stopped answering emails about",
+    "now describe as 'legacy behavior'",
+    "call 'working as intended' in a {adj} tone",
+    "explain away with a {Y} forum post",
+    "blame on {disaster}",
+    "describe as 'the {Founder} era'",
+    "point to in the documentation as a warning",
+    "say was removed in {Y} (it was not)",
+    "attribute to a 'known limitation'",
+    "handle with a checkbox that does nothing",
+    "reference only in the changelog, obliquely",
+    "call 'the reason we have a support page'",
+    "treat as a {adj} tradition at this point",
+    "answer with a link to another answer",
+    "call 'out of scope' since {Y}",
+    "quietly move to a different menu"
+  ],
   evidence1: ["a blurry photograph of a filing cabinet", "the same three numbers written on a napkin", "a fax from 1987", "a screenshot of a screenshot", "one (1) unexplained mango"],
   evidence2: ["the fact that nobody can prove it wrong", "an uncomfortable number of coincidences", "the moon (circumstantially)", "a receipt nobody remembers making", "the pigeons' known movements"],
   debunk: ["the theory ignores basic arithmetic and several forms of cheese", "no one involved has read the manual", "the napkin was a grocery list", "the numbers were typed with the caps lock on", "the whole thing hinges on a typo from {Y}"],

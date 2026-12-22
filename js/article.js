@@ -321,23 +321,37 @@ const Article = (function () {
     // through the same pools/fallbacks path fill() uses, numbers stay
     // numbers — a fact must never smuggle a raw brace into the article.
     const factResolver = makeResolver(facts, rng);
-    for (const fk of Object.keys(facts)) {
-      let v = facts[fk];
-      if (typeof v === "string" && v.indexOf("{") >= 0) {
-        for (let p = 0; p < 5; p++) {
-          const nv = v.replace(/\{(\w+)\}/g, (m, k) => {
-            if (k in facts) return String(facts[k]);
-            if (k === "N") return String(rng.int(2, 9999));
-            if (k === "N2") return String(rng.int(1, 999));
-            if (k === "N3") return String(rng.int(1, 12));
-            if (k === "N4") return String(rng.int(10, 500));
-            return factResolver(k);
-          });
-          if (nv === v) break;
-          v = nv;
+    const factKey = (m, k) => {
+      if (k in facts) return String(facts[k]);
+      if (k === "N") return String(rng.int(2, 9999));
+      if (k === "N2") return String(rng.int(1, 999));
+      if (k === "N3") return String(rng.int(1, 12));
+      if (k === "N4") return String(rng.int(10, 500));
+      // fill()-only built-ins: prose inside a POOL VALUE runs through this
+      // facts path, so it must reach the same defaults a template gets.
+      if (k === "W") return w;
+      if (k === "Wc") return titleCase(w);
+      if (k === "adj") return rng.pick(CORPUS.types[0].adj);
+      if (k === "thing" || k === "thing0") return rng.pick(CORPUS.types[0].things);
+      if (k === "pron") return pron;
+      return factResolver(k);
+    };
+    // resolving one fact can INSERT another fact (makeResolver caches into the
+    // same object we are iterating), so a single Object.keys() snapshot misses
+    // it and the new value is stored raw — that is how a {City} inside a pool
+    // entry leaked into the article. re-scan until stable instead.
+    // existing corpus is already stable on pass 1, so this costs no extra rng
+    // draws and changes no shipped article.
+    for (let pass = 0; pass < 8; pass++) {
+      let changed = false;
+      for (const fk of Object.keys(facts)) {
+        const v = facts[fk];
+        if (typeof v === "string" && v.indexOf("{") >= 0) {
+          const nv = v.replace(/\{(\w+)\}/g, factKey);
+          if (nv !== v) { facts[fk] = nv; changed = true; }
         }
-        facts[fk] = v;
       }
+      if (!changed) break;
     }
 
     const extra = { type, w, pron, facts };

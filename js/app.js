@@ -507,7 +507,7 @@
     }
     html += secHtml.join("");
     if (art.stub) {
-      html += `<div class="stubbox">{{stub}} — this article is a stub. You can help Wikish by expanding it. Nobody will.</div>`;
+      html += `<div class="stubbox">This article is a stub. You can help Wikish by expanding it. Nobody will.</div>`;
     }
     // page views: counted on this device, labeled honestly
     let viewcountHtml = "";

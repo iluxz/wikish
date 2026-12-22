@@ -76,6 +76,21 @@ const B = ["corporation", "incident", "engine", "syndicate", "protocol", "founda
 for (let i = 0; i < 46; i++) words.push(wrng.pick(A) + " " + wrng.pick(B));
 words.push("bread", "Bread", "BREAD", "fax machine", "the number 7", "jbo", "obj", "  spaced out  ");
 
+// the infobox assertions below must actually RUN, so the sample has to contain
+// a person and a corporation. with 17 types a 54-word sample missed both ~4% of
+// the time; with 31 types it was ~18%. search deterministically instead of
+// relying on luck — this makes the check stricter, never weaker.
+const ensureType = (id) => {
+  if (words.some((w) => Article.build(w).type === id)) return;
+  for (let i = 0; i < 20000; i++) {
+    const w = "sample" + id + i;
+    if (Article.build(w).type === id) { words.push(w); return; }
+  }
+  fail("sample coverage: could not find a " + id + " article");
+};
+ensureType("person");
+ensureType("corporation");
+
 const leaks = [];
 const anas = [];
 const san = [];
