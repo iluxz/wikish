@@ -2,6 +2,20 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.14",
+    date: "2026-12-22",
+    title: "the pool grows again",
+    items: [
+      "corpus 91.5 KB → 149.8 KB: article types 17 → 58 (+41), pool entries 705 → 757, template tokens 583 → 2,054 (35 per type) — the generator has 3.4× the skeleton it had yesterday",
+      "41 new types: podcast, museum, airport, restaurant, themepark, crypto, tvshow, font, bridge, lighthouse, hotel, supermarket, circus, clock, zoo, library, casino, spa, brewery, tattoo, drive-in, vending, laundromat, pawn shop, motel, barbershop, golf course, parking lot, observatory, water park, farmers market, haunted house, cruise, escape room, storage unit, tabloid, energy drink, photo booth, ski resort, karaoke, payphone",
+      "4 new sections — culture, architecture, schedule, menu — plus a shared {gripe} pool (ten types said \"and the queue that {gripe}\" without owning one) and patchdesc / defaultdesc / maintainout fattened 4 → 18 entries each, because four entries repeated visibly within a single article",
+      "bug fixed on the way: prose inside a POOL VALUE runs through the facts path, where fill()'s built-ins ({adj} / {thing} / {Wc} / {W} / {pron}) do not exist — so a pool entry containing \"{adj} door\" silently degraded to the generic fallback. pool prose can now reach them",
+      "second bug, same area: makeResolver caches into the very object the facts loop is iterating, so resolving one fact could INSERT another that never got expanded — that is how a {City} living inside a pool entry leaked raw into the article. facts now re-scan until stable, and existing corpus is already stable on pass 1, so no shipped article changed",
+      "app.js: stub boxes printed the literal text \"{{stub}}\" (JS only interpolates ${...}, and nothing preprocesses double braces) — they now read \"This article is a stub.\"",
+      "smoke: the person/corporation infobox check was luck-based — 4% failure at 17 types, 18% at 31 — so it now guarantees the sample actually contains both, making the assertion always run instead of sometimes vacuously passing",
+    ],
+  },
+  {
     v: "3.13",
     date: "2026-12-21",
     title: "the wiki feel",
