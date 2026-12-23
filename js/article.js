@@ -463,15 +463,17 @@ const Article = (function () {
       });
     }
 
-    // categories (always)
+    // categories (always) — each one is a link to its category page
     const cats = rng.sample(CORPUS.categories, rng.int(3, 5)).map((c) =>
       fill(c, w, rng, extra)
     );
+    const escAttr = (s) =>
+      String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     sections.push({
       title: "Categories",
       html: [
         '<p class="cats">' +
-          cats.map((c) => `<span class="cat">${c}</span>`).join("") +
+          cats.map((c) => `<a href="#" class="cat" data-cat="${escAttr(c)}">${c}</a>`).join("") +
           "</p>",
       ],
       isCategories: true,

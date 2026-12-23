@@ -2,6 +2,22 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.15",
+    date: "2026-12-23",
+    title: "the edit box finally speaks",
+    items: [
+      "edit markup: saved edits are now PARSED, not dumped — # / ## headings, == Section ==, **bold**, *italic*, `code`, ~~strike~~, - and 1. lists, [[article links]], > quotes and ---- rules all render for real (the old renderer escaped everything straight into <p> tags, so your == headings showed up as literal text — that is the bug this fixes)",
+      "new js/wikitext.js holds the parser: escape first, decorate after, so nothing you type can inject markup — wired into index.html and the smoke test",
+      "real diffs: history's diff links were decorative (the hint literally admitted it) — pick any revision and get a side-by-side comparison against the one before it, word-level LCS, green in / red out, with the vandalism showing up as it should",
+      "revision text bodies: HISTORY.revText() generates deterministic prose per revision (same base article, each revision applies its own seeded edits; vandal revisions replace whole lines with classics like \"no\" and \"bread is a slur\") — that is what the diff actually compares",
+      "category pages: the category chips at the bottom of every article are now links — click one for Category:Name, a seeded membership list with snippets and honest per-member view counts (special page, joins the footer nav)",
+      "Special:Contributions — every edit one user has made: your real device edits first (this device only, labeled), then ~9-16 seeded entries with summaries, deltas and vandalism tags; usernames keep their casing through Special:Contributions/SomeEditor, and every user page links here",
+      "sandbox: Special:Sandbox (or search \"sandbox\") opens a test page whose saves go to their OWN key — never counted as edits, never in recent changes, no achievement fired — with a markup cheat-sheet preloaded so you can learn the new syntax by vandalizing something that means nothing",
+      "recent-changes summaries hoisted to module scope so contributions draws from the same pools, and fmtAgo now understands days and years (it used to report 1,000-hour-old edits)",
+      "smoke: parser coverage (headings, bold, links, escaping), diff engine (determinism + change detection), revision text (determinism + vandal divergence), contributions and category membership (shape + determinism), plus wikitext.js added to the load/export/node --check lists",
+    ],
+  },
+  {
     v: "3.14",
     date: "2026-12-22",
     title: "the pool grows again",

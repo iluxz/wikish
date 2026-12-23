@@ -15,14 +15,43 @@ const SPECIAL = (function () {
     { id: "lonelypages", label: "LonelyPages", desc: "articles nobody links to" },
     { id: "whatlinkshere", label: "WhatLinksHere", desc: "backlinks for the current page" },
     { id: "random", label: "RandomPage", desc: "a coin flip with 8.5 billion sides" },
+    { id: "contributions", label: "Contributions", desc: "every edit one user has made" },
+    { id: "sandbox", label: "Sandbox", desc: "test edits that count for nothing" },
   ];
 
   function fmtAgo(m) {
     if (m < 1) return "just now";
     if (m < 60) return m + " min ago";
     const h = Math.floor(m / 60);
-    return h + " h ago";
+    if (h < 24) return h + " h ago";
+    const d = Math.floor(h / 24);
+    if (d < 365) return d + " d ago";
+    return Math.floor(d / 365) + " y ago";
   }
+
+  // shared edit-summary pools (recent changes + contributions both draw here)
+  const SUMS = [
+    "added bread (again)",
+    "reverted to last known good bread",
+    "fixed a typo (the typo WAS the content)",
+    "intro copyedit, mostly vibes",
+    "undid vandalism",
+    "cited the same magazine four times for one claim",
+    "removed the fan club section",
+    "bot edit: standardized bread capitalization",
+    "expanded the controversy section (it expanded itself)",
+    "replaced spaces with existential dread",
+    "removed personal fanfiction about the founder",
+    "fixed a link (it was broken, like us)",
+  ];
+  const VSUMS = [
+    "rvv rvv rvv",
+    "LOL",
+    "removed the boring parts (everything)",
+    "bread is a slur",
+    "THIS PAGE IS WRONG",
+    'replaced the intro with "no"',
+  ];
 
   // ---------- recent changes: your real local edits + deterministic site chaos ----------
   function recentChanges() {
@@ -31,28 +60,6 @@ const SPECIAL = (function () {
     const rng = PRNG.makeRng("rc:" + key);
     const USERS = (typeof HISTORY !== "undefined" && HISTORY.USERS) || ["BreadEnjoyer87"];
     const VANDALS = (typeof HISTORY !== "undefined" && HISTORY.VANDALS) || ["Xx_BreadBoy_xX"];
-    const SUMS = [
-      "added bread (again)",
-      "reverted to last known good bread",
-      "fixed a typo (the typo WAS the content)",
-      "intro copyedit, mostly vibes",
-      "undid vandalism",
-      "cited the same magazine four times for one claim",
-      "removed the fan club section",
-      "bot edit: standardized bread capitalization",
-      "expanded the controversy section (it expanded itself)",
-      "replaced spaces with existential dread",
-      "removed personal fanfiction about the founder",
-      "fixed a link (it was broken, like us)",
-    ];
-    const VSUMS = [
-      "rvv rvv rvv",
-      "LOL",
-      "removed the boring parts (everything)",
-      "bread is a slur",
-      "THIS PAGE IS WRONG",
-      'replaced the intro with "no"',
-    ];
     const out = [];
     const n = rng.int(12, 20);
     for (let i = 0; i < n; i++) {
@@ -178,5 +185,72 @@ const SPECIAL = (function () {
     return sample.length;
   }
 
-  return { PAGES, fmtAgo, recentChanges, wantedPages, lonelyPages, scanLinks, whatLinksHere };
+  // ---------- contributions: this device's real edits by that user,
+  // then a deterministic record of everything else they "did" ----------
+  function contributions(user) {
+    const name = String(user == null ? "" : user).trim() || "anonymous coward";
+    const rng = PRNG.makeRng("contrib:" + name.toLowerCase());
+    const out = [];
+    // real local edits (this device only, honestly labeled)
+    try {
+      if (typeof localStorage !== "undefined") {
+        const map = JSON.parse(localStorage.getItem("wikish-edits") || "{}");
+        for (const k of Object.keys(map)) {
+          if ((map[k].by || "") === name) {
+            out.push({
+              title: k,
+              user: name,
+              summary: "your local edit (this device only)",
+              delta: (map[k].text || "").length - 4000,
+              minor: false,
+              vandal: false,
+              local: true,
+              minsAgo: -1,
+              ts: map[k].ts || "",
+            });
+          }
+        }
+      }
+    } catch (e) {}
+    // the seeded record: same contributions for everyone, forever
+    const n = rng.int(9, 16);
+    const titles = rng.sample(candidates(), n);
+    for (const t of titles) {
+      const vandal = rng.chance(0.15);
+      out.push({
+        title: t,
+        user: name,
+        summary: vandal ? rng.pick(VSUMS) : rng.pick(SUMS),
+        delta: vandal ? -rng.int(400, 7000) : rng.int(-150, 3000),
+        minor: !vandal && rng.chance(0.35),
+        vandal,
+        local: false,
+        minsAgo: rng.int(4, 260000), // up to ~6 months
+      });
+    }
+    out.sort((x, y) => x.minsAgo - y.minsAgo);
+    return out;
+  }
+
+  // ---------- category members: a seeded sample of articles in a category ----------
+  function categoryMembers(cat) {
+    const key = String(cat == null ? "" : cat).trim().toLowerCase();
+    const rng = PRNG.makeRng("cat:" + key);
+    const pool = candidates();
+    const n = rng.int(8, 20);
+    return rng.sample(pool, n).map((t) => {
+      const a = Article.build(t);
+      const plain = a.lead.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+      const cut = plain.split(". ")[0];
+      const first = cut ? (cut.endsWith(".") ? cut : cut + ".") : plain;
+      return {
+        title: a.title,
+        word: a.word,
+        snippet: first.length > 180 ? first.slice(0, 177) + "…" : first,
+        pages: rng.int(1, 4200),
+      };
+    });
+  }
+
+  return { PAGES, fmtAgo, recentChanges, wantedPages, lonelyPages, scanLinks, whatLinksHere, contributions, categoryMembers };
 })();

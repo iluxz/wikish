@@ -1,11 +1,11 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "avatars.js", "achievements.js"]
+const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "avatars.js", "achievements.js", "wikitext.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
-eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.SPECIAL = SPECIAL; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG; globalThis.Avatars = Avatars; globalThis.ACH = ACH;");
+eval(src + "\n;globalThis.PRNG = PRNG; globalThis.CORPUS = CORPUS; globalThis.PRESETS = PRESETS; globalThis.PRESET_ALIASES = PRESET_ALIASES; globalThis.Article = Article; globalThis.GIFGEN = GIFGEN; globalThis.DOMAIN = DOMAIN; globalThis.HISTORY = HISTORY; globalThis.SPECIAL = SPECIAL; globalThis.UPDATES = UPDATES; globalThis.SONG = SONG; globalThis.Avatars = Avatars; globalThis.ACH = ACH; globalThis.WIKITEXT = WIKITEXT;");
 
 let failures = 0;
 const ok = (label) => console.log(label + ": OK");
@@ -517,7 +517,7 @@ appSrc.includes("wikish-pageviews") && idxSrc.includes('id="special-link"') && i
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "app.js"]) {
+for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "wikitext.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });
@@ -525,6 +525,132 @@ for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js"
     ? ok(`node --check ${f}`)
     : fail(`node --check ${f}`, (r.stderr || "").trim().split("\n")[0]);
 }
+
+// ============================================================ v3.15
+// --- edit markup parser (wikitext): headings, inline, links, escaping ---
+const wtH = WIKITEXT.parse("# Head");
+wtH.includes("<h2>Head</h2>") ? ok("wikitext: # heading -> h2") : fail("wikitext: # heading", wtH);
+const wtSec = WIKITEXT.parse("== Sec ==");
+wtSec.includes('<h2><span class="mw-headline">Sec</span></h2>')
+  ? ok("wikitext: == section == -> headline h2")
+  : fail("wikitext: == section ==", wtSec);
+const wtI = WIKITEXT.parse("some **bold** and *italic* and `code` and ~~nope~~");
+wtI.includes("<strong>bold</strong>") &&
+wtI.includes("<em>italic</em>") &&
+wtI.includes("<code>code</code>") &&
+wtI.includes("<del>nope</del>")
+  ? ok("wikitext: bold / italic / code / strike")
+  : fail("wikitext: inline markup", wtI);
+const wtL = WIKITEXT.parse("[[bread]] and [[fax machine|the fax]]");
+wtL.includes('href="?q=bread"') && wtL.includes('href="?q=fax%20machine"') && wtL.includes(">the fax</a>")
+  ? ok("wikitext: [[article]] and [[article|label]] links")
+  : fail("wikitext: wiki links", wtL);
+const wtList = WIKITEXT.parse("- one\n- two\n\n1. first\n2. second");
+wtList.includes("<ul>") && wtList.includes("<li>one</li>") && wtList.includes("<ol>") && wtList.includes("<li>first</li>")
+  ? ok("wikitext: bullet + ordered lists")
+  : fail("wikitext: lists", wtList);
+const wtX = WIKITEXT.parse("<script>alert(1)</script>");
+!wtX.includes("<script>") && wtX.includes("&lt;script&gt;")
+  ? ok("wikitext: user html escaped (no injection)")
+  : fail("wikitext: escaping", wtX);
+const wtR = WIKITEXT.parse("== History ==\n\nthe thing happened.");
+wtR.includes("mw-headline") && wtR.includes("<p>the thing happened.</p>")
+  ? ok("wikitext: articlePlain round-trip (section + paragraph)")
+  : fail("wikitext: round-trip", wtR);
+const wtQuote = WIKITEXT.parse("> quoted line");
+wtQuote.includes("<blockquote>") && wtQuote.includes("quoted line")
+  ? ok("wikitext: blockquote")
+  : fail("wikitext: blockquote", wtQuote);
+
+// --- diff engine: determinism, change detection, lossless segments ---
+const dSame = HISTORY.diff("a\nb\nc", "a\nb\nc");
+dSame.length === 3 && dSame.every((r) => r.kind === "same")
+  ? ok("diff: identical texts -> all same")
+  : fail("diff: identical", JSON.stringify(dSame));
+const dChg = HISTORY.diff("the cat sat", "the dog sat");
+dChg.some((r) => r.kind === "chg" || r.kind === "del" || r.kind === "ins")
+  ? ok("diff: change detected (" + dChg.length + " rows)")
+  : fail("diff: change not detected");
+JSON.stringify(HISTORY.diff("x\ny", "x\nz")) === JSON.stringify(HISTORY.diff("x\ny", "x\nz"))
+  ? ok("diff: deterministic")
+  : fail("diff: deterministic");
+const dMark = HISTORY.diff("alpha beta gamma", "alpha delta gamma").find((r) => r.kind === "chg");
+dMark &&
+dMark.old.map((s) => s.t).join("") === "alpha beta gamma" &&
+dMark.new.map((s) => s.t).join("") === "alpha delta gamma" &&
+dMark.old.some((s) => s.mark === "del") &&
+dMark.new.some((s) => s.mark === "ins")
+  ? ok("diff: word marks reassemble the original text")
+  : fail("diff: word marks", dMark ? JSON.stringify(dMark) : "no chg row");
+
+// --- revision text bodies: deterministic, vandal visibly differs ---
+const rt1 = HISTORY.revText("bread", 0, { vandal: false });
+const rt2 = HISTORY.revText("bread", 0, { vandal: false });
+rt1 === rt2 && rt1.split("\n").length >= 5
+  ? ok("revText: deterministic, " + rt1.split("\n").length + " lines")
+  : fail("revText: deterministic");
+const rtV = HISTORY.revText("bread", 0, { vandal: true });
+rtV !== rt1 ? ok("revText: vandal revision differs from benign") : fail("revText: vandal identical to benign");
+const rtOther = HISTORY.revText("jbo", 1, { vandal: false });
+rtOther !== HISTORY.revText("bread", 1, { vandal: false })
+  ? ok("revText: varies by article")
+  : fail("revText: article-independent");
+
+// --- contributions: shape, count, determinism (no localStorage in node) ---
+const cb1 = SPECIAL.contributions("BreadEnjoyer87");
+const cb2 = SPECIAL.contributions("BreadEnjoyer87");
+Array.isArray(cb1) &&
+cb1.length >= 9 &&
+cb1.every((r) => r.title && r.user && typeof r.delta === "number" && typeof r.minsAgo === "number") &&
+JSON.stringify(cb1) === JSON.stringify(cb2)
+  ? ok("contributions: " + cb1.length + " entries, deterministic")
+  : fail("contributions", "len=" + (cb1 && cb1.length));
+SPECIAL.contributions("BreadEnjoyer87").length !== SPECIAL.contributions("NeutralityPolice").length ||
+JSON.stringify(SPECIAL.contributions("BreadEnjoyer87")) !== JSON.stringify(SPECIAL.contributions("NeutralityPolice"))
+  ? ok("contributions: varies by user")
+  : fail("contributions: user-independent");
+
+// --- category members: shape + determinism ---
+const cm1 = SPECIAL.categoryMembers("bread-related corporate era");
+const cm2 = SPECIAL.categoryMembers("bread-related corporate era");
+Array.isArray(cm1) &&
+cm1.length >= 8 &&
+cm1.length <= 20 &&
+cm1.every((m) => m.title && m.word && typeof m.snippet === "string" && m.snippet.length > 0) &&
+JSON.stringify(cm1) === JSON.stringify(cm2)
+  ? ok("category members: " + cm1.length + " seeded articles, deterministic")
+  : fail("category members", "len=" + (cm1 && cm1.length));
+cm1.every((m) => m.snippet.indexOf("<") < 0)
+  ? ok("category snippets: html stripped")
+  : fail("category snippets: html leaked");
+
+// --- new special pages registered ---
+SPECIAL.PAGES.some((p) => p.id === "contributions") && SPECIAL.PAGES.some((p) => p.id === "sandbox")
+  ? ok("special pages: contributions + sandbox registered (" + SPECIAL.PAGES.length + " total)")
+  : fail("special pages: new entries missing");
+
+// --- article categories are links now ---
+const artSrc = fs.readFileSync(path.join(__dirname, "..", "js", "article.js"), "utf8");
+artSrc.includes('class="cat" data-cat=') && !artSrc.includes('<span class="cat">')
+  ? ok("categories: chips are links with data-cat")
+  : fail("categories: link markup");
+
+// --- app wiring: parser used, diff panel present, sandbox key separate ---
+appSrc.includes("WIKITEXT.parse(ed.text)") && idxSrc.includes('js/wikitext.js')
+  ? ok("edit markup wiring: parser on local edits + script tag")
+  : fail("edit markup wiring");
+appSrc.includes("hist-diff") && appSrc.includes("showDiff") && appSrc.includes("HISTORY.revText")
+  ? ok("history diff wiring: table links + panel + revision text")
+  : fail("history diff wiring");
+appSrc.includes("SANDBOX_KEY") && appSrc.includes("wikish-sandbox") && appSrc.includes('localStorage.removeItem(SANDBOX_KEY)')
+  ? ok("sandbox wiring: own key + clear + special route")
+  : fail("sandbox wiring");
+appSrc.includes('page.split("/")') && appSrc.includes('showSpecial("contributions/" + name)')
+  ? ok("contributions wiring: slash arg + user page link")
+  : fail("contributions wiring");
+appSrc.includes("showCategory") && appSrc.includes('.cat[data-cat]')
+  ? ok("category wiring: click handler on article chips")
+  : fail("category wiring");
 
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;

@@ -537,19 +537,32 @@
     else url.searchParams.delete("rev");
     history.replaceState(null, "", url);
 
-    // local edits win: your words replace the generated ones on this device
-    const ed = getEdit(word);
-    if (ed) {
-      const paras = ed.text
-        .split(/\n{2,}/)
-        .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
-        .join("");
+    // sandbox: a test page whose edits never count as edits
+    if (isSandboxWord(word)) {
+      const sb = loadSandbox();
       $("#content").innerHTML =
-        `<div class="mstab">You are viewing YOUR local edit of this article. It exists only on this device, forever.</div>` +
-        paras +
-        viewcountHtml +
-        `<p class="editnote">This page was last edited by ${escapeHtml(ed.by)} at ${escapeHtml(ed.ts)}. Revert from the edit tab.</p>`;
+        `<div class="mstab sandbox-banner">🧪 <b>Sandbox</b> — test edits live here. they do not count as edits, do not appear in recent changes, and do not touch statistics. vandalize responsibly.</div>` +
+        WIKITEXT.parse(sb && sb.text ? sb.text : SANDBOX_START) +
+        `<p class="editnote">nothing on this page has ever happened.</p>`;
+    } else {
+      // local edits win: your words replace the generated ones on this device
+      const ed = getEdit(word);
+      if (ed) {
+        $("#content").innerHTML =
+          `<div class="mstab">You are viewing YOUR local edit of this article. It exists only on this device, forever.</div>` +
+          WIKITEXT.parse(ed.text) +
+          viewcountHtml +
+          `<p class="editnote">This page was last edited by ${escapeHtml(ed.by)} at ${escapeHtml(ed.ts)}. Revert from the edit tab.</p>`;
+      }
     }
+
+    // categories are pages: click one to open its listing
+    document.querySelectorAll("#content .cat[data-cat]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        showCategory(a.dataset.cat);
+      });
+    });
 
     // click the pronunciation to hear it (browser TTS, user-initiated only)
     const pronEl = document.querySelector("#content .pron");
@@ -833,6 +846,7 @@
           (r.current
             ? '<span class="hist-latest">current</span>'
             : `<a href="?q=${encodeURIComponent(currentWord)}&rev=${i}">view as of</a>`) +
+          (i < revs.length - 1 ? ` <a href="#" class="hist-diff" data-rev="${r.id}">diff</a>` : "") +
           (r.vandal && reverted[r.id]
             ? ' <span class="hist-revert done">reverted</span>'
             : r.vandal
@@ -841,7 +855,7 @@
           `</td>` +
           `</tr>`;
       });
-      html += `</table><p class="edit-hint">diff and older-revision links are decorative, like everything else here. the revert button is not.</p>`;
+      html += `</table><p class="edit-hint">diff compares this revision with the one before it — green in, red out, word by word. the revert button is still not decorative.</p>`;
       const view = document.getElementById("history-view");
       view.innerHTML = html;
       view.querySelectorAll(".talk-user").forEach((a) => {
@@ -856,6 +870,67 @@
           doRevert(a.dataset.rev);
         });
       });
+      view.querySelectorAll("a.hist-diff").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          showDiff(a.dataset.rev);
+        });
+      });
+    }
+
+    // ---------- the diff panel: this revision vs the one before it ----------
+    function showDiff(id) {
+      const i = revs.findIndex((r) => r.id === id);
+      if (i < 0 || i >= revs.length - 1) return;
+      const newer = revs[i];
+      const older = revs[i + 1];
+      const rows = HISTORY.diff(
+        HISTORY.revText(currentWord, i + 1, older),
+        HISTORY.revText(currentWord, i, newer)
+      );
+
+      const esc = escapeHtml;
+      const segs = (arr) =>
+        (arr || [])
+          .map((s) => (s.mark === "del" ? `<del>${esc(s.t)}</del>` : s.mark === "ins" ? `<ins>${esc(s.t)}</ins>` : esc(s.t)))
+          .join("");
+      let body = "";
+      for (const row of rows) {
+        if (row.kind === "same") {
+          body += `<div class="dl">${esc(row.text)}</div><div class="dr">${esc(row.text)}</div>`;
+        } else if (row.kind === "del") {
+          body += `<div class="dl"><del>${esc(row.text)}</del></div><div class="dr"></div>`;
+        } else if (row.kind === "ins") {
+          body += `<div class="dl"></div><div class="dr"><ins>${esc(row.text)}</ins></div>`;
+        } else {
+          body += `<div class="dl">${segs(row.old)}</div><div class="dr">${segs(row.new)}</div>`;
+        }
+      }
+      const meta = (r, side) =>
+        `<div class="diff-meta ${side}"><b>${side === "old" ? "older" : "newer"}</b> ` +
+        `${esc(r.date)} · <a href="#" class="talk-user">${esc(r.user)}</a> · ${esc(r.summary)}` +
+        `${r.vandal ? ' <span class="hist-vandtag">(vandalism)</span>' : ""}</div>`;
+
+      const view = document.getElementById("history-view");
+      const prev = view.querySelector(".diffbox");
+      if (prev) prev.remove();
+      const box = document.createElement("div");
+      box.className = "diffbox";
+      box.innerHTML =
+        `<div class="diff-head"><span>difference: ${esc(older.date)} → ${esc(newer.date)}</span>` +
+        `<button class="diff-close" type="button">close</button></div>` +
+        `<div class="diff-cols">${meta(older, "old")}${meta(newer, "new")}</div>` +
+        `<div class="diff-body">${body}</div>` +
+        `<div class="diff-legend"><ins>added</ins> · <del>removed</del> · generated from this revision pair, word level</div>`;
+      view.insertBefore(box, view.firstChild);
+      box.querySelector(".diff-close").addEventListener("click", () => box.remove());
+      box.querySelectorAll(".talk-user").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          showUser(a.textContent.trim());
+        });
+      });
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     // revert = a NEW current revision, and the vandal always answers.
@@ -1548,6 +1623,51 @@
 
   // ---------- local edits (localStorage, your device, forever) ----------
   const EDIT_KEY = "wikish-edits";
+  // ---------- sandbox: a test page whose edits never count as edits ----------
+  // separate key on purpose — RecentChanges and stats read wikish-edits only,
+  // so sandbox writing is structurally invisible to them
+  const SANDBOX_KEY = "wikish-sandbox";
+  const SANDBOX_START = [
+    "# your sandbox",
+    "",
+    "this is your sandbox. edits here **do not count** — nothing is recorded as an edit, nothing appears in recent changes, statistics remain pure.",
+    "",
+    "## markup you can use",
+    "",
+    "# heading",
+    "## subheading",
+    "",
+    "**bold text**, *italic text*, `code`, ~~probably wrong~~",
+    "",
+    "- a list item",
+    "- another list item",
+    "",
+    "1. ordered",
+    "2. entries",
+    "",
+    "[[bread]] links to an article. == like this == also opens a section.",
+    "",
+    "> blockquotes are allowed. single line breaks survive too.",
+    "",
+    "----",
+    "",
+    "type anything. save it. clear it. it is yours and it means nothing.",
+  ].join("\n");
+  function loadSandbox() {
+    try {
+      return JSON.parse(localStorage.getItem(SANDBOX_KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+  function saveSandbox(text) {
+    try {
+      localStorage.setItem(SANDBOX_KEY, JSON.stringify({ text, ts: new Date().toLocaleString() }));
+    } catch (e) {}
+  }
+  function isSandboxWord(w) {
+    return normalizeWord(w) === "sandbox";
+  }
   function loadEdits() {
     try {
       return JSON.parse(localStorage.getItem(EDIT_KEY) || "{}");
@@ -1584,16 +1704,42 @@
       toast("nothing to edit. the void does not accept submissions.");
       return;
     }
+    const sandbox = isSandboxWord(currentWord);
     const ed = getEdit(currentWord);
+    const sb = loadSandbox();
     const art = Article.build(currentWord);
+    const initial = sandbox
+      ? sb && sb.text
+        ? sb.text
+        : SANDBOX_START
+      : ed
+        ? ed.text
+        : articlePlain(currentWord);
     $("#edit-view").innerHTML =
       `<h1>Edit: ${escapeHtml(art.title)}</h1>` +
-      `<p class="edit-hint">${ed ? "you have local edits on this page — below is YOUR version" : "editing generates nothing; your words replace the generated ones on THIS device only"}</p>` +
-      `<textarea id="edit-area">${escapeHtml(ed ? ed.text : articlePlain(currentWord))}</textarea>` +
+      `<p class="edit-hint">${
+        sandbox
+          ? "sandbox mode — saving here changes the sandbox only. it is never counted, logged, or remembered as an edit."
+          : ed
+            ? "you have local edits on this page — below is YOUR version"
+            : "editing generates nothing; your words replace the generated ones on THIS device only"
+      }</p>` +
+      `<p class="edit-syntax">markup: <code># heading</code> · <code>== section ==</code> · <code>**bold**</code> · <code>*italic*</code> · <code>\`code\`</code> · <code>~~strike~~</code> · <code>- list</code> · <code>1. ordered</code> · <code>[[article]]</code> · <code>&gt; quote</code> · <code>----</code></p>` +
+      `<textarea id="edit-area">${escapeHtml(initial)}</textarea>` +
       `<div class="edit-btns">` +
-      `<button id="edit-save">save locally</button>` +
-      `<button id="edit-revert" ${ed ? "" : "disabled"}>revert to generated</button>` +
-      `<span class="edit-meta">${ed ? "saved by " + escapeHtml(ed.by) + " · " + escapeHtml(ed.ts) : "no local edits yet"}</span>` +
+      `<button id="edit-save">${sandbox ? "save sandbox" : "save locally"}</button>` +
+      `<button id="edit-revert" ${
+        sandbox ? (sb ? "" : "disabled") : ed ? "" : "disabled"
+      }>${sandbox ? "clear sandbox" : "revert to generated"}</button>` +
+      `<span class="edit-meta">${
+        sandbox
+          ? sb
+            ? "last touched " + escapeHtml(sb.ts)
+            : "pristine — nothing written yet"
+          : ed
+            ? "saved by " + escapeHtml(ed.by) + " · " + escapeHtml(ed.ts)
+            : "no local edits yet"
+      }</span>` +
       `</div>`;
     hideViewsExcept("edit-view");
     setActiveTab("edit");
@@ -1604,6 +1750,14 @@
       const text = $("#edit-area").value;
       if (!text.trim()) {
         toast("empty edit. bold strategy, wrong direction.");
+        return;
+      }
+      if (sandbox) {
+        // deliberately NO bumpStat, NO achievement: sandbox is invisible
+        saveSandbox(text);
+        toast("sandbox saved. it counts for nothing, as intended.");
+        render(currentWord);
+        setActiveTab("article");
         return;
       }
       const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
@@ -1621,6 +1775,15 @@
       setActiveTab("article");
     });
     $("#edit-revert").addEventListener("click", () => {
+      if (sandbox) {
+        try {
+          localStorage.removeItem(SANDBOX_KEY);
+        } catch (e) {}
+        toast("sandbox cleared. a fresh start for fresh mistakes.");
+        render(currentWord);
+        setActiveTab("article");
+        return;
+      }
       const map = loadEdits();
       delete map[normalizeWord(currentWord)];
       saveEdits(map);
@@ -1698,11 +1861,19 @@
         .map((c) => `<li><a href="?q=${encodeURIComponent(c)}">${escapeHtml(c)}</a></li>`)
         .join("") +
       `</ul>` +
+      `<p class="user-actions"><a href="#" class="user-contribs-link">view all contributions →</a></p>` +
       (isSelf
         ? `<p class="edit-hint">your local edits live in this browser only. clearing site data sets you free (and deletes everything).</p>`
         : `<p class="edit-hint">this user page was generated on the spot, like everything else here.</p>`);
     $("#user-view").innerHTML = html;
     Avatars.paintAll($("#user-view"));
+    const contribLink = $("#user-view .user-contribs-link");
+    if (contribLink) {
+      contribLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        showSpecial("contributions/" + name);
+      });
+    }
     hideViewsExcept("user-view");
     kerfCheck();
     window.scrollTo(0, 0);
@@ -1779,9 +1950,23 @@
 
   // ---------- special pages: RecentChanges, WantedPages, LonelyPages, WhatLinksHere ----------
   function showSpecial(page, arg) {
-    page = String(page || "index").trim().toLowerCase().replace(/\s+/g, "");
+    page = String(page || "index").trim();
+    // Special:Contributions/SomeEditor — everything after the slash is the
+    // arg, extracted BEFORE lowercasing so usernames keep their casing
+    let slug = arg;
+    if (page.indexOf("/") >= 0) {
+      const parts = page.split("/");
+      page = parts[0];
+      if (parts[1]) slug = parts[1].trim();
+    }
+    page = page.toLowerCase().replace(/\s+/g, "");
     if (page === "random" || page === "randompage") {
       search(randomWord());
+      return;
+    }
+    if (page === "sandbox") {
+      // the sandbox is a real page with the edit tab — send it through search
+      search("sandbox");
       return;
     }
     if (page === "whatlinkshere" && !arg && !currentWord) {
@@ -1864,6 +2049,29 @@
         `<ul class="special-list">` +
         SPECIAL.PAGES.map((p) => `<li><a href="#" data-sp="${p.id}">${p.label}</a> — ${escapeHtml(p.desc)}</li>`).join("") +
         `</ul>`;
+    } else if (page === "contributions" || page === "contribs") {
+      const u0 = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+      const who = slug || (u0 ? u0.name : null) || HISTORY.USERS[0];
+      h1 = "Special:Contributions";
+      const rows = SPECIAL.contributions(who);
+      body =
+        `<p class="special-desc">every edit by <b>${escapeHtml(who)}</b> — real device edits first (if any), then the deterministic record. nobody can prove which is which.</p>` +
+        `<div class="rc-list">` +
+        rows
+          .map(
+            (r) =>
+              `<div class="rc-row${r.vandal ? " rc-vandal" : ""}${r.local ? " rc-local" : ""}">` +
+              `<span class="rc-time">${escapeHtml(r.local ? r.ts || "just now" : SPECIAL.fmtAgo(r.minsAgo))}</span> ` +
+              `<a href="?q=${encodeURIComponent(r.title)}">${escapeHtml(Article.titleCase(r.title))}</a> ` +
+              `<span class="rc-delta ${r.delta < 0 ? "rc-neg" : "rc-pos"}">${r.delta >= 0 ? "+" : ""}${r.delta.toLocaleString()}</span> ` +
+              `<span class="rc-sum">${escapeHtml(r.summary)}</span>` +
+              `${r.minor ? ' <span class="rc-minor">(minor)</span>' : ""}` +
+              `${r.vandal ? ' <span class="hist-vandtag">(vandalism)</span>' : ""}` +
+              `${r.local ? ' <span class="rc-localtag">(this device)</span>' : ""}</div>`
+          )
+          .join("") +
+        `</div>` +
+        `<p class="edit-hint">tip: type Special:Contributions/SomeEditor in the search box — the user pages link here too.</p>`;
     } else {
       body = `<p class="special-desc">this special page is so special it does not exist. impressive, really.</p>`;
     }
@@ -1882,6 +2090,39 @@
       a.addEventListener("click", (e) => {
         e.preventDefault();
         showUser(a.textContent.trim());
+      });
+    });
+  }
+
+  // ---------- category pages: click a category, get its members ----------
+  function showCategory(name) {
+    const view = document.getElementById("special-view");
+    const nav =
+      `<div class="special-nav"><span>special pages:</span> ` +
+      SPECIAL.PAGES.map((p) => `<a href="#" data-sp="${p.id}">${p.label}</a>`).join(" · ") +
+      `</div>`;
+    const members = SPECIAL.categoryMembers(name);
+    const body =
+      `<p class="special-desc">articles filed under <b>${escapeHtml(name)}</b> — a deterministic sample: the same members for everyone, forever. membership is decided by vibes and a seed.</p>` +
+      `<ul class="special-list cat-list">` +
+      members
+        .map(
+          (m) =>
+            `<li><a href="?q=${encodeURIComponent(m.word)}">${escapeHtml(m.title)}</a> ` +
+            `<span class="wl-count">${m.pages.toLocaleString()} page view${m.pages === 1 ? "" : "s"}</span>` +
+            `<br><span class="cat-snippet">${escapeHtml(m.snippet)}</span></li>`
+        )
+        .join("") +
+      `</ul>`;
+    const h1 = "Category:" + name;
+    view.innerHTML = `<h1>${escapeHtml(h1)}</h1>${body}${nav}`;
+    hideViewsExcept("special-view");
+    document.title = h1 + " - Wikish";
+    window.scrollTo(0, 0);
+    view.querySelectorAll("[data-sp]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        showSpecial(a.dataset.sp, currentWord);
       });
     });
   }
