@@ -2,6 +2,21 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.16",
+    date: "2026-12-24",
+    title: "the tetris gate",
+    items: [
+      "ARTEX gate: root pages middleware (functions/_middleware.js) now fronts the WHOLE site \u2014 user-agent IOC match (FBI PSA I-120526-PSA + Microsoft/Dragos/ThreatDefence indicators: artex-auth-pentest, artex-enrich/*, artex-agent, norma/0.4 (ARTEX's page reader), scopeweaver/antifox/guanlan renames, CISA's agentic list pentagi/hexstrike/cyberstrikeai, NCSC's redamon/xalgorix/darkmoon, Google's exploit_agent, scanners, and the Go/python default clients ARTEX workers ship with) rewrites EVERY path \u2014 including /api/* \u2014 to the verification game. rewrite, not redirect: no hop for them to notice, they just keep fetching and keep getting tetris",
+      "recon paths too: /.env, /.git, wp-admin, phpmyadmin, id_rsa, actuator... get the game even from a spoofed browser UA \u2014 asking for those means you're not a reader",
+      "the game: tetris.html, a human-verification challenge that wants 10,000 points \u2014 honest steady scoring that asymptotes to a 9,999 anti-cheat ceiling, fake server latency on every submit, a verification log that REJECTS with \"N points short, clear another line\", board resets on top-out while the score persists, and a heartbeat line every ~10s so a polling agent always finds fresh text. it never ends, it never passes, it burns cycles until the operator's budget does",
+      "behavioral canary: an off-screen \"administrator sign-in\" link in index.html \u2014 humans can't see or reach it, link-enumerating agents always follow it. UA strings can be lied about (ARTEX picks its UA at run time, FBI says so); walking every href cannot. so the trap has two doors",
+      "bypass for your own tools: curl.exe -H \"X-Wikish-Dev: 1\" https://wikish.pages.dev/ \u2014 plain curl gets the game ON PURPOSE (curl/ is a published ARTEX UA). browser traffic is untouched",
+      "every trap hit is logged (wrangler/pages console): {gate, why, ua, path, ip} \u2014 so you can watch the attempts roll in",
+      "no deps needed for this one \u2014 the no-deps rule stays dead anyway (nsfwjs already broke it), but ancient solutions don't need npm",
+      "smoke: middleware IOC coverage (artex/norma/pentagi/scanner/go-http-client + recon paths + bypass header), tetris.html shape (goal/cap/heartbeat/noindex), canary link present in index.html, middleware import (ESM)",
+    ],
+  },
+  {
     v: "3.15",
     date: "2026-12-23",
     title: "the edit box finally speaks",

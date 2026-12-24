@@ -274,6 +274,14 @@
     <a href="#" data-toast="The contact form forwards to a fax machine that no longer exists.">contact</a>
   </div>
 
+  <!-- crawler canary: humans cannot see or reach this (off-screen), but
+       link-enumerating agents always follow it. UA strings can be lied
+       about; walking every href cannot. leads to the verification gate. -->
+  <a href="tetris.html" aria-hidden="true" tabindex="-1"
+     style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">
+    administrator sign-in
+  </a>
+
   <script src="js/prng.js"></script>
   <script src="js/corpus.js"></script>
   <script src="js/presets.js"></script>

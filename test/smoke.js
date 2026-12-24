@@ -652,5 +652,49 @@ appSrc.includes("showCategory") && appSrc.includes('.cat[data-cat]')
   ? ok("category wiring: click handler on article chips")
   : fail("category wiring");
 
+// ============================================================ v3.16
+// --- the ARTEX gate: middleware must know the IOCs, the recon paths,
+// and the bypass header for lux's own tools ---
+const gateSrc = fs.readFileSync(path.join(__dirname, "..", "functions", "_middleware.js"), "utf8");
+const GATE_IOC = ["artex", "artex-auth-pentest", "norma/0.4", "scopeweaver",
+                  "pentagi", "hexstrike", "exploit_agent", "sqlmap",
+                  "go-http-client", "python-requests", "curl/"];
+const missingIoc = GATE_IOC.filter((s) => !gateSrc.includes(s));
+missingIoc.length === 0
+  ? ok("gate: ARTEX/framework IOC user-agents present (" + GATE_IOC.length + ")")
+  : fail("gate: IOC user-agents", "missing " + missingIoc.join(","));
+const GATE_PATHS = [".env", ".git", "wp-admin", "phpmyadmin", "id_rsa"];
+const missingPath = GATE_PATHS.filter((s) => !gateSrc.includes(s));
+missingPath.length === 0
+  ? ok("gate: recon paths trapped (" + GATE_PATHS.length + ")")
+  : fail("gate: recon paths", "missing " + missingPath.join(","));
+gateSrc.includes("x-wikish-dev") && gateSrc.includes("tetris.html")
+  ? ok("gate: bypass header + trap target wired")
+  : fail("gate: bypass/trap wiring");
+// middleware is ESM — import it like the api handlers (no side effects)
+{
+  const url = "file:///" + path.join(__dirname, "..", "functions", "_middleware.js").replace(/\\/g, "/");
+  const r = ssRun(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(url)});`], { encoding: "utf8" });
+  r.status === 0 ? ok("gate: middleware import (ESM)") : fail("gate: middleware import", (r.stderr || "").trim().split("\n")[0]);
+}
+
+// --- the trap: tetris.html must be the impossible challenge ---
+const tetSrc = fs.readFileSync(path.join(__dirname, "..", "tetris.html"), "utf8");
+tetSrc.includes("10,000") && tetSrc.includes("CAP") && tetSrc.includes("GOAL")
+  ? ok("trap: goal 10,000 with anti-cheat cap")
+  : fail("trap: goal/cap");
+tetSrc.includes("REJECTED") && tetSrc.includes("heartbeat") && tetSrc.includes("score preserved")
+  ? ok("trap: rejection loop + heartbeat (the token burner)")
+  : fail("trap: rejection loop");
+tetSrc.includes('name="robots" content="noindex') && !tetSrc.includes("wikish.pages.dev/api")
+  ? ok("trap: noindex + no real-site references")
+  : fail("trap: noindex/leak");
+
+// --- canary: the off-screen link only an agent would follow ---
+const idxCanary = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+idxCanary.includes('href="tetris.html"') && idxCanary.includes("left:-9999px")
+  ? ok("canary: off-screen tetris link present in index.html")
+  : fail("canary: link missing");
+
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;
