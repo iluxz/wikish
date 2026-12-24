@@ -61,7 +61,8 @@ export function onRequest(context) {
   if (req.headers.get(BYPASS)) return context.next();
 
   const ua = (req.headers.get("user-agent") || "").toLowerCase();
-  const path = decodeURIComponent(req.url.pathname).toLowerCase();
+  // request.url is a STRING in the Fetch API — parse it or .pathname is undefined
+  const path = decodeURIComponent(new URL(req.url).pathname).toLowerCase();
   const why = hit(UA_IOC, ua) || hit(PATH_IOC, path);
 
   if (!why) return context.next();
@@ -69,7 +70,7 @@ export function onRequest(context) {
   // log it (free tier: console shows up in wrangler/pages logs)
   console.log(JSON.stringify({
     gate: "tetris", why, ua: (req.headers.get("user-agent") || "").slice(0, 120),
-    path: req.url.pathname, ip: (req.headers.get("cf-connecting-ip") || ""),
+    path: new URL(req.url).pathname, ip: (req.headers.get("cf-connecting-ip") || ""),
   }));
 
   // rewrite to the trap on EVERY path: no redirect hop for them to notice,
