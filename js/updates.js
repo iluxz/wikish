@@ -2,6 +2,31 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.18",
+    date: "2026-12-24",
+    title: "anubis's little black book",
+    items: [
+      "the ARTEX gate now also carries anubis's bot policy: 180+ UA tokens lifted from TecharoHQ/anubis v1.29.1's data/bots + data/crawlers + data/clients (ai-catchall, ai-robots-txt, alibaba/huawei/tencent cloud crawlers, headless browsers, lightpanda/hyperbrowser, lyrenth, us-ai-scraper, xai-research, user-triggered fetchers like ChatGPT-User / Claude-User / Perplexity-User)",
+      "new traps on cloudflare pages: GPTBot, ClaudeBot, Bytespider, PerplexityBot, Amazonbot, Meta-ExternalAgent, HeadlessChrome, Scrapy, OpenAI, Cursor, Devin, Trae... all get the tetris game instead of wikish",
+      "search engines stay friendly: googlebot, bingbot, duckduckbot, applebot, yandexbot, baiduspider, petalbot, qwantbot, mojeekbot, kagi, archive.org get an allow-list pass on the UA check (Applebot-Extended, Apple's AI crawler, stays trapped \u2014 'applebot/' has the slash)",
+      "recon paths still trap everyone including search crawlers, and the X-Wikish-Dev bypass still wins for lux's own tools",
+      "smoke: anubis token coverage, allowlist ordering, UA_IOC duplicate check (182 unique tokens)",
+    ],
+  },
+  {
+    v: "3.17",
+    date: "2026-12-24",
+    title: "making sure you're not a bot",
+    items: [
+      "the anubis screen: first visit now opens with the \"Making sure you're not a bot!\" page \u2014 pensive anubis, running status line, pink progress bar, the \"Why am I seeing this?\" proof-of-work explanation, and the Techaro footer (mascot art by CELPHASE from TecharoHQ/anubis, MIT, credited in anubis/ATTRIBUTIONS.txt)",
+      "it actually computes something: js/botgate.js hashes a random challenge + nonce with real SHA-256 in a web worker (falling back to the main thread) until it finds 4 leading zero nibbles, reporting speed in kH/s while the bar fills \u2014 same difficulty the real anubis uses for its default challenge tier",
+      "pass is remembered in localStorage (wikish-botgate-pass) so later visits skip straight into the wiki; ?botcheck=1 forces the screen again for the vibe",
+      "it's a client-side homage, not a reverse proxy \u2014 works identically on wikish.pages.dev, github pages and githack since it's just js; the cloudflare middleware ARTEX gate stays as the server-side layer",
+      "nothing to break: if web crypto is missing the screen shows a beat and lets you through, and an error path shows the sad anubis instead of trapping you",
+      "smoke: botgate assets + wiring + worker source checks",
+    ],
+  },
+  {
     v: "3.16",
     date: "2026-12-24",
     title: "the tetris gate",

@@ -27,6 +27,14 @@ const BYPASS = "x-wikish-dev";
 // ThreatDefence IOCs (artex-enrich/*, norma/0.4), CISA 2026-11-30 agentic
 // frameworks, NCSC list, Google TIG (exploit_agent), plus classic scanners
 // and the default clients ARTEX's Go/python workers ship with.
+//
+// plus: Anubis's bot policy data (TecharoHQ/anubis v1.29.1 data/bots +
+// data/crawlers + data/clients: ai-catchall, ai-robots-txt, ai-search,
+// ai-training, alibaba/huawei/tencent cloud crawlers, headless browsers,
+// lightpanda/hyperbrowser, lyrenth, us-ai-scraper, xai, cloudflare kitesurf/
+// autorag workers, user-triggered AI fetchers). regexes converted to literal
+// lowercase tokens; legacy-browser weigh rules and 3-letter/generic tokens
+// dropped to avoid false positives.
 const UA_IOC = [
   // ARTEX + renamed builds
   "artex", "scopeweaver", "scope weaver", "antifox", "guanlan",
@@ -40,6 +48,52 @@ const UA_IOC = [
   // default clients of agentic workers (ARTEX is Go; workers are python)
   "go-http-client", "python-requests", "python-urllib", "aiohttp",
   "curl/", "wget",
+  // --- anubis: AI training / search / answer crawlers (data/bots/ai-*.yaml) ---
+  "addsearchbot", "agenttimes", "ai2bot", "aihitbot", "aiwebindex",
+  "amazon-kendra", "amazon-qbusiness", "amazonbot", "amazonbuyforme",
+  "amzn-searchbot", "andibot", "anomura", "anthropic-ai", "apifybot",
+  "apifywebsitecontentcrawler", "aranet-searchbot", "atlassian-bot", "awario",
+  "azureai-searchbot", "bedrockbot", "bigsur.ai", "bravebot", "brightbot",
+  "buddybot", "bytespider", "channel3bot", "chatglm-spider", "claude-web",
+  "claude-searchbot", "claudebot", "cloudflare-autorag", "cloudvertexbot",
+  "cohere-ai", "cohere-training-data-crawler", "cotoyogi", "cragcrawler",
+  "crawl4ai", "crawlspace", "datenbank crawler", "deepseekbot", "diffbot",
+  "duckassistbot", "echobot bot", "echoboxbot", "exabot", "factset_spyderbot",
+  "friendlycrawler", "geisthaus-pagefetcher", "gemini-deep-research",
+  "google-agent", "google-extended", "googleother", "google-gemini-cli",
+  "googleagent-mariner", "googleagent-urlcontext", "gptbot", "henkbot",
+  "iaskbot", "iaskspider", "iboubot", "icc-crawler", "imagesiftbot",
+  "imagespider", "img2dataset", "imgproxy", "isscyberriskcrawler",
+  "klaviyoaibot", "kunatocrawler", "laion-huggingface-processor",
+  "laiondownloader", "linerbot", "linguee bot", "linkupbot", "meta-externalagent",
+  "meta-externalfetcher", "meta-webindexer", "mycentralaiscraperbot", "nagetbot",
+  "netestate imprint crawler", "newsai", "notebooklm", "novaact",
+  "oai-searchbot", "omgili", "pangubot", "panscient", "perplexitybot", "phindbot",
+  "poggio-citations", "poseidon research crawler", "qualifiedbot",
+  "querit-searchbot", "queritbot", "quillbot", "sbintuitionsbot", "scrapy",
+  "semrushbot-ocob", "semrushbot-swa", "shapbot", "sidetrade indexer bot",
+  "tavilybot", "terra cotta", "terracotta", "thinkbot", "tiktokspider",
+  "timpibot", "tongyibot", "twinagent", "useai", "velenpublicwebcrawler",
+  "wardbot", "webzio-extended", "wpbot", "wrtnbot", "yandexadditional",
+  "yiyanbot", "youbot", "zanistabot", "spider",
+  // --- anubis: user-triggered AI fetchers (data/clients) ---
+  "chatgpt-user", "chatgpt agent", "claude-user", "claude-code", "kimi-user",
+  "manus-user", "mistralai-user", "perplexity-user", "shap-user", "amzn-user",
+  "openai", "cursor", "devin", "trae", "mozilla-tabstack",
+  // --- anubis: headless / pathological / cloud crawlers (data/bots) ---
+  "headlesschrome", "headlesschromium", "hyperbrowser", "lightpanda",
+  "custom-asynchttpclient", "lyrenth", "us-artificial-intelligence/scraper",
+  "facebookexternalhit", "facebookbot", "applebot-extended",
+  "openai-searchbot", "google-firebase", "xai-research",
+];
+
+// real search-engine crawlers we'd rather stay friendly with (allow-list wins
+// over the ai/anubis token list, not over recon paths). "applebot/" has the
+// slash so Applebot-Extended (Apple's AI training crawler) stays trapped.
+const ALLOW_CRAWLERS = [
+  "googlebot/", "bingbot/", "duckduckbot/", "applebot/", "yandexbot/",
+  "baiduspider", "petalbot", "qwantbot", "mojeekbot", "marginalia",
+  "arquivo.pt", "archive.org_bot", "ia_archiver", "kagibot",
 ];
 
 // recon paths — even a clean browser UA asking for these is not a reader.
@@ -63,7 +117,8 @@ export function onRequest(context) {
   const ua = (req.headers.get("user-agent") || "").toLowerCase();
   // request.url is a STRING in the Fetch API — parse it or .pathname is undefined
   const path = decodeURIComponent(new URL(req.url).pathname).toLowerCase();
-  const why = hit(UA_IOC, ua) || hit(PATH_IOC, path);
+  // search engines get a pass on the UA list (recon paths still trap them)
+  const why = (hit(ALLOW_CRAWLERS, ua) ? null : hit(UA_IOC, ua)) || hit(PATH_IOC, path);
 
   if (!why) return context.next();
 

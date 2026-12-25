@@ -671,6 +671,25 @@ missingPath.length === 0
 gateSrc.includes("x-wikish-dev") && gateSrc.includes("tetris.html")
   ? ok("gate: bypass header + trap target wired")
   : fail("gate: bypass/trap wiring");
+// --- v3.18: anubis bot-policy UA tokens folded into the middleware ---
+const ANUBIS_IOC = ["gptbot", "claudebot", "bytespider", "headlesschrome",
+                    "perplexitybot", "meta-externalagent", "applebot-extended",
+                    "amazonbot", "lightpanda", "xai-research", "chatgpt-user"];
+const missingAnubis = ANUBIS_IOC.filter((s) => !gateSrc.includes('"' + s + '"'));
+missingAnubis.length === 0
+  ? ok("gate: anubis policy UA tokens present (" + ANUBIS_IOC.length + ")")
+  : fail("gate: anubis UA tokens", "missing " + missingAnubis.join(","));
+gateSrc.includes('"googlebot/"') && gateSrc.includes('"bingbot/"') &&
+gateSrc.includes('"applebot/"') && gateSrc.includes("ALLOW_CRAWLERS") &&
+gateSrc.includes("hit(ALLOW_CRAWLERS, ua) ? null : hit(UA_IOC, ua)")
+  ? ok("gate: search-engine allowlist checked before the UA trap")
+  : fail("gate: search-engine allowlist");
+const iocBlock = gateSrc.match(/const UA_IOC = \[([\s\S]*?)\];/);
+const iocTokens = iocBlock ? (iocBlock[1].match(/"[^"]+"/g) || []) : [];
+const uaDupe = iocTokens.filter((t, i) => iocTokens.indexOf(t) !== i);
+uaDupe.length === 0 && iocTokens.length >= 150
+  ? ok("gate: UA_IOC has no duplicates (" + iocTokens.length + " tokens)")
+  : fail("gate: UA_IOC duplicates", uaDupe.slice(0, 5).join(","));
 // middleware is ESM — import it like the api handlers (no side effects)
 {
   const url = "file:///" + path.join(__dirname, "..", "functions", "_middleware.js").replace(/\\/g, "/");
@@ -695,6 +714,35 @@ const idxCanary = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf
 idxCanary.includes('href="tetris.html"') && idxCanary.includes("left:-9999px")
   ? ok("canary: off-screen tetris link present in index.html")
   : fail("canary: link missing");
+
+// --- the bot-gate: "Making sure you're not a bot!" screen, client-side ---
+const gateSrc2 = fs.readFileSync(path.join(__dirname, "..", "js", "botgate.js"), "utf8");
+const gateCss = fs.readFileSync(path.join(__dirname, "..", "botgate.css"), "utf8");
+const gateIdx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const gateImgs = ["pensive.webp", "happy.webp", "reject.webp", "ATTRIBUTIONS.txt"].filter(
+  (f) => !fs.existsSync(path.join(__dirname, "..", "anubis", f)) || fs.statSync(path.join(__dirname, "..", "anubis", f)).size < 100
+);
+gateImgs.length === 0
+  ? ok("botgate: mascot assets present (pensive/happy/reject + attributions)")
+  : fail("botgate: mascot assets", "missing/empty " + gateImgs.join(","));
+gateIdx.includes('id="anubis-gate"') &&
+gateIdx.includes("Making sure you're not a bot!") &&
+gateIdx.includes('href="botgate.css"') &&
+gateIdx.includes('src="js/botgate.js"') &&
+gateIdx.includes("Why am I seeing this?")
+  ? ok("botgate: gate markup + css/js wiring in index.html")
+  : fail("botgate: index wiring");
+gateSrc2.includes("crypto.subtle.digest") &&
+gateSrc2.includes("wikish-botgate-pass") &&
+gateSrc2.includes("botcheck=1") &&
+gateSrc2.includes("new Worker") &&
+gateSrc2.includes("anubis/happy.webp") &&
+gateSrc2.includes("anubis/reject.webp")
+  ? ok("botgate: sha-256 pow worker + pass persistence + happy/reject mascots")
+  : fail("botgate: script checks");
+gateCss.includes("#anubis-gate[hidden]") && gateCss.includes("gate--out") && gateCss.includes(".gate__bar")
+  ? ok("botgate: overlay css (hidden state, fade-out, progress bar)")
+  : fail("botgate: css checks");
 
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;
