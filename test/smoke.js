@@ -733,8 +733,6 @@ gateIdx.includes("Why am I seeing this?")
   ? ok("botgate: gate markup + css/js wiring in index.html")
   : fail("botgate: index wiring");
 gateSrc2.includes("crypto.subtle.digest") &&
-gateSrc2.includes("wikish-botgate-pass") &&
-gateSrc2.includes("botcheck=1") &&
 gateSrc2.includes("new Worker") &&
 gateSrc2.includes("anubis/happy.webp") &&
 gateSrc2.includes("anubis/reject.webp")

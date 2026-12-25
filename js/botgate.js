@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  var PASS_KEY = "wikish-botgate-pass";
+  // no pass is stored: the gate runs on every load, every refresh.
   var DIFFICULTY = 4;
   var REJECT_IMG = "anubis/reject.webp";
   var HAPPY_IMG = "anubis/happy.webp";
@@ -30,14 +30,6 @@
   var likelihood = Math.pow(16, -DIFFICULTY);
 
   function pass() {
-    try { localStorage.setItem(PASS_KEY, String(Date.now())); } catch (e) {}
-    try {
-      if (/[?&]botcheck=1/.test(location.search)) {
-        var u = new URL(location.href);
-        u.searchParams.delete("botcheck");
-        history.replaceState(null, "", u.pathname + u.search + u.hash);
-      }
-    } catch (e) {}
     gate.classList.add("gate--out");
     setTimeout(function () { gate.hidden = true; }, 380);
   }

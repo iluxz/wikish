@@ -2,6 +2,16 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.19",
+    date: "2026-12-24",
+    title: "no free passes",
+    items: [
+      "the anubis screen now runs on every load, every refresh \u2014 no localStorage pass is stored, so a bot (or a human) can't just keep the token and skip it",
+      "the ?botcheck=1 force flag is gone with it; the screen is always the screen",
+      "smoke: dropped the pass-persistence checks accordingly",
+    ],
+  },
+  {
     v: "3.18",
     date: "2026-12-24",
     title: "anubis's little black book",

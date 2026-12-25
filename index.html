@@ -39,18 +39,6 @@
       </footer>
     </main>
   </div>
-  <script>
-    // skip the gate if already passed (or ?botcheck=1 forces it)
-    (function () {
-      var gate = document.getElementById("anubis-gate");
-      if (!gate) return;
-      try {
-        var forced = /[?&]botcheck=1/.test(location.search);
-        if (!forced && localStorage.getItem("wikish-botgate-pass")) gate.hidden = true;
-      } catch (e) {}
-    })();
-  </script>
-
   <!-- kerfuffle trip filters: liquid page warp (feTurbulence breathes on its own via SMIL) -->
   <svg class="no-garble" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <filter id="kerf-warp" x="-20%" y="-20%" width="140%" height="140%">
