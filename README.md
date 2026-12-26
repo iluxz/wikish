@@ -1,6 +1,7 @@
 # wikish
 
-the free encyclopedia anyone can edit
+the free encyclopedia anyone can edit (nobody should)
+its a fake wikipedia-ish page generator with fake info written by corpus.js served to article.js to make into a coherent sentence
 
 ## run it
 
