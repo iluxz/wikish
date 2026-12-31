@@ -2,6 +2,18 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.20",
+    date: "2026-12-30",
+    title: "not wikipedia anymore",
+    items: [
+      "three-pass ui overhaul: css skin (warm paper, wikish-green brand instead of wiki-blue, serif reading text + sans ui chrome, pill controls, restyled infobox/tabs/wiki furniture, full dark-mode remap), layout pass (article grid, sticky rails, reading rhythm, responsive collapse), then the full restyle",
+      "vendored fonts: Inter + Source Serif 4 as woff2 in media/fonts/ \u2014 no CDN, no bundler, no npm, so the site still loads completely on github pages, githack and cloudflare pages. the old 'zero dependencies' rule is now 'vendored deps only'",
+      "three-column article: sticky contents rail on the left, text column in the middle, sticky facts rail on the right; contents collapses with :has() on sandbox/local-edit pages and turns into a horizontal strip at narrow widths",
+      "editorial detailing: WIKISH ARTICLE kicker, numbered sections (01, 02...), green rule across the masthead, centered secondary pages, landing hero with its own underline",
+      "smoke: ALL OK \u2014 generator untouched; css braces balanced; both fonts verified loaded in-browser; only the expected local /api/health 404s",
+    ],
+  },
+  {
     v: "3.19",
     date: "2026-12-24",
     title: "no free passes",

@@ -486,8 +486,9 @@
         secHtml.push(`<div class="section" id="${id}"><h2><span class="mw-headline">${escapeHtml(s.title)}</span></h2>${s.html.join("")}</div>`);
       }
     });
-    // build toc as a string first — #toc only exists once #content is set
-    html += `<div id="toc"><div class="toc-title">Contents</div><ol>${tocItems.join("")}</ol></div>`;
+    // toc lives in the left rail (v6 layout) — keeps the #toc id for styles/anchors
+    const tocRail = document.getElementById("toc-rail");
+    if (tocRail) tocRail.innerHTML = `<div id="toc"><div class="toc-title">Contents</div><ol>${tocItems.join("")}</ol></div>`;
     // song player: the article makes its own beats (click = user-initiated audio)
     // presets keep their real-info dignity — no surprise soundtracks
     if (art.type === "song" && !art.isPreset) {
@@ -540,6 +541,7 @@
     // sandbox: a test page whose edits never count as edits
     if (isSandboxWord(word)) {
       const sb = loadSandbox();
+      if (tocRail) tocRail.innerHTML = ""; // raw wikitext page: no generated contents
       $("#content").innerHTML =
         `<div class="mstab sandbox-banner">🧪 <b>Sandbox</b> — test edits live here. they do not count as edits, do not appear in recent changes, and do not touch statistics. vandalize responsibly.</div>` +
         WIKITEXT.parse(sb && sb.text ? sb.text : SANDBOX_START) +
@@ -548,6 +550,7 @@
       // local edits win: your words replace the generated ones on this device
       const ed = getEdit(word);
       if (ed) {
+        if (tocRail) tocRail.innerHTML = ""; // your local edit replaces the generated page
         $("#content").innerHTML =
           `<div class="mstab">You are viewing YOUR local edit of this article. It exists only on this device, forever.</div>` +
           WIKITEXT.parse(ed.text) +

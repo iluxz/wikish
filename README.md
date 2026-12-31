@@ -4,7 +4,7 @@ the free encyclopedia anyone can edit
 
 ## run it
 
-no build step, no dependencies, static files only:
+no build step, static files only. deps are **vendored into the repo** (like the fonts in `media/fonts/`) — no CDN, no bundler, no npm — so the site still loads completely on github pages, githack and cloudflare pages:
 
 ```sh
 python -m http.server 8090
@@ -24,7 +24,7 @@ asserts determinism, zero unfilled `{placeholders}`, a/an grammar, no junk value
 
 wikish runs on two hosts with one codebase:
 
-- **GitHub Pages** (default): pure static files, zero dependencies, zero servers. everything works, all data lives in localStorage. this is `iluxz.github.io/wikish`.
+- **GitHub Pages** (default): pure static files, vendored deps only, zero servers. everything works, all data lives in localStorage. this is `iluxz.github.io/wikish`.
 - **Cloudflare Pages** (backend mode): same files + `functions/` — real talk messages in KV, real global counters, cross-device login. free tier, no card, ever.
 
 the site probes `/api/health` on load. no backend answering = silent fallback to localStorage (zero regression — that's the whole design).
