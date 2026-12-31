@@ -2,6 +2,17 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.25",
+    date: "2026-12-31",
+    title: "edits stop eating the article",
+    items: [
+      "the edit prefill glued each heading to its paragraph with one newline, and the parser only recognized headings as whole blank-line blocks — so saving an edit rendered \"== History ==\" as literal text. headings (# and ==) are now always their own block, so the round trip renders real headings again",
+      "the prefill flattened everything through textContent: [[links]], **bold**, *italic*, code and strike all vanished on edit. articlePlain now serializes the generated HTML back into markup (links reconstructed from their ?q= hrefs), so what you edit is what the article actually had",
+      "edited/sandbox pages get the same numbered-section treatment as generated ones (01, 02...) — wikitext headings are direct #content children, so they now share the counter + typography via #content > h2",
+      "smoke: glued heading cases (== and #) + prefill serialization assertions",
+    ],
+  },
+  {
     v: "3.24",
     date: "2026-12-31",
     title: "the favicon stays home",

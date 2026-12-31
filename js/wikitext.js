@@ -28,15 +28,39 @@ const WIKITEXT = (function () {
       .replace(/`([^`\n]+)`/g, "<code>$1</code>");
   }
 
-  // whole-document parse: blocks split on blank lines, each block classified
+  // whole-document parse: blocks split on blank lines, EXCEPT heading lines
+  // which are always their own block. articlePlain prefills
+  // "== History ==\nparagraph" with a single newline, and the old
+  // blank-line-only split saw one two-line block, skipped the heading
+  // regex and rendered "== History ==" as literal text.
   function parse(text) {
     const src = String(text == null ? "" : text);
     if (!src.trim()) return "";
-    const blocks = src.split(/\n{2,}/);
+    const blocks = [];
+    let cur = [];
+    const flush = () => {
+      if (cur.length) blocks.push(cur);
+      cur = [];
+    };
+    for (const line of src.split("\n")) {
+      const isHeading =
+        /^(#{1,4})\s+\S/.test(line) || (/^==\s*\S/.test(line) && /==\s*$/.test(line));
+      if (isHeading) {
+        flush();
+        blocks.push([line]);
+        continue;
+      }
+      if (!line.trim()) {
+        flush();
+        continue;
+      }
+      cur.push(line);
+    }
+    flush();
+
     const out = [];
 
-    for (const raw of blocks) {
-      const lines = raw.split("\n");
+    for (const lines of blocks) {
       const single = lines.length === 1;
       const first = lines[0];
 

@@ -2849,3 +2849,34 @@ select.mini-input { padding-right: 26px; }
 @media (max-width: 560px) {
   .ban-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   v6.5 — edited pages parse to headings too
+   wikitext output is direct #content children (no .section wrapper),
+   so they need the same counter + rhythm as generated sections
+   ============================================================ */
+#content > h2 {
+  counter-increment: sec;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.4rem;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.3rem;
+  margin: 2.4rem 0 0.7rem;
+}
+#content > h2::before {
+  content: counter(sec, decimal-leading-zero);
+  font-family: var(--sans);
+  font-size: 0.6em;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--brand);
+  margin-right: 10px;
+  vertical-align: 0.22em;
+}
+[data-theme="dark"] #content > h2 { color: var(--ink); border-bottom-color: var(--line); }
+#content > p { margin: 0.55rem 0; }
+#content > ul, #content > ol { margin: 0.7rem 0; padding-left: 1.5rem; }
+#content > blockquote { margin: 0.8rem 0; }

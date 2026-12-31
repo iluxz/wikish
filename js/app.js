@@ -1992,14 +1992,37 @@
   }
 
   // the article as plain editable text (lead + == sections ==)
+  // serialize generated HTML back into editable markup: [[links]] and
+  // inline styling survive the edit round trip instead of being flattened
+  // to plain text by textContent
+  function htmlToWikitext(html) {
+    const div = document.createElement("div");
+    div.innerHTML = String(html == null ? "" : html);
+    div.querySelectorAll("a[href]").forEach((a) => {
+      const href = a.getAttribute("href") || "";
+      const m = /[?&]q=([^&#]*)/.exec(href);
+      const target = m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : a.textContent.trim();
+      const label = a.textContent.trim();
+      const serial = target === label ? "[[" + target + "]]" : "[[" + target + "|" + label + "]]";
+      a.replaceWith(document.createTextNode(serial));
+    });
+    div.querySelectorAll("strong,b").forEach((el) => el.replaceWith(document.createTextNode("**" + el.textContent + "**")));
+    div.querySelectorAll("em,i").forEach((el) => el.replaceWith(document.createTextNode("*" + el.textContent + "*")));
+    div.querySelectorAll("code").forEach((el) => el.replaceWith(document.createTextNode("`" + el.textContent + "`")));
+    div.querySelectorAll("del,s").forEach((el) => el.replaceWith(document.createTextNode("~~" + el.textContent + "~~")));
+    return div.textContent;
+  }
+
   function articlePlain(word) {
     const a = Article.build(word);
-    const parts = [a.lead];
+    const parts = [/<[a-z]/i.test(a.lead) ? htmlToWikitext(a.lead) : a.lead];
     for (const s of a.sections) {
       if (s.isCategories || !s.title) continue;
       const div = document.createElement("div");
       div.innerHTML = s.html.join(" ");
-      const ps = Array.from(div.querySelectorAll("p")).map((p) => p.textContent);
+      const ps = Array.from(div.querySelectorAll("p")).map((p) =>
+        /<[a-z]/i.test(p.innerHTML) ? htmlToWikitext(p.innerHTML) : p.textContent
+      );
       parts.push("== " + s.title + " ==\n" + ps.join("\n\n"));
     }
     return parts.join("\n\n");

@@ -561,6 +561,23 @@ const wtQuote = WIKITEXT.parse("> quoted line");
 wtQuote.includes("<blockquote>") && wtQuote.includes("quoted line")
   ? ok("wikitext: blockquote")
   : fail("wikitext: blockquote", wtQuote);
+// glued headings: articlePlain prefills "== H ==\npara" with ONE newline —
+// the old blank-line-only block split rendered that as literal text
+const wtGlue = WIKITEXT.parse("== History ==\nthe paragraph right under it");
+wtGlue.includes('mw-headline">History') &&
+wtGlue.includes("<p>the paragraph right under it</p>") &&
+!wtGlue.includes("== History ==")
+  ? ok("wikitext: glued == heading + para parses (not literal)")
+  : fail("wikitext glued heading", wtGlue);
+const wtGlueH = WIKITEXT.parse("# Head\npara text");
+wtGlueH.includes("<h2>Head</h2>") && wtGlueH.includes("<p>para text</p>")
+  ? ok("wikitext: glued # heading + para parses")
+  : fail("wikitext glued # heading", wtGlueH);
+appSrc.includes("htmlToWikitext") &&
+appSrc.includes("[?&]q=([^&#]*)") &&
+appSrc.includes("htmlToWikitext(p.innerHTML)")
+  ? ok("edit prefill: links + inline markup serialized back, not flattened")
+  : fail("edit prefill serialization");
 
 // --- diff engine: determinism, change detection, lossless segments ---
 const dSame = HISTORY.diff("a\nb\nc", "a\nb\nc");
