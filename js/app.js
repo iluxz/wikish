@@ -435,13 +435,6 @@
       </table>`;
     drawLogo($("#logo"), ib.logoSeed, ib.color, ib.letter, ib.word);
     drawPhoto($("#photo"), ib.logoSeed, ib.color, art.presetPhoto || art.type);
-    // tab icon = this article's logo, background removed (transparent mode)
-    try {
-      const fav = document.createElement("canvas");
-      fav.width = fav.height = 128;
-      drawLogo(fav, ib.logoSeed, ib.color, ib.letter, ib.word, true);
-      setFavicon(fav.toDataURL("image/png"));
-    } catch (e) {}
 
     // lead + sections
     let html = "";
@@ -1579,14 +1572,6 @@
     wireAdBox(result);
     wireWatch(result);
     updateWatchBtn();
-    // its own floating-emblem favicon, like an article's
-    try {
-      const dr = PRNG.makeRng(d);
-      const fav = document.createElement("canvas");
-      fav.width = fav.height = 128;
-      drawLogo(fav, dr.seed, dr.int(0, 359), d.charAt(0).toUpperCase(), d.split(".")[0], true);
-      setFavicon(fav.toDataURL("image/png"));
-    } catch (e) {}
     const url = new URL(location);
     url.searchParams.delete("q");
     url.searchParams.set("d", d);
@@ -1867,18 +1852,6 @@
       showTalk();
     });
     window.scrollTo(0, 0);
-  }
-
-  // ---------- dynamic favicon: the tab icon IS the article's infobox logo ----------
-  function setFavicon(href) {
-    let link = document.getElementById("favicon");
-    if (!link) {
-      link = document.createElement("link");
-      link.id = "favicon";
-      link.rel = "icon";
-      document.head.appendChild(link);
-    }
-    link.href = href;
   }
 
   // ---------- shared per-page furniture (articles + domains use these) ----------
@@ -2713,7 +2686,6 @@
       hideViewsExcept("landing-view");
       setActiveTab("article");
       currentWord = null;
-      setFavicon("favicon.png");
       const url = new URL(location);
       url.searchParams.delete("q");
       url.searchParams.delete("d");

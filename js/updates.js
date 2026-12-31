@@ -2,6 +2,17 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.24",
+    date: "2026-12-31",
+    title: "the favicon stays home",
+    items: [
+      "removed the dynamic favicon: the tab icon no longer morphs into each article's infobox logo (or a domain's floating emblem) — the green W sits in the tab strip for every page, forever",
+      "setFavicon() and both call sites deleted, the reset-on-landing call deleted, and the feature's claim removed from the About article's feature list",
+      "the topbar mark already IS the favicon (previous commit), so brand and tab icon are now permanently the same image",
+      "smoke: asserts setFavicon is gone",
+    ],
+  },
+  {
     v: "3.23",
     date: "2026-12-31",
     title: "bans don't log you out",

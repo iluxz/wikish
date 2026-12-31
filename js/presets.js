@@ -219,7 +219,7 @@ const PRESETS = {
         title: "Features",
         paras: [
           "Beyond articles: talk pages that argue using your article's own facts, a cursed domain lookup (whois where the registry lies), article of the day (date-seeded, same for everyone), local edits saved to your browser, user pages, a personality quiz, revision time travel (view older, sparser versions), sponsored ads that refuse to close, a cookie banner that keeps them anyway, and pronunciation you can click to hear spoken aloud.",
-          "Song articles generate their own beats — a Web Audio sequencer seeded by the word — and their lyrics can be read aloud by the browser. Every article gets its own favicon: the infobox logo, background removed, floating in your tab strip.",
+          "Song articles generate their own beats - a Web Audio sequencer seeded by the word - and their lyrics can be read aloud by the browser.",
         ],
       },
       {

@@ -873,6 +873,10 @@ idxSrc.includes('id="ban-screen"') && idxSrc.includes('id="ban-switch"') && idxS
 !appSrc.includes("enforceLocalBan") && idxSrc.includes('id="ban-rules-body"') && appSrc.includes("ban-rules-body")
   ? ok("ban screen: no auto-logout (session killer removed) + inline rules body")
   : fail("ban screen no-logout / inline rules");
+
+!appSrc.includes("setFavicon") && !appSrc.includes("setFavicon(")
+  ? ok("favicon: dynamic per-article favicon feature fully removed")
+  : fail("favicon removal", "setFavicon still referenced");
 authSrc2.includes("error: RULES.banMessage(ban), ban")
   ? ok("server auth: structured ban record on every lockout response")
   : fail("server auth structured ban");
