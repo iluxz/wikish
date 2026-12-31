@@ -855,5 +855,13 @@ beSrc.includes("non-json") && beSrc.includes('error: "no backend answering"')
   ? ok("backend client: admin api refuses non-json/html replies (no fake success)")
   : fail("backend client non-json guard");
 
+// gate failures must be VISIBLE: toast used to sit at z-index:100 under the
+// gate overlay (10010), so a refused submit looked like a dead button
+const gateCssSrc = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
+gateCssSrc.match(/#wikish-toast\s*\{[^}]*z-index:\s*10020/) &&
+appSrc.includes("setGateFine") && appSrc.includes("GATE_FINE_DEFAULT")
+  ? ok("gate UX: toast above the gate overlay + refusals written into the card")
+  : fail("gate UX visibility");
+
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;

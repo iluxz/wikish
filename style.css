@@ -2370,6 +2370,7 @@ span.hist-revert.done { color: var(--brand); font-family: var(--sans); font-size
   background: #1b1f1c; color: #f2f4f1; border-radius: 999px;
   font-family: var(--sans); font-size: 13.5px;
   box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+  z-index: 10020; /* above the login gate (10010) — gate failures must be visible */
 }
 [data-theme="dark"] #wikish-toast { background: #e7eae6; color: #14171a; }
 

@@ -2492,6 +2492,7 @@
                   ? r.error || "that account is banned."
                   : "beta purge: the old accounts are gone. create a fresh one — the names are open again."
               );
+              if (r.banned) setGateFine(r.error || "that account is banned.");
             }
           }
         });
@@ -2521,12 +2522,22 @@
       });
     }
     setGateMode("register");
+    // the toast also renders above the gate now (z-index), but failures
+    // get written into the card too — otherwise a refused submit looks
+    // exactly like a dead button
+    const GATE_FINE_DEFAULT = "names are unique here — nobody gets to be you.";
+    function setGateFine(msg) {
+      const el = gate && gate.querySelector(".gate-fine");
+      if (el) el.textContent = msg;
+    }
+
     function syncGate() {
       if (!gate) return;
       const user = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
       gate.classList.toggle("hidden", !!user);
       document.body.classList.toggle("gate-locked", !user);
       if (!user) {
+        setGateFine(GATE_FINE_DEFAULT);
         // polite focus: land on the name field, don't steal passwords we don't have
         setTimeout(() => {
           const el = document.getElementById("gate-username");
@@ -2555,6 +2566,7 @@
     if (gateForm) {
       gateForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        setGateFine(GATE_FINE_DEFAULT);
         const name = Auth.sanitizeName(document.getElementById("gate-username").value);
         if (!name) {
           toast("a name, please. the door is polite but it does have standards.");
@@ -2566,7 +2578,9 @@
         // full lockout: a banned name gets no session, local or cloud
         const lban = RULES.localBan(name);
         if (lban) {
-          toast(RULES.banMessage(lban));
+          const banMsg = RULES.banMessage(lban);
+          toast(banMsg);
+          setGateFine(banMsg);
           document.getElementById("gate-password").value = "";
           return;
         }
@@ -2575,6 +2589,7 @@
         const res = await Backend.account(gateMode, name, gatePw);
         if (res && res.ok === false) {
           toast(res.msg + (res.msg.indexOf("no account") >= 0 ? " switched you to sign up." : res.msg.indexOf("taken") >= 0 ? " switched you to log in." : ""));
+          setGateFine(res.msg || "the door said no.");
           setGateMode(res.msg.indexOf("no account") >= 0 ? "register" : "login");
           document.getElementById("gate-password").value = "";
           return;
