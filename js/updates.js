@@ -2,6 +2,18 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.23",
+    date: "2026-12-31",
+    title: "bans don't log you out",
+    items: [
+      "being banned is no longer a logout: the session stays alive (the account button keeps your name) and the ban screen IS the punishment — server and client still refuse every action, so a banned account becomes a spectator with a very clear reason on screen",
+      "the only logout left is the explicit \"use a different account\" button — the user's choice, not the system's",
+      "the ban screen's rules button was a raw unstyled browser button (wikish never actually had a .btn base class) — now it's a styled pill that opens the rules INLINE, because the login gate covers the rules view and a locked-out reader has to be able to read what they broke",
+      "removed the enforceLocalBan session-killer from every path (ai pre-ban, server 403, edit ban, boot purge, me() purge — the beta-purge for deleted accounts still logs out, that one's not a ban)",
+      "smoke: session-killer gone + inline rules body asserted",
+    ],
+  },
+  {
     v: "3.22",
     date: "2026-12-31",
     title: "the ban screen",

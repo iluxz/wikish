@@ -711,17 +711,10 @@
     return RULES.isAdminLocal(u.name);
   }
 
-  // a ban on the currently signed-in account kills the session on sight
-  function enforceLocalBan(name) {
-    const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
-    if (!u || String(u.name).toLowerCase() !== String(name).toLowerCase()) return false;
-    Auth.forget();
-    Auth.set(null);
-    if (window.WikishApp.renderAccountBtn) window.WikishApp.renderAccountBtn();
-    refreshByline();
-    if (window.WikishApp.syncGate) window.WikishApp.syncGate();
-    return true;
-  }
+  // bans do NOT log you out: the ban screen is the punishment. the session
+  // stays alive (account button keeps your name), actions get refused
+  // server-side + by client pre-checks. the only logout is the explicit
+  // "use a different account" button on the ban screen.
 
   function fmtBanWhen(rec) {
     if (!rec.exp) return "permanent";
@@ -770,7 +763,6 @@
     });
     const r = await Backend.adminPost({ action: "ban", name: clean, rule: rec.rule, reason: rec.reason, duration: duration || "permanent" });
     toast(r && r.error ? "local ban set — cloud said: " + r.error : "ban issued · " + RULES.banMessage(rec));
-    enforceLocalBan(clean);
     return true;
   }
 
@@ -926,6 +918,26 @@
           ? "permanent — this name is dead"
           : "see the reason above"
     );
+    // fill the inline rules (so a locked-out reader can see them without
+    // navigating anywhere the login gate would cover)
+    const list = document.getElementById("ban-rulelist");
+    if (list) {
+      list.innerHTML = (RULES.RULE_LIST || [])
+        .map((r) => "<li><strong>" + escapeHtml(r.title) + "</strong>" + escapeHtml(r.body) + "</li>")
+        .join("");
+    }
+    const ladder = document.getElementById("ban-ladder-mini");
+    if (ladder) {
+      ladder.innerHTML = Object.keys(RULES.DURATION_LABELS || {})
+        .map((k) => "<span>" + escapeHtml(RULES.DURATION_LABELS[k]) + "</span>")
+        .join("");
+    }
+    const rulesBtn = document.getElementById("ban-rules");
+    const rulesBody = document.getElementById("ban-rules-body");
+    if (rulesBtn && rulesBody) {
+      rulesBody.classList.add("hidden");
+      rulesBtn.textContent = "read the rules ↓";
+    }
     el.classList.remove("hidden");
   }
 
@@ -938,16 +950,28 @@
     const sw = document.getElementById("ban-switch");
     if (sw) {
       sw.addEventListener("click", () => {
+        // the ONE place a ban ends a session: an explicit choice by the user
         hideBanScreen();
+        if (typeof Auth !== "undefined" && Auth.currentUser && Auth.currentUser()) {
+          Auth.forget();
+          Auth.set(null);
+          if (window.WikishApp.renderAccountBtn) window.WikishApp.renderAccountBtn();
+          refreshByline();
+        }
+        if (window.WikishApp.syncGate) window.WikishApp.syncGate();
         const u = document.getElementById("gate-username");
         if (u) u.focus();
       });
     }
+    // rules open INLINE — the login gate would cover the rules view, and a
+    // banned/locked-out reader has to be able to read what they broke
     const rl = document.getElementById("ban-rules");
-    if (rl) {
+    const body = document.getElementById("ban-rules-body");
+    if (rl && body) {
       rl.addEventListener("click", () => {
-        hideBanScreen();
-        showRules();
+        body.classList.toggle("hidden");
+        const open = !body.classList.contains("hidden");
+        rl.textContent = open ? "hide the rules ↑" : "read the rules ↓";
       });
     }
   }
@@ -1743,7 +1767,7 @@
             exp: Date.now() + RULES.DURATIONS["3days"],
           });
           toast("the wikish ai banned that. " + RULES.banMessage(rec));
-          enforceLocalBan(u.name);
+          showBanScreen(rec);
           return;
         }
         post.disabled = true;
@@ -1754,9 +1778,9 @@
           return;
         }
         if (res && res.error === "banned") {
-          // the server-side ai got there first
+          // the server-side ai got there first — stay logged in, face the screen
           toast(res.msg || "the wikish ai banned that account.");
-          enforceLocalBan(u.name);
+          showBanScreen(res.ban || { name: u.name, reason: res.msg || "banned", by: "the void", exp: -1 });
           return;
         }
         // offline posts get queued locally; online the server queues its own copy
@@ -2083,7 +2107,7 @@
           exp: Date.now() + RULES.DURATIONS["3days"],
         });
         toast("the wikish ai rejected that edit. " + RULES.banMessage(rec));
-        if (u) enforceLocalBan(u.name);
+        showBanScreen(rec);
         return;
       }
       const map = loadEdits();
@@ -2531,21 +2555,20 @@
           if (r && r.ok === true && r.admin) adminState.server = true;
           if (r && r.ok === false) {
             const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+            if (u && r.banned) {
+              // a ban is not a logout: stay signed in as yourself and face
+              // the screen. every action is refused server-side anyway.
+              toast(r.error || "that account is banned.");
+              showBanScreen(r.ban || { name: u.name, reason: r.error || "banned", by: "the void", exp: -1 });
+              return;
+            }
             if (u) {
               Auth.forget();
               Auth.set(null);
               if (window.WikishApp.renderAccountBtn) window.WikishApp.renderAccountBtn();
               refreshByline();
               if (window.WikishApp.syncGate) window.WikishApp.syncGate();
-              toast(
-                r.banned
-                  ? r.error || "that account is banned."
-                  : "beta purge: the old accounts are gone. create a fresh one — the names are open again."
-              );
-              if (r.banned) {
-                setGateFine(r.error || "that account is banned.");
-                showBanScreen(r.ban || { name: u.name, reason: r.error || "banned", by: "the void", exp: -1 });
-              }
+              toast("beta purge: the old accounts are gone. create a fresh one — the names are open again.");
             }
           }
         });
@@ -2601,16 +2624,11 @@
     window.WikishApp.syncGate = syncGate;
     syncGate();
 
-    // full lockout on boot: a locally banned session dies on sight
+    // a ban on boot: stay logged in, face the screen (no logout)
     const bootU = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
     if (bootU) {
       const bb = RULES.localBan(bootU.name);
       if (bb) {
-        Auth.forget();
-        Auth.set(null);
-        if (window.WikishApp.renderAccountBtn) window.WikishApp.renderAccountBtn();
-        refreshByline();
-        syncGate();
         toast(RULES.banMessage(bb));
         showBanScreen(bb);
       }

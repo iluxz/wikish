@@ -870,6 +870,9 @@ idxSrc.includes('id="ban-screen"') && idxSrc.includes('id="ban-switch"') && idxS
 (appSrc.match(/showBanScreen\(/g) || []).length >= 4 && appSrc.includes("wireBanScreen") && appSrc.includes("hideBanScreen")
   ? ok("ban screen: wired into purge + gate-refusal + local-ban + boot paths")
   : fail("ban screen wiring", "calls: " + (appSrc.match(/showBanScreen\(/g) || []).length);
+!appSrc.includes("enforceLocalBan") && idxSrc.includes('id="ban-rules-body"') && appSrc.includes("ban-rules-body")
+  ? ok("ban screen: no auto-logout (session killer removed) + inline rules body")
+  : fail("ban screen no-logout / inline rules");
 authSrc2.includes("error: RULES.banMessage(ban), ban")
   ? ok("server auth: structured ban record on every lockout response")
   : fail("server auth structured ban");
