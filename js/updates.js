@@ -2,6 +2,19 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.22",
+    date: "2026-12-31",
+    title: "the ban screen",
+    items: [
+      "bans got a real page: a full-screen lockout card with the account, reason, rule, who issued it and when it lifts — instead of being silently logged out to the generic login gate",
+      "shown on every ban path: session purge (me() says banned), gate login refusal (server 403 or the local ban book), and boot-time purge of a live banned session",
+      "\"use a different account\" drops you on the login gate with the name field focused; \"read the rules\" opens the terms-of-service page",
+      "the server now sends the structured ban record (not just the message string) on every lockout response, so the screen renders real fields; falls back to \"see the reason above\" when only a message exists",
+      "z-order sits between the login gate (10010) and the toast (10020), so the explanation toast still pops above the card",
+      "smoke: ban-screen markup + wiring + structured-ban assertions",
+    ],
+  },
+  {
     v: "3.21",
     date: "2026-12-30",
     title: "terms of service (we have those now)",

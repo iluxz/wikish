@@ -2713,3 +2713,93 @@ select.mini-input { padding-right: 26px; }
   .admin-flag-row { flex-direction: column; align-items: flex-start; }
   .admin-flag-actions { justify-content: flex-start; }
 }
+
+/* ============================================================
+   v6.2 — the ban screen (full lockout gets a real page)
+   z-index10015: above the login gate (10010), under the toast (10020)
+   ============================================================ */
+#ban-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10015;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 7, 8, 0.92);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+.ban-card {
+  background: var(--surface);
+  border: 1px solid #5c2b28;
+  border-top: 4px solid var(--red);
+  border-radius: 16px;
+  max-width: 470px;
+  width: calc(100% - 40px);
+  padding: 28px 30px 26px;
+  text-align: center;
+  color: var(--ink);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7);
+}
+.ban-glyph { font-size: 40px; line-height: 1; }
+#ban-title {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 27px;
+  margin: 10px 0 2px;
+  text-transform: lowercase;
+  color: var(--ink);
+}
+.ban-name {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.ban-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  text-align: left;
+  margin-bottom: 14px;
+}
+.ban-grid > div {
+  background: var(--surface2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  min-width: 0;
+}
+.ban-lbl {
+  display: block;
+  font-family: var(--sans);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+#ban-reason, #ban-rule, #ban-by, #ban-until {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink);
+  word-break: break-word;
+}
+.ban-fine {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0 0 16px;
+}
+.ban-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.ban-actions .login-submit { margin: 0; }
+.ban-actions .btn { align-self: center; }
+@media (max-width: 560px) {
+  .ban-grid { grid-template-columns: 1fr; }
+}

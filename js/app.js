@@ -902,6 +902,56 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------- ban screen: full lockout gets a real page, not a silent logout ----------
+  function showBanScreen(rec) {
+    const el = document.getElementById("ban-screen");
+    if (!el || !rec) return;
+    const setText = (id, v) => {
+      const n = document.getElementById(id);
+      if (n) n.textContent = v;
+    };
+    setText("ban-name", rec.name || "this account");
+    setText("ban-reason", rec.reason || "terms of service violation");
+    const ruleDef = (RULES.RULE_LIST || []).find((r) => r.id === rec.rule);
+    setText(
+      "ban-rule",
+      ruleDef ? ruleDef.title : rec.rule === "manual" ? "manual ban (terms of service)" : rec.rule || "terms of service"
+    );
+    setText("ban-by", rec.by || "the void");
+    setText(
+      "ban-until",
+      rec.exp > 0
+        ? "until " + new Date(rec.exp).toISOString().slice(0, 10)
+        : rec.exp === 0
+          ? "permanent — this name is dead"
+          : "see the reason above"
+    );
+    el.classList.remove("hidden");
+  }
+
+  function hideBanScreen() {
+    const el = document.getElementById("ban-screen");
+    if (el) el.classList.add("hidden");
+  }
+
+  function wireBanScreen() {
+    const sw = document.getElementById("ban-switch");
+    if (sw) {
+      sw.addEventListener("click", () => {
+        hideBanScreen();
+        const u = document.getElementById("gate-username");
+        if (u) u.focus();
+      });
+    }
+    const rl = document.getElementById("ban-rules");
+    if (rl) {
+      rl.addEventListener("click", () => {
+        hideBanScreen();
+        showRules();
+      });
+    }
+  }
+
   function refreshEmergency() {
     const emerg = document.getElementById("emergency-btn");
     if (!emerg) return;
@@ -2492,7 +2542,10 @@
                   ? r.error || "that account is banned."
                   : "beta purge: the old accounts are gone. create a fresh one — the names are open again."
               );
-              if (r.banned) setGateFine(r.error || "that account is banned.");
+              if (r.banned) {
+                setGateFine(r.error || "that account is banned.");
+                showBanScreen(r.ban || { name: u.name, reason: r.error || "banned", by: "the void", exp: -1 });
+              }
             }
           }
         });
@@ -2559,6 +2612,7 @@
         refreshByline();
         syncGate();
         toast(RULES.banMessage(bb));
+        showBanScreen(bb);
       }
     }
 
@@ -2581,6 +2635,7 @@
           const banMsg = RULES.banMessage(lban);
           toast(banMsg);
           setGateFine(banMsg);
+          showBanScreen(lban);
           document.getElementById("gate-password").value = "";
           return;
         }
@@ -2590,6 +2645,7 @@
         if (res && res.ok === false) {
           toast(res.msg + (res.msg.indexOf("no account") >= 0 ? " switched you to sign up." : res.msg.indexOf("taken") >= 0 ? " switched you to log in." : ""));
           setGateFine(res.msg || "the door said no.");
+          if (res.banned) showBanScreen(res.ban || { name: name, reason: res.msg || "banned", by: "the void", exp: -1 });
           setGateMode(res.msg.indexOf("no account") >= 0 ? "register" : "login");
           document.getElementById("gate-password").value = "";
           return;
@@ -2816,6 +2872,7 @@
 
     // admin panel + kerfuffle mode
     wireAdmin();
+    wireBanScreen();
     kerfCheck();
 
     // emergency kerfuffle shutdown — public (no admin passcode) but only

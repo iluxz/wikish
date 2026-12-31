@@ -863,5 +863,19 @@ appSrc.includes("setGateFine") && appSrc.includes("GATE_FINE_DEFAULT")
   ? ok("gate UX: toast above the gate overlay + refusals written into the card")
   : fail("gate UX visibility");
 
+// --- the ban screen: full lockout gets a real page, not a silent logout ---
+idxSrc.includes('id="ban-screen"') && idxSrc.includes('id="ban-switch"') && idxSrc.includes('id="ban-rules"')
+  ? ok("ban screen: markup (card + both exits)")
+  : fail("ban screen markup");
+(appSrc.match(/showBanScreen\(/g) || []).length >= 4 && appSrc.includes("wireBanScreen") && appSrc.includes("hideBanScreen")
+  ? ok("ban screen: wired into purge + gate-refusal + local-ban + boot paths")
+  : fail("ban screen wiring", "calls: " + (appSrc.match(/showBanScreen\(/g) || []).length);
+authSrc2.includes("error: RULES.banMessage(ban), ban")
+  ? ok("server auth: structured ban record on every lockout response")
+  : fail("server auth structured ban");
+beSrc.includes("ban: j.ban")
+  ? ok("backend client: ban record passes through account()")
+  : fail("backend client ban passthrough");
+
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;

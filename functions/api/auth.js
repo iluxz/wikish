@@ -81,7 +81,7 @@ export async function onRequestPost({ request, env }) {
 
   // full lockout, first: banned names get nowhere near a session
   const ban = await getBan(env, name);
-  if (ban) return json({ ok: false, banned: true, error: RULES.banMessage(ban) }, 403);
+  if (ban) return json({ ok: false, banned: true, error: RULES.banMessage(ban), ban }, 403);
 
   if (body.action === "register") {
     if (existing) {
@@ -147,7 +147,7 @@ export async function onRequestGet({ request, env }) {
   // a ban issued mid-session kills the session here — the client reads
   // ok:false + banned:true and logs the account out on sight
   const ban = await getBan(env, sess.name);
-  if (ban) return json({ ok: false, banned: true, error: RULES.banMessage(ban) });
+  if (ban) return json({ ok: false, banned: true, error: RULES.banMessage(ban), ban });
   // admin flag (with seed bootstrap so existing owner accounts qualify)
   let admin = !!(await env.WIKISH_KV.get("admin:" + String(sess.name).toLowerCase()));
   if (!admin && RULES.ADMIN_SEED.some((s) => s.toLowerCase() === String(sess.name).toLowerCase())) {

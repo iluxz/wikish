@@ -146,7 +146,7 @@ const Backend = (function () {
         } catch (e) {}
         return { ok: true, since: j.since, token: j.token, created: !!j.created, admin: !!j.admin, banned: false };
       }
-      if (j.error) return { ok: false, msg: j.error, banned: !!j.banned };
+      if (j.error) return { ok: false, msg: j.error, banned: !!j.banned, ban: j.ban || null };
       return null;
     } catch (e) {
       return null;

@@ -302,6 +302,26 @@
 
   </div>
 
+  <!-- ban screen: full lockout gets a real page instead of a silent logout -->
+  <div id="ban-screen" class="hidden">
+    <div class="ban-card">
+      <div class="ban-glyph">🚫</div>
+      <h2 id="ban-title">account banned</h2>
+      <p class="ban-name" id="ban-name">—</p>
+      <div class="ban-grid">
+        <div><span class="ban-lbl">reason</span><span id="ban-reason">—</span></div>
+        <div><span class="ban-lbl">rule</span><span id="ban-rule">—</span></div>
+        <div><span class="ban-lbl">issued by</span><span id="ban-by">—</span></div>
+        <div><span class="ban-lbl">duration</span><span id="ban-until">—</span></div>
+      </div>
+      <p class="ban-fine">full lockout: no login, no comments, no edits, no profile pictures. timed bans lift themselves; permanent ones don't.</p>
+      <div class="ban-actions">
+        <button id="ban-switch" class="login-submit" type="button">use a different account</button>
+        <button id="ban-rules" class="btn" type="button">read the rules</button>
+      </div>
+    </div>
+  </div>
+
   <!-- login gate: polite popup, everything is locked until you sign in -->
   <div id="login-gate" class="hidden">
     <div class="gate-card">
