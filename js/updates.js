@@ -2,6 +2,17 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.26",
+    date: "2026-12-31",
+    title: "mentions know what they're talking about",
+    items: [
+      "role canon: the corpus pools ARE the roles — founders/directors/crackpots seed as person, companies/publishers/studios as corporation, cities as town — so clicking \"founded by Tecvamp\" and searching Tecvamp directly agree instead of rolling a random type (RIP \"Tecvamp (transit line)\" for anyone who'd been introduced)",
+      "seeded once from the corpus into localStorage at first build; presets are exempt (hand-written articles keep their identity) and the rng type-pick is still consumed, so every non-forced article stays byte-identical",
+      "inert without localStorage (node/smoke): determinism tests never see it, asserted explicitly",
+      "smoke: pool-role wiring + preset exemption order + node determinism",
+    ],
+  },
+  {
     v: "3.25",
     date: "2026-12-31",
     title: "edits stop eating the article",

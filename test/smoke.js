@@ -579,6 +579,21 @@ appSrc.includes("htmlToWikitext(p.innerHTML)")
   ? ok("edit prefill: links + inline markup serialized back, not flattened")
   : fail("edit prefill serialization");
 
+// --- role canon: pools become types, so mentions and searches agree ---
+const artCanonSrc = fs.readFileSync(path.join(__dirname, "..", "js", "article.js"), "utf8");
+artCanonSrc.includes('["founders", "person"]') &&
+artCanonSrc.includes('["companies", "corporation"]') &&
+artCanonSrc.includes('["cities", "town"]') &&
+artCanonSrc.includes("roleCanon") &&
+artCanonSrc.indexOf("const presetKey") < artCanonSrc.indexOf("rng.pick(CORPUS.types)")
+  ? ok("role canon: pools seed person/corp/town, presets exempt, rng pick still consumed")
+  : fail("role canon wiring");
+const canonDeterminism = JSON.stringify(Article.build("bread")) === JSON.stringify(Article.build("BREAD")) &&
+  JSON.stringify(Article.build("Tecvamp")) === JSON.stringify(Article.build("tecvaMP"));
+canonDeterminism
+  ? ok("role canon: determinism intact without a browser store (node)")
+  : fail("role canon determinism");
+
 // --- diff engine: determinism, change detection, lossless segments ---
 const dSame = HISTORY.diff("a\nb\nc", "a\nb\nc");
 dSame.length === 3 && dSame.every((r) => r.kind === "same")

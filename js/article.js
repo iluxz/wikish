@@ -238,10 +238,73 @@ const Article = (function () {
     transit: "Transit line",
   };
 
+  // ---- role canon: the pools ARE the roles. a founders-pool name is a
+  // person, a company-pool name is a corporation, a city is a town — so
+  // clicking "founded by Tecvamp" and searching Tecvamp directly agree.
+  // seeded once from the corpus into localStorage (inert in node, so the
+  // smoke test's determinism checks never see it).
+  const ROLE_SEEDS = [
+    ["founders", "person"],
+    ["directors", "person"],
+    ["crackpots", "person"],
+    ["companies", "corporation"],
+    ["publishers", "corporation"],
+    ["studios", "corporation"],
+    ["cities", "town"],
+  ];
+  let roleSeeded = false;
+  function seedRoles() {
+    if (roleSeeded) return;
+    roleSeeded = true;
+    try {
+      const store = JSON.parse(localStorage.getItem("wikish-roles") || "{}");
+      let changed = false;
+      for (const [pool, role] of ROLE_SEEDS) {
+        const list = CORPUS[pool];
+        if (!Array.isArray(list)) continue;
+        for (const n of list) {
+          const k = String(n).toLowerCase();
+          if (!store[k]) {
+            store[k] = role;
+            changed = true;
+          }
+        }
+      }
+      if (changed) localStorage.setItem("wikish-roles", JSON.stringify(store));
+    } catch (e) {
+      /* node / disabled storage: canon simply doesn't apply */
+    }
+  }
+  function roleCanon(w) {
+    try {
+      seedRoles();
+      const r = JSON.parse(localStorage.getItem("wikish-roles") || "{}")[w];
+      return r === "person" || r === "corporation" || r === "town" ? r : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function build(word) {
     const w = normalizeWord(word);
     const rng = PRNG.makeRng(w);
-    const type = rng.pick(CORPUS.types);
+    // preset lookup lives up here now (moved from below): presets keep
+    // their hand-written identity and are never re-typed by role canon
+    const presetKey =
+      typeof PRESETS !== "undefined" && PRESETS[w]
+        ? w
+        : typeof PRESETS !== "undefined" &&
+            typeof PRESET_ALIASES !== "undefined" &&
+            PRESET_ALIASES[w] &&
+            PRESETS[PRESET_ALIASES[w]]
+          ? PRESET_ALIASES[w]
+          : null;
+    const preset = presetKey ? PRESETS[presetKey] : null;
+    // the rng pick is ALWAYS consumed (stream stays byte-identical), the
+    // canon only decides which type object downstream facts draw from
+    const picked = rng.pick(CORPUS.types);
+    const canon = preset ? null : roleCanon(w);
+    const type = canon ? CORPUS.types.find((t) => t.id === canon) || picked : picked;
     const pron = fakePron(w, rng);
 
     // ---- facts registry: every entity value is picked ONCE, here, before any
@@ -356,18 +419,6 @@ const Article = (function () {
 
     const extra = { type, w, pron, facts };
     const sections = [];
-
-    // preset: hand-written real-information article (objbox, haydee, ...)
-    const presetKey =
-      typeof PRESETS !== "undefined" && PRESETS[w]
-        ? w
-        : typeof PRESETS !== "undefined" &&
-            typeof PRESET_ALIASES !== "undefined" &&
-            PRESET_ALIASES[w] &&
-            PRESETS[PRESET_ALIASES[w]]
-          ? PRESET_ALIASES[w]
-          : null;
-    const preset = presetKey ? PRESETS[presetKey] : null;
 
     let lead;
     if (preset) {
