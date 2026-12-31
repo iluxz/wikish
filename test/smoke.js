@@ -1,7 +1,7 @@
 // smoke test for wikish engine (node)
 const fs = require("fs");
 const path = require("path");
-const src = ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "avatars.js", "achievements.js", "wikitext.js"]
+const src = ["wikishrules.js", "prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "avatars.js", "achievements.js", "wikitext.js"]
   .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))
   .join("\n");
 // const inside eval stays in eval scope — export explicitly
@@ -366,7 +366,7 @@ for (const f of fnFiles) {
   });
   if (r.status !== 0) fnFail = f + ": " + (r.stderr || "").trim().split("\n")[0];
 }
-const EXPECTED_FNS = ["_middleware.js", "health.js", "talk.js", "stats.js", "auth.js", "avatar.js", "users.js"];
+const EXPECTED_FNS = ["_middleware.js", "health.js", "talk.js", "stats.js", "auth.js", "avatar.js", "users.js", "admin.js"];
 const allPresent = EXPECTED_FNS.every((f) => fnFiles.includes(f));
 allPresent && !fnFail
   ? ok("pages functions import (" + fnFiles.join(", ") + ")")
@@ -517,7 +517,7 @@ appSrc.includes("wikish-pageviews") && idxSrc.includes('id="special-link"') && i
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "wikitext.js", "app.js"]) {
+for (const f of ["wikishrules.js", "prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "wikitext.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });
@@ -741,6 +741,70 @@ gateSrc2.includes("anubis/reject.webp")
 gateCss.includes("#anubis-gate[hidden]") && gateCss.includes("gate--out") && gateCss.includes(".gate__bar")
   ? ok("botgate: overlay css (hidden state, fade-out, progress bar)")
   : fail("botgate: css checks");
+
+// --- wikish rules: tos page, ban ladder, ai moderation, account-gated admin ---
+const rulesSrc = fs.readFileSync(path.join(__dirname, "..", "js", "wikishrules.js"), "utf8");
+const authSrc2 = fs.readFileSync(path.join(__dirname, "..", "functions", "api", "auth.js"), "utf8");
+const talkSrc2 = fs.readFileSync(path.join(__dirname, "..", "functions", "api", "talk.js"), "utf8");
+const avatarSrc2 = fs.readFileSync(path.join(__dirname, "..", "functions", "api", "avatar.js"), "utf8");
+const adminFnSrc = fs.readFileSync(path.join(__dirname, "..", "functions", "api", "admin.js"), "utf8");
+
+typeof RULES !== "undefined" &&
+RULES.RULE_LIST.length === 3 &&
+Object.keys(RULES.DURATIONS).length === 4 &&
+RULES.DURATIONS.permanent === 0
+  ? ok("rules: tos (3 rules) + ban ladder (1d/3d/1w/permanent)")
+  : fail("rules: tos/ladder");
+
+RULES.ADMIN_SEED.length > 0 && RULES.ADMIN_SEED.every((s) => typeof s === "string" && s)
+  ? ok("rules: admin seed (" + RULES.ADMIN_SEED.length + " accounts)")
+  : fail("rules: admin seed");
+
+const aiCases = {
+  ban: RULES.score("you should kill yourself", "talk").level,
+  flag: RULES.score("what an idiot", "talk").level,
+  clean: RULES.score("what a lovely day for nonsense", "talk").level,
+  caps: RULES.score("THIS IS A COMPLETELY UNHINGED RANT ABOUT BREAD", "talk").level,
+  nsfw: RULES.score("go to pornhub.com for the good stuff", "talk").level,
+};
+aiCases.ban === "ban" && aiCases.flag === "flag" && aiCases.clean === "clean" && aiCases.caps === "flag" && aiCases.nsfw === "ban"
+  ? ok("wikish ai: ban / flag / clean / caps-spam / nsfw scoring")
+  : fail("wikish ai scoring", JSON.stringify(aiCases));
+
+// local ban store roundtrip (works without localStorage: read/write no-op in node)
+const bansBefore = RULES.localBans().length;
+RULES.addLocalBan({ name: "smoke-test-account", rule: "manual", reason: "smoke", by: "smoke", at: Date.now(), exp: Date.now() + 60000 });
+const banSeen = !!RULES.localBan("smoke-test-account");
+RULES.liftLocalBan("smoke-test-account");
+const banLifted = !RULES.localBan("smoke-test-account") && RULES.localBans().length === bansBefore;
+banSeen && banLifted ? ok("rules: local ban store (add / lookup / lift)") : fail("rules: local ban store", JSON.stringify({ banSeen, banLifted }));
+
+!appSrc.includes("please panic") && !appSrc.includes("wikish-admin-tries") && appSrc.includes("function showRules") && appSrc.includes("RULES.score") && appSrc.includes("adminState")
+  ? ok("admin: passphrase + tries counter gone, account gate + rules page + ai hooks present")
+  : fail("admin/app wiring");
+
+idxSrc.includes('js/wikishrules.js') && idxSrc.includes('id="rules-view"') && idxSrc.includes('id="rules-link"') && idxSrc.includes('id="admin-ban-form"')
+  ? ok("index: rules script + rules view + footer link + admin ban form")
+  : fail("index rules wiring");
+
+authSrc2.includes("ADMIN_SEED") && authSrc2.includes('ban:" +') && authSrc2.includes("banned: true")
+  ? ok("server auth: ban lockout + admin seed/flag in me()")
+  : fail("server auth ban/admin");
+talkSrc2.includes("RULES.score") && talkSrc2.includes('"flags"') && talkSrc2.includes("wikish ai")
+  ? ok("server talk: ai scoring + auto-ban + review queue")
+  : fail("server talk ai");
+avatarSrc2.includes('ban:" +') && avatarSrc2.includes("banned: true")
+  ? ok("server avatar: ban lockout")
+  : fail("server avatar ban");
+adminFnSrc.includes("onRequestGet") && adminFnSrc.includes("onRequestPost") && adminFnSrc.includes('action === "ban"') && adminFnSrc.includes('action === "grant"')
+  ? ok("server admin: ban/unban/resolve/grant/revoke endpoint")
+  : fail("server admin endpoint");
+beSrc.includes("adminGet") && beSrc.includes("adminPost") && beSrc.includes("status === 403")
+  ? ok("backend client: admin api + talk 403 handling")
+  : fail("backend client admin");
+rulesSrc.includes("ADMIN_SEED") && rulesSrc.includes("globalThis.RULES")
+  ? ok("wikishrules: shared client/worker module shape")
+  : fail("wikishrules shape");
 
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;

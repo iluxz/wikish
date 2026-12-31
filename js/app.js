@@ -10,7 +10,7 @@
 
   // every view in #page, and the one helper that hides all the others —
   // settings, login and the article all fight over the same space
-  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "users-view", "quiz-view", "talk-view", "edit-view", "user-view", "admin-view", "special-view"];
+  const VIEWS = ["landing-view", "article-view", "settings-view", "login-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "users-view", "quiz-view", "talk-view", "edit-view", "user-view", "admin-view", "special-view", "rules-view"];
   function hideViewsExcept(id) {
     VIEWS.forEach((v) => {
       const el = document.getElementById(v);
@@ -700,35 +700,146 @@
     }
   }
 
-  // admin: [passcode] typed into search opens the panel (passcode = "please panic")
+  // ---------- admin: the legal department ----------
+  // access is account-bound now: server flag (me().admin) or the local
+  // seed/grant store. the old passphrase path is gone for good.
+  const adminState = { server: false };
+
+  function adminAllowed(u) {
+    if (!u) return false;
+    if (adminState.server) return true;
+    return RULES.isAdminLocal(u.name);
+  }
+
+  // a ban on the currently signed-in account kills the session on sight
+  function enforceLocalBan(name) {
+    const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+    if (!u || String(u.name).toLowerCase() !== String(name).toLowerCase()) return false;
+    Auth.forget();
+    Auth.set(null);
+    if (window.WikishApp.renderAccountBtn) window.WikishApp.renderAccountBtn();
+    refreshByline();
+    if (window.WikishApp.syncGate) window.WikishApp.syncGate();
+    return true;
+  }
+
+  function fmtBanWhen(rec) {
+    if (!rec.exp) return "permanent";
+    const left = rec.exp - Date.now();
+    if (left <= 0) return "expired";
+    const days = Math.ceil(left / 86400000);
+    return new Date(rec.exp).toISOString().slice(0, 10) + " · " + (days <= 1 ? "<1d left" : days + "d left");
+  }
+
   function openAdmin(word) {
-    const pass = word.replace(/^admin:\s*/i, "").trim().toLowerCase();
-    let tries = 0;
-    try {
-      tries = parseInt(localStorage.getItem("wikish-admin-tries") || "0", 10);
-    } catch (e) {}
-    if (pass !== "please panic") {
-      try {
-        localStorage.setItem("wikish-admin-tries", String(tries + 1));
-      } catch (e) {}
-      const lines = [
-        "the void noticed that.",
-        "wrong. the void is disappointed.",
-        "that is not it, and the void already knew it would not be.",
-        "attempt " + (tries + 1) + " logged. the void keeps receipts.",
-        "still wrong. the passcode is not \"password\", shockingly.",
-      ];
-      toast(lines[Math.min(tries, lines.length - 1)]);
-      $("#search-input").value = "";
+    const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+    $("#search-input").value = "";
+    if (!adminAllowed(u)) {
+      toast("that panel opens for allowlisted accounts only now — the passphrase era is over. don't ask.");
       return;
     }
-    try {
-      localStorage.removeItem("wikish-admin-tries");
-    } catch (e) {}
     updateAdmin();
     hideViewsExcept("admin-view");
-    toast("admin panel unlocked. nothing here works — that is by design.");
+    toast("admin panel open. the void is watching.");
     window.scrollTo(0, 0);
+    adminRefresh();
+  }
+
+  // issue a ban: always to the local book (works offline), plus the cloud
+  // copy when a backend answers
+  async function adminIssueBan(name, rule, reason, duration) {
+    const clean = String(name || "").trim().slice(0, 32);
+    if (!clean) return false;
+    if (RULES.localBan(clean)) {
+      toast(clean + " is already in the book.");
+      return false;
+    }
+    // mirror the server: admins don't get banned, they get revoked
+    if (RULES.isAdminLocal(clean) && !adminState.server) {
+      toast("admins don't get banned — revoke the flag first. the legal department eats its own.");
+      return false;
+    }
+    const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+    const rec = RULES.addLocalBan({
+      name: clean,
+      rule: rule || "manual",
+      reason: String(reason || "terms of service violation").slice(0, 200),
+      by: u ? u.name : "admin",
+      at: Date.now(),
+      exp: duration === "permanent" ? 0 : Date.now() + (RULES.DURATIONS[duration] || 0),
+    });
+    const r = await Backend.adminPost({ action: "ban", name: clean, rule: rec.rule, reason: rec.reason, duration: duration || "permanent" });
+    toast(r && r.error ? "local ban set — cloud said: " + r.error : "ban issued · " + RULES.banMessage(rec));
+    enforceLocalBan(clean);
+    return true;
+  }
+
+  async function adminRefresh() {
+    const banList = document.getElementById("admin-ban-list");
+    const flagList = document.getElementById("admin-flag-list");
+    const adminList = document.getElementById("admin-admin-list");
+    if (!banList) return;
+    const esc = escapeHtml;
+    const [rb, rf, ra] = await Promise.all([Backend.adminGet("bans"), Backend.adminGet("flags"), Backend.adminGet("admins")]);
+
+    // bans: cloud book first (authoritative), then local-only entries
+    const cloud = (rb && rb.bans) || [];
+    const seen = new Set(cloud.map((b) => String(b.name).toLowerCase()));
+    const bans = cloud.concat(RULES.localBans().filter((b) => !seen.has(String(b.name).toLowerCase())));
+    banList.innerHTML = bans.length
+      ? bans
+          .map(
+            (b) =>
+              `<div class="admin-flag-row"><div class="admin-info"><strong>${esc(b.name)}</strong>` +
+              `<span class="admin-desc">${esc(b.reason || "tos")} · rule: ${esc(b.rule || "?")} · by ${esc(b.by || "?")} · ${esc(fmtBanWhen(b))}</span></div>` +
+              `<button class="mini-btn" data-lift="${esc(b.name)}">lift</button></div>`
+          )
+          .join("")
+      : `<span class="admin-empty">no active bans. the streets are calm.</span>`;
+
+    // review queue: cloud flags + local flags, deduped by content
+    const cf = (rf && rf.flags) || [];
+    const seenF = new Set(cf.map((f) => f.by + "|" + f.rule + "|" + String(f.text).slice(0, 60)));
+    const flags = cf.concat(RULES.localFlags().filter((f) => !seenF.has(f.by + "|" + f.rule + "|" + String(f.text).slice(0, 60))));
+    flagList.innerHTML = flags.length
+      ? flags
+          .map(
+            (f) =>
+              `<div class="admin-flag-row"><div class="admin-info"><strong>${esc(f.by)}</strong>` +
+              `<span class="admin-desc">[${esc(f.kind || "?")} · ${esc(f.rule || "?")}] “${esc(String(f.text).slice(0, 140))}”</span></div>` +
+              `<span class="admin-flag-actions">` +
+              `<button class="mini-btn" data-flagact="1day" data-id="${esc(f.id)}" data-by="${esc(f.by)}" data-rule="${esc(f.rule || "manual")}">1d</button>` +
+              `<button class="mini-btn" data-flagact="3days" data-id="${esc(f.id)}" data-by="${esc(f.by)}" data-rule="${esc(f.rule || "manual")}">3d</button>` +
+              `<button class="mini-btn" data-flagact="week" data-id="${esc(f.id)}" data-by="${esc(f.by)}" data-rule="${esc(f.rule || "manual")}">1w</button>` +
+              `<button class="mini-btn" data-flagact="permanent" data-id="${esc(f.id)}" data-by="${esc(f.by)}" data-rule="${esc(f.rule || "manual")}">term</button>` +
+              `<button class="mini-btn" data-flagact="dismiss" data-id="${esc(f.id)}">dismiss</button>` +
+              `</span></div>`
+          )
+          .join("")
+      : `<span class="admin-empty">queue is empty. the ai has seen nothing suspicious.</span>`;
+
+    // admins: cloud list when there is one, else seed + local grants
+    let admins;
+    if (ra && ra.admins) admins = ra.admins;
+    else {
+      admins = RULES.ADMIN_SEED.slice();
+      for (const s of RULES.localAdmins()) {
+        if (!admins.some((a) => a.toLowerCase() === String(s).toLowerCase())) admins.push(s);
+      }
+    }
+    adminList.innerHTML = admins.length
+      ? admins
+          .map((a) => {
+            const seed = RULES.ADMIN_SEED.some((s) => s.toLowerCase() === String(a).toLowerCase());
+            return (
+              `<div class="admin-flag-row"><div class="admin-info"><strong>${esc(a)}</strong>` +
+              `<span class="admin-desc">${seed ? "seed account — revoke lives in RULES.ADMIN_SEED" : "granted"}</span></div>` +
+              (seed ? "" : `<button class="mini-btn" data-revoke="${esc(a)}">revoke</button>`) +
+              `</div>`
+            );
+          })
+          .join("")
+      : `<span class="admin-empty">nobody. the department is a chair.</span>`;
   }
 
   function updateAdmin() {
@@ -736,10 +847,6 @@
     if (!btn) return;
     const on = typeof KERF !== "undefined" && KERF.active();
     const day = new Date().getDay();
-    let tries = 0;
-    try {
-      tries = parseInt(localStorage.getItem("wikish-admin-tries") || "0", 10);
-    } catch (e) {}
     btn.classList.remove("kerf-on", "kerf-armed");
     if (on) {
       btn.textContent = "kerfuffle: ON — click to end";
@@ -752,10 +859,47 @@
     if (stats) {
       stats.textContent =
         "today: " + DAY_NAMES[day] +
-        " · failed passcode attempts: " + tries +
         " · kerfuffle: " + (on ? "ENGAGED" : "dormant") +
+        " · local bans: " + RULES.localBans().length +
+        " · ai flags queued: " + RULES.localFlags().length +
         " · bread reserves: classified";
     }
+  }
+
+  // ---------- rules / terms of service page ----------
+  function showRules() {
+    const esc = escapeHtml;
+    const meanings = {
+      "1day": "a cooling-off period. the classic first strike.",
+      "3days": "the wikish ai's favorite length. also what manual bans default to.",
+      week: "for stuff that made the review queue go quiet.",
+      permanent: "termination — the account is dead and the name stays taken.",
+    };
+    const ladder = Object.keys(RULES.DURATION_LABELS)
+      .map(
+        (k) =>
+          `<tr><td><b>${esc(RULES.DURATION_LABELS[k])}</b></td><td>${esc(meanings[k] || "")}</td></tr>`
+      )
+      .join("");
+    const ruleSections = RULES.RULE_LIST.map(
+      (r, i) =>
+        `<div class="section"><h2><span class="mw-headline">${i + 1}. ${esc(r.title)}</span></h2><p>${esc(r.body)}</p></div>`
+    ).join("");
+    $("#rules-view").innerHTML =
+      `<h1>Wikish Rules</h1>` +
+      `<p class="admin-sub">the terms of service, in plain cursed english.</p>` +
+      `<p class="lead">${esc(RULES.page.intro)}</p>` +
+      ruleSections +
+      `<div class="section"><h2><span class="mw-headline">The ban ladder</span></h2>` +
+      `<table class="hist-table"><tr><th>length</th><th>what it means</th></tr>${ladder}</table>` +
+      `<p>${esc(RULES.page.lockdown)}</p></div>` +
+      `<div class="section"><h2><span class="mw-headline">Who enforces this</span></h2>` +
+      RULES.page.enforcement.map((p) => `<p>${esc(p)}</p>`).join("") +
+      `</div>` +
+      `<div class="section"><h2><span class="mw-headline">Appeals</span></h2><p>${esc(RULES.page.appeals)}</p></div>` +
+      `<p class="editnote">last reviewed by nobody. the ai works for free and the humans are scarce.</p>`;
+    hideViewsExcept("rules-view");
+    window.scrollTo(0, 0);
   }
 
   function refreshEmergency() {
@@ -768,22 +912,107 @@
 
   function wireAdmin() {
     const btn = document.getElementById("kerfuffle-btn");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
-      if (KERF.active()) {
-        KERF.disable();
-        toast("kerfuffle ended. reality restored.");
-        setTimeout(() => location.reload(), 700);
+    if (btn) {
+      btn.addEventListener("click", () => {
+        if (KERF.active()) {
+          KERF.disable();
+          toast("kerfuffle ended. reality restored.");
+          setTimeout(() => location.reload(), 700);
+          updateAdmin();
+          refreshEmergency();
+          return;
+        }
+        KERF.enable();
+        bumpStat("kerfuffle");
+        toast("MAXIMUM KERFUFFLE ENGAGED. good luck out there.");
         updateAdmin();
         refreshEmergency();
-        return;
-      }
-      KERF.enable();
-      bumpStat("kerfuffle");
-      toast("MAXIMUM KERFUFFLE ENGAGED. good luck out there.");
-      updateAdmin();
-      refreshEmergency();
-    });
+      });
+    }
+
+    // ban form
+    const banForm = document.getElementById("admin-ban-form");
+    if (banForm) {
+      banForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("admin-ban-name").value;
+        const reason = document.getElementById("admin-ban-reason").value;
+        const duration = document.getElementById("admin-ban-dur").value;
+        const ok = await adminIssueBan(name, "manual", reason, duration);
+        if (ok) {
+          document.getElementById("admin-ban-name").value = "";
+          document.getElementById("admin-ban-reason").value = "";
+          adminRefresh();
+        }
+      });
+    }
+
+    // lift buttons (ban list)
+    const banList = document.getElementById("admin-ban-list");
+    if (banList) {
+      banList.addEventListener("click", async (e) => {
+        const t = e.target.closest("[data-lift]");
+        if (!t) return;
+        const name = t.getAttribute("data-lift");
+        RULES.liftLocalBan(name);
+        const r = await Backend.adminPost({ action: "unban", name: name });
+        toast("lifted " + name + (r && r.error ? " (local only: " + r.error + ")" : "") + ".");
+        adminRefresh();
+      });
+    }
+
+    // review queue: ban-by-duration + dismiss
+    const flagList = document.getElementById("admin-flag-list");
+    if (flagList) {
+      flagList.addEventListener("click", async (e) => {
+        const t = e.target.closest("[data-flagact]");
+        if (!t) return;
+        const act = t.getAttribute("data-flagact");
+        const id = t.getAttribute("data-id");
+        if (act === "dismiss") {
+          RULES.resolveLocalFlag(id);
+          const r = await Backend.adminPost({ action: "resolve", id: id });
+          toast("dismissed from the queue." + (r && r.error ? " (local only)" : ""));
+          adminRefresh();
+          return;
+        }
+        const by = t.getAttribute("data-by");
+        const rule = t.getAttribute("data-rule");
+        const ok = await adminIssueBan(by, rule, "wikish ai flag upheld: " + rule, act);
+        if (ok) {
+          RULES.resolveLocalFlag(id);
+          await Backend.adminPost({ action: "resolve", id: id });
+          adminRefresh();
+        }
+      });
+    }
+
+    // admins: grant form + revoke buttons
+    const grantForm = document.getElementById("admin-grant-form");
+    if (grantForm) {
+      grantForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = (document.getElementById("admin-grant-name").value || "").trim();
+        if (!name) return;
+        RULES.addLocalAdmin(name);
+        const r = await Backend.adminPost({ action: "grant", name: name });
+        toast(r && r.error ? "granted locally — cloud said: " + r.error : name + " is now in the legal department.");
+        document.getElementById("admin-grant-name").value = "";
+        adminRefresh();
+      });
+    }
+    const adminList = document.getElementById("admin-admin-list");
+    if (adminList) {
+      adminList.addEventListener("click", async (e) => {
+        const t = e.target.closest("[data-revoke]");
+        if (!t) return;
+        const name = t.getAttribute("data-revoke");
+        RULES.removeLocalAdmin(name);
+        const r = await Backend.adminPost({ action: "revoke", name: name });
+        toast("revoked " + name + (r && r.error ? " (local only: " + r.error + ")" : "") + ".");
+        adminRefresh();
+      });
+    }
   }
 
   function search(word) {
@@ -1452,6 +1681,21 @@
         // ~~~~ expands to a signature, wiki-style; a missing one gets appended
         const sig = "— " + u.name + " (" + new Date().toLocaleString() + ")";
         const body = /~{4,}/.test(v) ? v.replace(/~{4,}/g, sig) : v + "\n\n" + sig;
+        // the wikish ai reads this before the server ever does
+        const verdict = RULES.score(body, "talk");
+        if (verdict.level === "ban") {
+          const rec = RULES.addLocalBan({
+            name: u.name,
+            rule: verdict.rule,
+            reason: "wikish ai caught: " + verdict.hit,
+            by: "wikish ai",
+            at: Date.now(),
+            exp: Date.now() + RULES.DURATIONS["3days"],
+          });
+          toast("the wikish ai banned that. " + RULES.banMessage(rec));
+          enforceLocalBan(u.name);
+          return;
+        }
         post.disabled = true;
         const res = await Backend.postTalk(currentWord, u.name, body);
         post.disabled = false;
@@ -1459,12 +1703,24 @@
           toast("your session expired — log out and back in to post.");
           return;
         }
+        if (res && res.error === "banned") {
+          // the server-side ai got there first
+          toast(res.msg || "the wikish ai banned that account.");
+          enforceLocalBan(u.name);
+          return;
+        }
+        // offline posts get queued locally; online the server queues its own copy
+        if (verdict.level === "flag" && res && res.local) {
+          RULES.addLocalFlag({ by: u.name, text: body.slice(0, 200), rule: verdict.rule, kind: "talk", at: Date.now() });
+        }
         $("#talk-input").value = "";
         if (!(res && res.local)) Backend.bumpServer("talks");
         toast(
-          res && res.local
-            ? "saved locally — the server didn't take it. try again in a bit."
-            : "posted. the cloud has heard you."
+          verdict.level === "flag"
+            ? "posted — but the wikish ai flagged it for review."
+            : res && res.local
+              ? "saved locally — the server didn't take it. try again in a bit."
+              : "posted. the cloud has heard you."
         );
         Backend.getTalk(currentWord).then(renderCommunity);
         if (typeof ACH !== "undefined") ACH.unlock("talk-post");
@@ -1764,6 +2020,22 @@
         return;
       }
       const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+      // the wikish ai reads edits too — local store first, so offline mode
+      // is covered even when no server ever sees this text
+      const verdict = RULES.score(text, "edit");
+      if (verdict.level === "ban") {
+        const rec = RULES.addLocalBan({
+          name: u ? u.name : "anonymous coward",
+          rule: verdict.rule,
+          reason: "wikish ai caught edit: " + verdict.hit,
+          by: "wikish ai",
+          at: Date.now(),
+          exp: Date.now() + RULES.DURATIONS["3days"],
+        });
+        toast("the wikish ai rejected that edit. " + RULES.banMessage(rec));
+        if (u) enforceLocalBan(u.name);
+        return;
+      }
       const map = loadEdits();
       map[normalizeWord(currentWord)] = {
         text,
@@ -1771,9 +2043,22 @@
         ts: new Date().toLocaleString(),
       };
       saveEdits(map);
+      if (verdict.level === "flag") {
+        RULES.addLocalFlag({
+          by: u ? u.name : "anonymous coward",
+          text: text.slice(0, 200),
+          rule: verdict.rule,
+          kind: "edit",
+          at: Date.now(),
+        });
+      }
       bumpStat("edits");
       if (typeof ACH !== "undefined") ACH.unlock("first-edit");
-      toast("saved locally. it exists now, on this device, forever.");
+      toast(
+        verdict.level === "flag"
+          ? "saved locally — and flagged for review by the wikish ai."
+          : "saved locally. it exists now, on this device, forever."
+      );
       render(currentWord);
       setActiveTab("article");
     });
@@ -2194,6 +2479,7 @@
         // beta purge guard: if the server doesn't know this session anymore,
         // the local login dies too — everyone meets the gate and re-registers
         Backend.me().then((r) => {
+          if (r && r.ok === true && r.admin) adminState.server = true;
           if (r && r.ok === false) {
             const u = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
             if (u) {
@@ -2202,7 +2488,11 @@
               if (window.WikishApp.renderAccountBtn) window.WikishApp.renderAccountBtn();
               refreshByline();
               if (window.WikishApp.syncGate) window.WikishApp.syncGate();
-              toast("beta purge: the old accounts are gone. create a fresh one — the names are open again.");
+              toast(
+                r.banned
+                  ? r.error || "that account is banned."
+                  : "beta purge: the old accounts are gone. create a fresh one — the names are open again."
+              );
             }
           }
         });
@@ -2248,6 +2538,20 @@
     window.WikishApp.syncGate = syncGate;
     syncGate();
 
+    // full lockout on boot: a locally banned session dies on sight
+    const bootU = typeof Auth !== "undefined" && Auth.currentUser ? Auth.currentUser() : null;
+    if (bootU) {
+      const bb = RULES.localBan(bootU.name);
+      if (bb) {
+        Auth.forget();
+        Auth.set(null);
+        if (window.WikishApp.renderAccountBtn) window.WikishApp.renderAccountBtn();
+        refreshByline();
+        syncGate();
+        toast(RULES.banMessage(bb));
+      }
+    }
+
     const gateForm = document.getElementById("gate-form");
     if (gateForm) {
       gateForm.addEventListener("submit", async (e) => {
@@ -2260,6 +2564,14 @@
         }
         const gatePw = document.getElementById("gate-password").value;
 
+        // full lockout: a banned name gets no session, local or cloud
+        const lban = RULES.localBan(name);
+        if (lban) {
+          toast(RULES.banMessage(lban));
+          document.getElementById("gate-password").value = "";
+          return;
+        }
+
         // server first: register refuses taken names, login refuses unknown ones
         const res = await Backend.account(gateMode, name, gatePw);
         if (res && res.ok === false) {
@@ -2268,6 +2580,7 @@
           document.getElementById("gate-password").value = "";
           return;
         }
+        if (res && res.ok && res.admin) adminState.server = true;
 
         const prev = Auth.load();
         const u = {
@@ -2325,7 +2638,7 @@
         const k = t.dataset.tab;
         if (k === "article") {
           // back from settings, login, talk or admin if any is open
-          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "users-view", "quiz-view"].some(
+          const overlayOpen = ["settings-view", "login-view", "talk-view", "admin-view", "domain-view", "updates-view", "history-view", "stats-view", "watchlist-view", "users-view", "quiz-view", "rules-view"].some(
             (id) => {
               const el = document.getElementById(id);
               return el && !el.classList.contains("hidden");
@@ -2375,6 +2688,15 @@
       updatesLink.addEventListener("click", (e) => {
         e.preventDefault();
         showUpdates();
+      });
+    }
+
+    // rules & bans (footer)
+    const rulesLink = document.getElementById("rules-link");
+    if (rulesLink) {
+      rulesLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        showRules();
       });
     }
 

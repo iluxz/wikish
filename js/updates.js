@@ -2,6 +2,19 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.21",
+    date: "2026-12-30",
+    title: "terms of service (we have those now)",
+    items: [
+      "rules & bans: a real terms-of-service page in the footer — the three rules (nsfw pfps/content, harassment in edits/comments, vandalism), the ban ladder (1 day / 3 days / 1 week / permanent termination) and how enforcement works",
+      "full lockout: banned accounts can't log in, comment, edit or change their face — server refuses sessions (403) and the client kills any live session on sight. timed bans expire in KV by themselves; termination keeps the name dead",
+      "the background wikish ai: a shared heuristic scorer (js/wikishrules.js, imported by both the browser and the cloudflare worker) reads every comment and edit — worst offenders auto-ban for 3 days attributed to \"wikish ai\", sketchy stuff lands in a review queue in the admin panel (ban-by-duration or dismiss buttons)",
+      "admin is account-bound now: the \"please panic\" passphrase is gone. admin flag lives in KV, seeded from RULES.ADMIN_SEED on login/me(), grantable/revocable from the panel itself. seed accounts can't be revoked from the panel (edit the array)",
+      "admin panel got real powers: issue bans (name/reason/duration), lift bans, work the ai review queue, grant/revoke admins — server-first with a local fallback so it still works on github pages/githack",
+      "smoke: rules ladder + ai scoring (ban/flag/clean/caps/nsfw) + local ban store roundtrip + passphrase-gone assertions + server auth/talk/avatar/admin endpoint checks",
+    ],
+  },
+  {
     v: "3.20",
     date: "2026-12-30",
     title: "not wikipedia anymore",

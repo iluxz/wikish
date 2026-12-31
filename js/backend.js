@@ -86,6 +86,10 @@ const Backend = (function () {
           body: JSON.stringify({ w: word, user, text, ts: msg.ts }),
         });
         if (r.status === 401) return { error: "session" };
+        if (r.status === 403) {
+          const j = await r.json().catch(() => ({}));
+          return { error: "banned", msg: j.error || "banned" };
+        }
         if (r.ok) {
           const local = localTalk(word);
           local.push(msg);
@@ -140,9 +144,9 @@ const Backend = (function () {
         try {
           if (j.token) localStorage.setItem(TOKEN_KEY, j.token);
         } catch (e) {}
-        return { ok: true, since: j.since, token: j.token, created: !!j.created };
+        return { ok: true, since: j.since, token: j.token, created: !!j.created, admin: !!j.admin, banned: false };
       }
-      if (j.error) return { ok: false, msg: j.error };
+      if (j.error) return { ok: false, msg: j.error, banned: !!j.banned };
       return null;
     } catch (e) {
       return null;
@@ -216,6 +220,50 @@ const Backend = (function () {
     return null;
   }
 
+  // ---------- admin: the legal department (server side of the ban book) ----------
+  // null = offline / no backend → caller falls back to the local store
+  async function adminGet(what) {
+    await whenReady();
+    if (!online) return null;
+    let token = "";
+    try {
+      token = localStorage.getItem(TOKEN_KEY) || "";
+    } catch (e) {}
+    if (!token) return { error: "session" };
+    try {
+      const r = await fetch(API_BASE + "/admin?what=" + encodeURIComponent(what), {
+        headers: { authorization: "Bearer " + token },
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) return j;
+      return { error: j.error || ("http " + r.status) };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function adminPost(payload) {
+    await whenReady();
+    if (!online) return null;
+    let token = "";
+    try {
+      token = localStorage.getItem(TOKEN_KEY) || "";
+    } catch (e) {}
+    if (!token) return { error: "session" };
+    try {
+      const r = await fetch(API_BASE + "/admin", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + token },
+        body: JSON.stringify(payload),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) return j;
+      return { error: j.error || ("http " + r.status) };
+    } catch (e) {
+      return null;
+    }
+  }
+
   return {
     init,
     whenReady,
@@ -228,6 +276,8 @@ const Backend = (function () {
     getAvatar,
     setAvatar,
     getUsers,
+    adminGet,
+    adminPost,
     get online() {
       return online;
     },

@@ -6,6 +6,7 @@
 //   algo "pbkdf2-sha256-100k" → hash = PBKDF2(pw, salt, 100k iters)
 //   algo missing (legacy)     → hash = SHA-256(salt ":" pw), upgraded
 //                               to PBKDF2 on the next successful login
+import "../../js/wikishrules.js"; // RULES: ban ladder, admin seed, banMessage
 function json(obj, status) {
   return new Response(JSON.stringify(obj), {
     status: status || 200,
@@ -44,6 +45,18 @@ async function getLock(env, key) {
   return parseInt((await env.WIKISH_KV.get("lock:" + key)) || "0", 10) || 0;
 }
 
+// full lockout: a banned name can't register and can't log in. timed bans
+// expire in KV by themselves, so "no record" always means "not banned".
+async function getBan(env, name) {
+  return env.WIKISH_KV.get("ban:" + String(name || "").toLowerCase(), "json");
+}
+
+async function isAdmin(env, name) {
+  const lower = String(name || "").toLowerCase();
+  if (await env.WIKISH_KV.get("admin:" + lower)) return true;
+  return RULES.ADMIN_SEED.some((s) => s.toLowerCase() === lower);
+}
+
 async function issue(env, name, since) {
   const token = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
   await env.WIKISH_KV.put(
@@ -66,6 +79,10 @@ export async function onRequestPost({ request, env }) {
   const key = "user:" + name.toLowerCase();
   const existing = await env.WIKISH_KV.get(key, "json");
 
+  // full lockout, first: banned names get nowhere near a session
+  const ban = await getBan(env, name);
+  if (ban) return json({ ok: false, banned: true, error: RULES.banMessage(ban) }, 403);
+
   if (body.action === "register") {
     if (existing) {
       return json(
@@ -81,8 +98,11 @@ export async function onRequestPost({ request, env }) {
     const hash = await hashNew(pw, salt);
     const since = new Date().toISOString().slice(0, 10);
     await env.WIKISH_KV.put(key, JSON.stringify({ name, salt, hash, since, algo: ALGO }));
+    // seed admins are flagged the moment their account exists
+    if (await isAdmin(env, name)) await env.WIKISH_KV.put("admin:" + name.toLowerCase(), name);
     const token = await issue(env, name, since);
-    return json({ ok: true, name, since, token, created: true });
+    const admin = await isAdmin(env, name);
+    return json({ ok: true, name, since, token, created: true, admin });
   }
 
   // login
@@ -116,12 +136,23 @@ export async function onRequestPost({ request, env }) {
     await env.WIKISH_KV.put(key, JSON.stringify(existing));
   }
   const token = await issue(env, existing.name, existing.since);
-  return json({ ok: true, name: existing.name, since: existing.since, token });
+  const admin = await isAdmin(env, existing.name);
+  return json({ ok: true, name: existing.name, since: existing.since, token, admin });
 }
 
 export async function onRequestGet({ request, env }) {
   const token = new URL(request.url).searchParams.get("token") || "";
   const sess = token ? await env.WIKISH_KV.get("session:" + token, "json") : null;
   if (!sess || (sess.exp && sess.exp < Date.now())) return json({ ok: false }, 401);
-  return json({ ok: true, name: sess.name, since: sess.since });
+  // a ban issued mid-session kills the session here — the client reads
+  // ok:false + banned:true and logs the account out on sight
+  const ban = await getBan(env, sess.name);
+  if (ban) return json({ ok: false, banned: true, error: RULES.banMessage(ban) });
+  // admin flag (with seed bootstrap so existing owner accounts qualify)
+  let admin = !!(await env.WIKISH_KV.get("admin:" + String(sess.name).toLowerCase()));
+  if (!admin && RULES.ADMIN_SEED.some((s) => s.toLowerCase() === String(sess.name).toLowerCase())) {
+    await env.WIKISH_KV.put("admin:" + String(sess.name).toLowerCase(), String(sess.name));
+    admin = true;
+  }
+  return json({ ok: true, name: sess.name, since: sess.since, admin });
 }

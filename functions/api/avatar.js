@@ -5,6 +5,7 @@
 // storage: avatar:<lowername> = { preset: "obj" } | { img: "data:..." }
 // no record (or preset "letter") = the classic seeded letter circle.
 // GET is public (everyone renders everyone), POST needs a session token.
+import "../../js/wikishrules.js"; // RULES.banMessage for the lockout check
 const json = (obj, status) =>
   new Response(JSON.stringify(obj), {
     status: status || 200,
@@ -131,6 +132,9 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   const name = await sessionName(env, request);
   if (!name) return json({ error: "session" }, 401);
+  // full lockout: banned accounts can't change their face either
+  const ban = await env.WIKISH_KV.get("ban:" + String(name).toLowerCase(), "json");
+  if (ban) return json({ error: RULES.banMessage(ban), banned: true }, 403);
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return json({ error: "bad request" }, 400);
   const key = "avatar:" + name.toLowerCase();
