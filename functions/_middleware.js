@@ -103,6 +103,13 @@ const PATH_IOC = [
   "aws/credentials", "server-status", "debug/default",
 ];
 
+// our own api endpoints are NOT recon probes. "/admin" matched /api/admin
+// and rewrote the site's own admin panel to tetris.html (bans silently
+// never reached KV while the client toasted "ban issued"). UA checks still
+// apply to these paths — a curl or ARTEX worker asking for /api/admin
+// still gets the game.
+const OWN_API = /^\/api\/(health|auth|talk|stats|avatar|users|admin)(\/|$)/;
+
 function hit(list, hay) {
   for (const s of list) if (hay.includes(s)) return s;
   return null;
@@ -118,7 +125,8 @@ export function onRequest(context) {
   // request.url is a STRING in the Fetch API — parse it or .pathname is undefined
   const path = decodeURIComponent(new URL(req.url).pathname).toLowerCase();
   // search engines get a pass on the UA list (recon paths still trap them)
-  const why = (hit(ALLOW_CRAWLERS, ua) ? null : hit(UA_IOC, ua)) || hit(PATH_IOC, path);
+  const pathHit = OWN_API.test(path) ? null : hit(PATH_IOC, path);
+  const why = (hit(ALLOW_CRAWLERS, ua) ? null : hit(UA_IOC, ua)) || pathHit;
 
   if (!why) return context.next();
 

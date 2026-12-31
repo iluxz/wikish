@@ -221,10 +221,13 @@ const Backend = (function () {
   }
 
   // ---------- admin: the legal department (server side of the ban book) ----------
-  // null = offline / no backend → caller falls back to the local store
+  // never returns null: offline, network failure and non-json replies (the
+  // tetris gate used to hand /api/admin a 200 HTML page, which parsed as
+  // "{}" and looked like success) all come back as { error } so every
+  // caller's `r && r.error` check tells the truth.
   async function adminGet(what) {
     await whenReady();
-    if (!online) return null;
+    if (!online) return { error: "no backend answering" };
     let token = "";
     try {
       token = localStorage.getItem(TOKEN_KEY) || "";
@@ -234,17 +237,19 @@ const Backend = (function () {
       const r = await fetch(API_BASE + "/admin?what=" + encodeURIComponent(what), {
         headers: { authorization: "Bearer " + token },
       });
+      const ct = r.headers.get("content-type") || "";
+      if (!ct.includes("json")) return { error: "server replied with non-json (" + (ct || "no content-type") + ")" };
       const j = await r.json().catch(() => ({}));
       if (r.ok) return j;
       return { error: j.error || ("http " + r.status) };
     } catch (e) {
-      return null;
+      return { error: "network unreachable" };
     }
   }
 
   async function adminPost(payload) {
     await whenReady();
-    if (!online) return null;
+    if (!online) return { error: "no backend answering" };
     let token = "";
     try {
       token = localStorage.getItem(TOKEN_KEY) || "";
@@ -256,11 +261,13 @@ const Backend = (function () {
         headers: { "content-type": "application/json", authorization: "Bearer " + token },
         body: JSON.stringify(payload),
       });
+      const ct = r.headers.get("content-type") || "";
+      if (!ct.includes("json")) return { error: "server replied with non-json (" + (ct || "no content-type") + ") — gate?" };
       const j = await r.json().catch(() => ({}));
       if (r.ok) return j;
       return { error: j.error || ("http " + r.status) };
     } catch (e) {
-      return null;
+      return { error: "network unreachable" };
     }
   }
 

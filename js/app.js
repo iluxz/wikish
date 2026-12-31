@@ -2128,16 +2128,15 @@
       `<p class="user-stats">member since ${rng.int(2014, 2026)} · ${isSelf && mine.length ? mine.length + " local edit" + (mine.length === 1 ? "" : "s") : rng.int(3, 842) + " edits"} · last seen ${rng.pick(["in the void", "on a talk page", "at3am", "nowhere good"])}</p>` +
       (() => {
         // moderation stats — deterministic, and nobody can prove you didn't
-        // earn every single one of them
+        // earn every single one of them. no fake ban counts anymore: the
+        // ban book is real now (user pages never render it, but a random
+        // "0 bans / currently banned" line was lying either way)
         const mr = PRNG.makeRng("mod:" + String(name).toLowerCase().trim());
         const rollbacks = mr.int(0, 240);
         const blocks = mr.int(0, 12);
-        const bans = mr.int(0, 3);
         return (
           `<p class="user-mods">moderation: <span class="mod-rb">${rollbacks} rollback${rollbacks === 1 ? "" : "s"}</span>` +
           ` · <span class="mod-bl">${blocks} block${blocks === 1 ? "" : "s"}</span>` +
-          ` · <span class="mod-ban">${bans} ban${bans === 1 ? "" : "s"}</span>` +
-          (bans ? (isSelf ? ' <span class="mod-flag">(appeal pending)</span>' : ' <span class="mod-flag">(currently banned)</span>') : "") +
           `</p>`
         );
       })() +

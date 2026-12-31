@@ -806,5 +806,54 @@ rulesSrc.includes("ADMIN_SEED") && rulesSrc.includes("globalThis.RULES")
   ? ok("wikishrules: shared client/worker module shape")
   : fail("wikishrules shape");
 
+// --- gate behavior: our own /api routes must pass a clean browser ---
+// this bit production: PATH_IOC's "/admin" matched /api/admin, so every
+// admin-panel request was rewritten to tetris.html (200 HTML → client
+// json-parse gave {} → looked like success → bans never reached KV).
+{
+  const url = "file:///" + path.join(__dirname, "..", "functions", "_middleware.js").replace(/\\/g, "/");
+  const child = `
+    const m = await import(${JSON.stringify(url)});
+    const CLEAN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    const CURLE = "curl/8.4.0";
+    const BOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+    async function run(p, ua) {
+      let passed = false;
+      const ctx = {
+        request: new Request("https://wikish.pages.dev" + p, { headers: { "user-agent": ua } }),
+        env: { ASSETS: { fetch: async () => new Response("TRAPPED") } },
+        next: () => { passed = true; return new Response("PASSED"); },
+      };
+      const r = await m.onRequest(ctx);
+      const body = passed ? "PASSED" : await r.text();
+      return body.includes("PASSED") ? "pass" : "trap";
+    }
+    const out = {
+      adminClean: await run("/api/admin", CLEAN),
+      adminCurl: await run("/api/admin", CURLE),
+      adminBot: await run("/api/admin", BOT),
+      authClean: await run("/api/auth", CLEAN),
+      envClean: await run("/.env", CLEAN),
+      wpClean: await run("/wp-admin", CLEAN),
+    };
+    console.log("GATERESULT" + JSON.stringify(out));
+  `;
+  const r = ssRun(process.execPath, ["--input-type=module", "-e", child], { encoding: "utf8" });
+  const m = /GATERESULT(\{.*\})/.exec(r.stdout || "");
+  const g = m ? JSON.parse(m[1]) : null;
+  g &&
+  g.adminClean === "pass" &&
+  g.adminCurl === "trap" &&
+  g.adminBot === "pass" &&
+  g.authClean === "pass" &&
+  g.envClean === "trap" &&
+  g.wpClean === "trap"
+    ? ok("gate behavior: own /api passes clean+bots, curl still trapped, recon paths trapped")
+    : fail("gate behavior", JSON.stringify(g) || (r.stderr || "").split("\n")[0]);
+}
+beSrc.includes("non-json") && beSrc.includes('error: "no backend answering"')
+  ? ok("backend client: admin api refuses non-json/html replies (no fake success)")
+  : fail("backend client non-json guard");
+
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;
