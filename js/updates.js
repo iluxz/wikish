@@ -6,9 +6,9 @@ const UPDATES = [
     date: "2027-01-01",
     title: "first title card of the year",
     items: [
-      "studio intro: every load now opens on a black card after the anubis gate — the silly team logo fades in and out, then \"made by lux\" in wikish's own Georgia with lux's pfp popping in beside it, then the site",
-      "the logo source was a 51x51 png (that is genuinely all github has), upscaled 8x with lanczos + unsharp and keyed onto transparency so the blue S floats on black instead of sitting on a white box",
-      "plays EVERY time per orders — no session memory; click / esc / the skip pill cuts it; started by the wikish:gate-pass event the bot gate now dispatches after its proof of work",
+      "studio intro: every load now opens on a black card after the anubis gate — the silly team's S logo is the first letter of the wordmark (S + \"illy team\" = Silly team, lowercase t because the org is \"the silly team\"), fades in and out, then \"made by lux\" in wikish's own Georgia with lux's pfp popping in beside it, then the site",
+      "the logo source was a 51x51 png (that is genuinely all github has), upscaled 8x with lanczos + unsharp and displayed SMALLER than the source upscale so it downscales into place instead of going blurry",
+      "plays EVERY time per orders — no session memory; click / esc / the skip pill cuts it; started60ms after the wikish:gate-pass event so there's no flash of the site between gate and card, and the logo is decode()d before the first fade so the card never opens empty",
       "new files: intro.css, js/intro.js, media/sillyteam.png, media/ecstatic.gif — all vendored, zero cdn",
       "smoke: intro markup + gate wiring + asset presence",
     ],

@@ -40,24 +40,45 @@
   function start() {
     if (started || done) return;
     started = true;
-    intro.hidden = false;
-    void intro.offsetWidth; // reflow so the first fade actually runs
-    intro.classList.add("s1"); // logo fades in
-    at(2500, function () {
-      intro.classList.add("s2"); // logo fades out
-    });
-    at(3450, function () {
-      intro.classList.add("s3"); // "made by lux" + pfp fade in together
-    });
-    at(5900, finish); // card fades away
 
-    intro.addEventListener("click", finish); // skip pill clicks bubble up too
-    document.addEventListener("keydown", onKey);
+    function reveal() {
+      if (done) return;
+      intro.hidden = false;
+      void intro.offsetWidth; // reflow so the first fade actually runs
+      intro.classList.add("s1"); // "Silly team" fades in
+      at(1600, function () {
+        intro.classList.add("s2"); // fades out
+      });
+      at(2350, function () {
+        intro.classList.add("s3"); // "made by lux" + pfp fade in together
+      });
+      at(4200, finish); // card fades away
+
+      intro.addEventListener("click", finish); // skip pill clicks bubble up too
+      document.addEventListener("keydown", onKey);
+    }
+
+    // the logo must be DECODED before the fade starts, or the card opens on
+    // an empty black frame and reads as "slow". never wait more than 300ms.
+    var logo = document.getElementById("intro-logo");
+    if (logo && !logo.complete && logo.decode) {
+      var shown = false;
+      var go = function () {
+        if (shown) return;
+        shown = true;
+        reveal();
+      };
+      logo.decode().then(go).catch(go);
+      at(300, go);
+    } else {
+      reveal();
+    }
   }
 
   function onGatePass() {
-    // let the gate finish its own fade-out first, then the black card takes over
-    at(420, start);
+    // the intro card sits ABOVE the gate, so it can take over immediately —
+    // no flash of the site between the gate fading out and the card fading in
+    at(60, start);
   }
 
   var gate = document.getElementById("anubis-gate");
