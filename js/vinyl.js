@@ -12,7 +12,6 @@
   var SHELF = "https://raw.githack.com/iluxz/void-records-2/vr2/data/tracks.json";
   var MEDIA = "https://raw.githack.com/iluxz/void-records-2/vr2/tracks/";
   var STORE = "wikish-vinyl:v1";
-  var MAX_ROWS = 80;
 
   var root = document.getElementById("vinyl");
   if (!root) return;
@@ -108,8 +107,8 @@
     if (!list) return;
     var q = (search.value || "").trim().toLowerCase();
     var out = [];
-    for (var i = 0; i < tracks.length && out.length < MAX_ROWS; i++) {
-      if (matches(tracks[i], q)) out.push(i);
+    for (var i = 0; i < tracks.length; i++) {
+      if (matches(tracks[i], q)) out.push(i); // every record, no cap —855 rows cost nothing
     }
     if (!tracks.length) {
       list.innerHTML = '<div class="vinyl-empty">no shelf yet.</div>';
@@ -129,10 +128,10 @@
         );
       })
       .join("");
-    if (q || tracks.length > out.length) {
+    if (q) {
       list.insertAdjacentHTML(
         "beforeend",
-        '<div class="vinyl-empty">' + (out.length === MAX_ROWS ? "top " + MAX_ROWS + " matches — keep typing" : out.length + " match" + (out.length === 1 ? "" : "es")) + "</div>"
+        '<div class="vinyl-empty">' + out.length + " match" + (out.length === 1 ? "" : "es") + "</div>"
       );
     }
   }

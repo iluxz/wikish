@@ -6,7 +6,7 @@ const UPDATES = [
     date: "2027-01-01",
     title: "a record player in the corner",
     items: [
-      "corner radio: a tiny wikish-styled mini-card in the bottom-right — spectrum, current track, play — click it and a236px panel pops up with search over the whole shelf, transport, time and volume. named wikish radio (it's a wikish feature, not a void records billboard) and built entirely on wikish's own tokens (--surface/--ink/--line/--brand/--serif) so it's white in light theme, dark in dark theme, green accents, Georgia titles — it reads as part of the site",
+      "corner radio: a tiny wikish-styled mini-card in the bottom-right — spectrum, current track, play — click it and a236px panel pops up with the ENTIRE shelf (all 855, uncapped — search filters it, scroll goes forever), transport, time and volume. named wikish radio (it's a wikish feature, not a void records billboard) and built entirely on wikish's own tokens (--surface/--ink/--line/--brand/--serif) so it's white in light theme, dark in dark theme, green accents, Georgia titles — it reads as part of the site",
       "the shelf is void records 2's own catalog: fetches tracks.json straight from raw.githack (CORS * + range requests, so the analyser and seeking work — the same reasons vr2 hosts there), audio streams from vr2's tracks/ folder. nothing vendored, always vr2's live catalog",
       "never autoplays (a click starts the sound, browser rules + lux's rules), survives SPA navigation since wikish routes with replaceState, remembers volume + last record + position in localStorage, and auto-advances through the shelf when a track ends",
       "z-index 9990: above the article, under the login gate (10010), toasts (10020) and the boot curtain/gate/intro stack — the intro stays pure",
