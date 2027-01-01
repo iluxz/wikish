@@ -517,7 +517,7 @@ appSrc.includes("wikish-pageviews") && idxSrc.includes('id="special-link"') && i
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["wikishrules.js", "prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "wikitext.js", "app.js"]) {
+for (const f of ["wikishrules.js", "prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "wikitext.js", "vinyl.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });
@@ -939,6 +939,22 @@ idxSrc.includes('id="boot-style"') && introJsSrc.includes("boot-curtain") &&
 introJsSrc.includes("boot-style") && introCssSrc.includes("bootCurtainGone")
   ? ok("intro: boot curtain first in body, black from first paint, dropped when the card fades + 9s js-death fallback")
   : fail("intro boot curtain");
+
+// --- corner vinyl: tiny player fed by void records 2's shelf ---
+const vinylJsSrc = fs.readFileSync(path.join(__dirname, "..", "js", "vinyl.js"), "utf8");
+const vinylCssSrc = fs.readFileSync(path.join(__dirname, "..", "vinyl.css"), "utf8");
+idxSrc.includes('id="vinyl"') && idxSrc.includes('js/vinyl.js') && idxSrc.includes("vinyl.css") &&
+idxSrc.includes('id="vinylAudio"') && idxSrc.includes('crossorigin="anonymous"')
+  ? ok("vinyl: markup + css/js/audio refs in index.html")
+  : fail("vinyl markup");
+vinylJsSrc.includes("raw.githack.com/iluxz/void-records-2") && vinylJsSrc.includes("tracks.json") &&
+idxSrc.includes('preload="none"') && vinylJsSrc.includes("au.play()") &&
+vinylJsSrc.includes('store.id = t.id')
+  ? ok("vinyl: shelf pulled from vr2 over githack + play only from clicks + position remembered")
+  : fail("vinyl shelf wiring");
+vinylCssSrc.match(/#vinyl\s*\{[^}]*z-index:\s*9990/) && vinylCssSrc.includes("#vinylSpec")
+  ? ok("vinyl: corner pill under the gate/intro stack (9990 < 10010 < 19000)")
+  : fail("vinyl css");
 
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;

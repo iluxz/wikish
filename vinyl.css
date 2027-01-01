@@ -1,0 +1,266 @@
+/* wikish corner vinyl — the tiny player in the bottom-right corner.
+   styled entirely on wikish's own tokens (--surface/--ink/--line/--brand/
+   --serif) so it IS a wikish card in both themes, not a foreign widget.
+   deliberately small: a mini-card, not a panel.
+   z-index 9990: above the page, below the login gate (10010), toasts
+   (10020) and the boot curtain/gate/intro stack (19000+). */
+
+#vinyl {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-family: var(--sans, system-ui, sans-serif);
+}
+
+#vinyl[hidden] {
+  display: none;
+}
+
+/* --------------------------------------------------------- the mini card */
+.vinyl-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface, #fffefb);
+  border: 1px solid var(--line, #ddd9d0);
+  border-radius: 10px;
+  padding: 5px 6px 5px 8px;
+  box-shadow: var(--shadow, 0 8px 24px -18px rgba(0, 0, 0, 0.4));
+  cursor: pointer;
+  user-select: none;
+  max-width: 190px;
+}
+
+.vinyl-pill:hover {
+  border-color: var(--brand-line, #c9e2d5);
+}
+
+#vinylSpec {
+  width: 30px;
+  height: 12px;
+  display: block;
+  flex-shrink: 0;
+}
+
+#vinylTitle {
+  color: var(--ink, #20241f);
+  font-family: var(--serif, Georgia, serif);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+
+#vinylToggle {
+  background: var(--brand, #147a52);
+  border: 0;
+  color: #fff;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+#vinylToggle:hover {
+  background: var(--brand-dark, #0e5f3f);
+}
+
+/* 1px progress line along the card bottom */
+.vinyl-pill::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--brand, #147a52) var(--vinyl-fill, 0%), transparent 0);
+}
+
+/* --------------------------------------------------------------- panel */
+.vinyl-panel {
+  width: 236px;
+  max-height: 264px;
+  background: var(--surface, #fffefb);
+  border: 1px solid var(--line, #ddd9d0);
+  border-radius: 12px;
+  box-shadow: var(--shadow, 0 18px 48px -30px rgba(0, 0, 0, 0.5));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: vinylPop 0.15s ease;
+}
+
+.vinyl-panel[hidden] {
+  display: none;
+}
+
+@keyframes vinylPop {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.vinyl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 9px 5px;
+  border-bottom: 1px solid var(--line, #ddd9d0);
+}
+
+.vinyl-head b {
+  color: var(--brand, #147a52);
+  font-family: var(--serif, Georgia, serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+#vinylClose {
+  background: none;
+  border: 0;
+  color: var(--muted, #66706a);
+  font-size: 11px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+#vinylClose:hover {
+  color: var(--ink, #20241f);
+}
+
+#vinylSearch {
+  margin: 7px 8px 5px;
+  background: var(--paper, #f6f5f1);
+  border: 1px solid var(--line, #ddd9d0);
+  border-radius: 6px;
+  color: var(--ink, #20241f);
+  font-family: var(--serif, Georgia, serif);
+  font-size: 11.5px;
+  padding: 4px 7px;
+  outline: none;
+}
+
+#vinylSearch:focus {
+  border-color: var(--brand, #147a52);
+  box-shadow: inset 0 0 0 1px var(--brand, #147a52);
+}
+
+#vinylSearch::placeholder {
+  color: var(--muted, #66706a);
+}
+
+.vinyl-transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 6px;
+  border-bottom: 1px solid var(--line, #ddd9d0);
+}
+
+.vinyl-transport button {
+  background: var(--paper, #f6f5f1);
+  border: 1px solid var(--line, #ddd9d0);
+  color: var(--ink, #20241f);
+  border-radius: 6px;
+  width: 23px;
+  height: 21px;
+  font-size: 10px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.vinyl-transport button:hover {
+  background: var(--brand-soft, #e9f4ee);
+  border-color: var(--brand-line, #c9e2d5);
+}
+
+#vinylTime {
+  color: var(--muted, #66706a);
+  font-size: 9.5px;
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+}
+
+#vinylVol {
+  margin-left: auto;
+  width: 52px;
+  height: 14px;
+  accent-color: var(--brand, #147a52);
+}
+
+.vinyl-list {
+  overflow-y: auto;
+  padding: 4px;
+  min-height: 44px;
+}
+
+.vinyl-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 7px;
+  color: var(--ink, #20241f);
+  font-family: var(--serif, Georgia, serif);
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vinyl-row:hover {
+  background: var(--brand-soft, #e9f4ee);
+}
+
+.vinyl-row.isOn {
+  color: var(--brand-dark, #0e5f3f);
+  background: var(--brand-soft, #e9f4ee);
+  font-weight: 700;
+}
+
+.vinyl-row small {
+  color: var(--muted, #66706a);
+  font-size: 9.5px;
+  margin-left: 5px;
+  font-family: var(--sans, system-ui, sans-serif);
+}
+
+.vinyl-empty {
+  color: var(--muted, #66706a);
+  font-family: var(--serif, Georgia, serif);
+  font-style: italic;
+  font-size: 11px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  #vinyl {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .vinyl-panel {
+    width: min(236px, calc(100vw - 16px));
+  }
+}

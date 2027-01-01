@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="botgate.css">
   <link rel="stylesheet" href="intro.css">
+  <link rel="stylesheet" href="vinyl.css">
   <script>
     // apply saved theme before first paint (no flash)
     try {
@@ -389,6 +390,32 @@
     administrator sign-in
   </a>
 
+  <!-- corner vinyl: tiny player + spectrum fed by void records 2's shelf
+       (raw.githack, CORS *). never autoplays. see js/vinyl.js -->
+  <div id="vinyl" hidden>
+    <div id="vinylPanel" class="vinyl-panel" hidden>
+      <div class="vinyl-head">
+        <b>wikish radio</b>
+        <button id="vinylClose" type="button" aria-label="close">✕</button>
+      </div>
+      <input id="vinylSearch" type="search" placeholder="search the shelf" autocomplete="off" spellcheck="false" aria-label="search the shelf">
+      <div class="vinyl-transport">
+        <button id="vinylPrev" type="button" aria-label="previous">⏮</button>
+        <button id="vinylPlay" type="button" aria-label="play or pause">▶</button>
+        <button id="vinylNext" type="button" aria-label="next">⏭</button>
+        <span id="vinylTime">0:00</span>
+        <input id="vinylVol" type="range" min="0" max="100" value="80" aria-label="volume">
+      </div>
+      <div id="vinylList" class="vinyl-list"></div>
+    </div>
+    <div id="vinylPill" class="vinyl-pill" role="button" tabindex="0" aria-label="open the record shelf">
+      <canvas id="vinylSpec" width="80" height="32" aria-hidden="true"></canvas>
+      <span id="vinylTitle">void records</span>
+      <button id="vinylToggle" type="button" aria-label="play or pause">▶</button>
+    </div>
+  </div>
+  <audio id="vinylAudio" preload="none" crossorigin="anonymous"></audio>
+
   <script src="js/prng.js"></script>
   <script src="js/corpus.js"></script>
   <script src="js/presets.js"></script>
@@ -408,6 +435,7 @@
   <script src="js/wikitext.js"></script>
   <script src="js/botgate.js"></script>
   <script src="js/intro.js"></script>
+  <script src="js/vinyl.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
