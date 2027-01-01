@@ -153,7 +153,12 @@ const SYNC = (function () {
       if (!ok) left.push(item); // still failing = still offline
     }
     save(QUEUE_KEY, left);
-    if (!left.length) poll(); // caught up — pull whatever we missed
+    if (!left.length) {
+      // full pull, NOT a ?v= poll: push already stored the new ver, so a poll
+      // would answer "same" and the client would never see its own write's
+      // rc row / vandal counter come back down
+      pullAll();
+    }
   }
 
   // ---------------------------------------------------------- poll

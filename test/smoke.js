@@ -980,6 +980,7 @@ const editsSrc = fs.readFileSync(path.join(__dirname, "..", "functions", "api", 
 const specSrc = fs.readFileSync(path.join(__dirname, "..", "js", "special.js"), "utf8");
 syncSrc.includes("onSaved") && syncSrc.includes("wikish-sync-queue") &&
 syncSrc.includes("applyServer") && syncSrc.includes("newest timestamp wins") &&
+syncSrc.includes("pullAll") &&
 appSrc.includes("SYNC.onSaved(m)") && idxSrc.includes('src="js/sync.js"')
   ? ok("sync: client merge/queue/poll wired into saveEdits + script tag")
   : fail("sync client wiring");
