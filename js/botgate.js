@@ -31,6 +31,10 @@
 
   function pass() {
     gate.classList.add("gate--out");
+    // tell the studio intro the proof of work is done (js/intro.js listens)
+    try {
+      document.dispatchEvent(new CustomEvent("wikish:gate-pass"));
+    } catch (e) { /* no CustomEvent = no intro, still let the reader in */ }
     setTimeout(function () { gate.hidden = true; }, 380);
   }
 

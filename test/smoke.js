@@ -916,5 +916,24 @@ beSrc.includes("ban: j.ban")
   ? ok("backend client: ban record passes through account()")
   : fail("backend client ban passthrough");
 
+// --- studio intro: black title card after the gate, every load ---
+const introCssSrc = fs.readFileSync(path.join(__dirname, "..", "intro.css"), "utf8");
+const introJsSrc = fs.readFileSync(path.join(__dirname, "..", "js", "intro.js"), "utf8");
+const gateJsSrc = fs.readFileSync(path.join(__dirname, "..", "js", "botgate.js"), "utf8");
+idxSrc.includes('id="intro"') && idxSrc.includes('js/intro.js') && idxSrc.includes("intro.css") &&
+idxSrc.includes("media/sillyteam.png") && idxSrc.includes("media/ecstatic.gif")
+  ? ok("intro: markup + css/js/asset refs in index.html")
+  : fail("intro markup");
+introJsSrc.includes("wikish:gate-pass") && gateJsSrc.includes("wikish:gate-pass") &&
+introJsSrc.includes("s3") && introJsSrc.includes("is-out") &&
+introCssSrc.match(/#intro\s*\{[^}]*z-index:\s*21000/)
+  ? ok("intro: gate event wired both sides + card above the anubis gate (20000 < 21000)")
+  : fail("intro wiring");
+fs.existsSync(path.join(__dirname, "..", "media", "sillyteam.png")) &&
+fs.existsSync(path.join(__dirname, "..", "media", "ecstatic.gif")) &&
+fs.statSync(path.join(__dirname, "..", "media", "sillyteam.png")).size > 50000
+  ? ok("intro: assets vendored (upscaled logo + pfp gif)")
+  : fail("intro assets");
+
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;

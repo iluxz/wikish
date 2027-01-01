@@ -2,6 +2,18 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.27",
+    date: "2027-01-01",
+    title: "first title card of the year",
+    items: [
+      "studio intro: every load now opens on a black card after the anubis gate — the silly team logo fades in and out, then \"made by lux\" in wikish's own Georgia with lux's pfp popping in beside it, then the site",
+      "the logo source was a 51x51 png (that is genuinely all github has), upscaled 8x with lanczos + unsharp and keyed onto transparency so the blue S floats on black instead of sitting on a white box",
+      "plays EVERY time per orders — no session memory; click / esc / the skip pill cuts it; started by the wikish:gate-pass event the bot gate now dispatches after its proof of work",
+      "new files: intro.css, js/intro.js, media/sillyteam.png, media/ecstatic.gif — all vendored, zero cdn",
+      "smoke: intro markup + gate wiring + asset presence",
+    ],
+  },
+  {
     v: "3.26",
     date: "2026-12-31",
     title: "mentions know what they're talking about",
