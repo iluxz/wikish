@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="botgate.css">
   <link rel="stylesheet" href="intro.css">
   <link rel="stylesheet" href="vinyl.css">
+  <link rel="manifest" href="manifest.webmanifest">
   <script>
     // apply saved theme before first paint (no flash)
     try {
@@ -437,5 +438,15 @@
   <script src="js/intro.js"></script>
   <script src="js/vinyl.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    // offline shell: sw.js caches the shell (never the api, never audio) so
+    // wikish keeps working when the school wifi has opinions
+    if ("serviceWorker" in navigator &&
+        (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () { /* no shell, no harm */ });
+      });
+    }
+  </script>
 </body>
 </html>

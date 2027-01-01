@@ -1,0 +1,14 @@
+{
+  "name": "wikish — the free encyclopedia anyone can edit (nobody should)",
+  "short_name": "wikish",
+  "description": "a fake-wiki generator with real opinions. installable, offline-capable, unsupervised.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f5f1",
+  "theme_color": "#147a52",
+  "icons": [
+    { "src": "favicon.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}

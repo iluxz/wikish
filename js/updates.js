@@ -2,6 +2,17 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.29",
+    date: "2027-01-01",
+    title: "the school wifi can't stop it now",
+    items: [
+      "offline shell: sw.js caches everything same-origin stale-while-revalidate (new files cache themselves on first sight, no list to maintain) — css, js, fonts, the shelf json. navigation falls back to the cached shell, so wikish loads on dead wifi",
+      "/api/ is NEVER cached (a ban must apply the second it's issued) and audio is never cached (range requests, megabytes). posts go straight out — the client-side sync queue comes with the multiplayer-edit backbone",
+      "installable: manifest.webmanifest + registration (https/localhost only) — add to home screen opens wikish like an app",
+      "smoke: sw.js parses + api/never-cache rule + manifest link + registration present",
+    ],
+  },
+  {
     v: "3.28",
     date: "2027-01-01",
     title: "a record player in the corner",

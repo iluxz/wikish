@@ -956,5 +956,23 @@ vinylCssSrc.match(/#vinyl\s*\{[^}]*z-index:\s*9990/) && vinylCssSrc.includes("#v
   ? ok("vinyl: corner pill under the gate/intro stack (9990 < 10010 < 19000)")
   : fail("vinyl css");
 
+// --- offline shell: service worker + manifest (school wifi proofing) ---
+const swSrc = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
+const { spawnSync: spawnCheck } = require("child_process");
+const swCheck = spawnCheck(process.execPath, ["--check", path.join(__dirname, "..", "sw.js")], { encoding: "utf8" });
+swCheck.status === 0 ? ok("offline: sw.js parses") : fail("offline sw parse", (swCheck.stderr || "").trim().split("\n")[0]);
+swSrc.includes('startsWith("/api/")') && swSrc.includes("navigate") && swSrc.includes("stale-while-revalidate") &&
+swSrc.includes("(mp3|webm|mp4|wav")
+  ? ok("offline: api never cached + audio never cached + nav fallback to shell")
+  : fail("offline sw rules");
+idxSrc.includes('rel="manifest"') && idxSrc.includes("navigator.serviceWorker.register") &&
+idxSrc.includes("manifest.webmanifest")
+  ? ok("offline: manifest linked + sw registered (https/localhost only)")
+  : fail("offline wiring");
+fs.existsSync(path.join(__dirname, "..", "manifest.webmanifest")) &&
+JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.webmanifest"), "utf8")).short_name === "wikish"
+  ? ok("offline: manifest parses, short_name wikish")
+  : fail("offline manifest");
+
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;
