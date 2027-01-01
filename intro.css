@@ -24,13 +24,13 @@
 }
 
 /* ------------------------------------------------- the silly team wordmark
-   the S logo IS the first letter: [S]illy team, baseline-aligned so it reads
-   as one word. sized so the 408px source DOWNSCALES (crisp, not blurry). */
+   plain left-to-right flow: "the" [S logo] "illy team" as one lockup, the
+   whole line centered on the screen (the S is NOT pinned to the midline). */
 #intro-brand {
   grid-area: 1 / 1;
   display: flex;
   align-items: baseline;
-  gap: clamp(1px, 0.3vw, 6px);
+  gap: clamp(2px, 0.3vw, 6px);
   opacity: 0;
   transform: scale(0.98);
   transition: opacity 0.55s ease, transform 0.55s ease;
@@ -49,23 +49,27 @@
   transition-duration: 0.45s;
 }
 
-#intro-logo {
-  /* glyph fills ~94% of the canvas, so box ≈ 0.86 x font-size makes the S
-     land at exactly the ascender height of "illy team" */
-  width: clamp(56px, 9vw, 108px);
-  height: auto;
-  font-size: clamp(56px, 9vw, 108px); /* em base for the baseline nudge */
-  transform: translateY(0.075em); /* image-bottom baseline sits a hair high */
-  -webkit-user-drag: none;
-}
-
-#intro-word {
+.intro-side {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 700;
-  font-size: clamp(52px, 10.5vw, 126px);
+  font-size: clamp(44px, 10vw, 120px);
   line-height: 0.96;
   color: #fff;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+#intro-logo {
+  /* glyph fills ~94% of the canvas, so box ≈ 0.86 x font-size makes the S
+     land at exactly the ascender height of the letters */
+  width: clamp(52px, 8.6vw, 115px);
+  height: auto;
+  font-size: clamp(52px, 8.6vw, 115px); /* em base for the nudges */
+  /* -0.03em optical: the glyph sits 3% right of its canvas center, so shift
+     the box left to center the LETTER; also balances the two side gaps.
+     +0.075em: image-bottom baseline sits a hair above the text baseline */
+  transform: translate(-0.03em, 0.075em);
+  -webkit-user-drag: none;
 }
 
 /* ------------------------------------------------------- made by lux row */

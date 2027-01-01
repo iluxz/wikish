@@ -6,7 +6,7 @@ const UPDATES = [
     date: "2027-01-01",
     title: "first title card of the year",
     items: [
-      "studio intro: every load now opens on a black card after the anubis gate — the silly team's S logo is the first letter of the wordmark (S + \"illy team\" = Silly team, lowercase t because the org is \"the silly team\"), fades in and out, then \"made by lux\" in wikish's own Georgia with lux's pfp popping in beside it, then the site",
+      "studio intro: every load now opens on a black card after the anubis gate — the full \"the silly team\" wordmark in plain left-to-right flow (the | S logo | illy team), the logo doing duty as the capital of \"silly\"; fades in and out, then \"made by lux\" in wikish's own Georgia with lux's pfp popping in beside it, then the site",
       "the logo source was a 51x51 png (that is genuinely all github has), upscaled 8x with lanczos + unsharp and displayed SMALLER than the source upscale so it downscales into place instead of going blurry",
       "plays EVERY time per orders — no session memory; click / esc / the skip pill cuts it; started60ms after the wikish:gate-pass event so there's no flash of the site between gate and card, and the logo is decode()d before the first fade so the card never opens empty",
       "boot curtain: a first-child inline-styled black div (plus html{background:#000}) blacks the ENTIRE site from the first pixel — css, gate and intro all paint above it — so there is never a half-second of wiki showing before the intro; the curtain is removed the instant the card starts fading, so the fade-out reveals the site, and a 9s css fallback dissolves it if js ever dies",
