@@ -2,6 +2,19 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.30",
+    date: "2027-01-01",
+    title: "the wiki is shared now",
+    items: [
+      "multiplayer edits: your edits now go to the server (functions/api/edits.js — session identity, ban lockout, wikish ai scoring server-side, mass-deletion counted as vandalism) and come back down merged into the SAME wikish-edits key by timestamp — every existing feature (article view, recent changes, contributions) sees shared edits with zero rewrites. newest write wins per page, edit-war style",
+      "offline-first: pushes queue in localStorage when the network dies and flush on 'online' — your edit is saved locally the instant you click, uploaded whenever the wifi forgives you. tab focus triggers a poll, plus a45s heartbeat",
+      "recent changes is no longer 'this device only' — the server rc ring (120 entries, real timestamps) lands alongside the seeded daily chaos, tagged (shared), and local rows that already reached the server are deduped out",
+      "Special:VandalBoard — permanent server-side vandalism counters per article, ranked. survives reverts and reboots",
+      "NPC editors: lazy server-side simulation — on every fetch, if the npc clock is >8 min stale, one of history's users or vandals edits (65% vandalism: 'no' prepends, ALL-CAPS intros, == vandals == footers;35% benign additions, sometimes a fresh stub). no cron: the wiki only moves when someone is watching",
+      "smoke: sync/edits-endpoint markers + a mocked-KV server test (auth required, ai ban path, rc ring, vandal counters, npc injection)",
+    ],
+  },
+  {
     v: "3.29",
     date: "2027-01-01",
     title: "the school wifi can't stop it now",

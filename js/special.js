@@ -11,6 +11,7 @@ const SPECIAL = (function () {
 
   const PAGES = [
     { id: "recentchanges", label: "RecentChanges", desc: "every edit, newest first" },
+    { id: "vandalboard", label: "VandalBoard", desc: "the most vandalized articles, ranked" },
     { id: "wantedpages", label: "WantedPages", desc: "linked often, written never" },
     { id: "lonelypages", label: "LonelyPages", desc: "articles nobody links to" },
     { id: "whatlinkshere", label: "WhatLinksHere", desc: "backlinks for the current page" },
@@ -92,6 +93,32 @@ const SPECIAL = (function () {
             ts: map[k].ts || "",
           });
         }
+      }
+    } catch (e) {}
+    // the shared server activity: real edits from every device, NPC included
+    try {
+      if (typeof SYNC !== "undefined" && SYNC.isReady()) {
+        SYNC.rc().forEach(function (e) {
+          out.push({
+            title: e.slug,
+            user: e.by,
+            summary: e.summary + (e.npc ? " (npc)" : ""),
+            delta: e.delta,
+            minor: !!e.minor,
+            vandal: e.kind === "vandalism",
+            local: false,
+            shared: true,
+            minsAgo: Math.max(0, Math.floor((Date.now() - e.ts) / 60000)),
+          });
+        });
+        // a local edit that reached the server already has a shared row above
+        const keep = [];
+        for (const r of out) {
+          if (r.local && r.title && SYNC.shared(r.title)) continue;
+          keep.push(r);
+        }
+        out.length = 0;
+        for (const r of keep) out.push(r);
       }
     } catch (e) {}
     out.sort((x, y) => x.minsAgo - y.minsAgo);
@@ -212,6 +239,25 @@ const SPECIAL = (function () {
         }
       }
     } catch (e) {}
+    // shared server edits by this user — real multiplayer activity
+    try {
+      if (typeof SYNC !== "undefined" && SYNC.isReady()) {
+        SYNC.rc().forEach(function (e) {
+          if (String(e.by) !== name) return;
+          out.push({
+            title: e.slug,
+            user: e.by,
+            summary: e.summary + (e.npc ? " (npc)" : ""),
+            delta: e.delta,
+            minor: !!e.minor,
+            vandal: e.kind === "vandalism",
+            local: false,
+            shared: true,
+            minsAgo: Math.max(0, Math.floor((Date.now() - e.ts) / 60000)),
+          });
+        });
+      }
+    } catch (e) {}
     // the seeded record: same contributions for everyone, forever
     const n = rng.int(9, 16);
     const titles = rng.sample(candidates(), n);
@@ -252,5 +298,14 @@ const SPECIAL = (function () {
     });
   }
 
-  return { PAGES, fmtAgo, recentChanges, wantedPages, lonelyPages, scanLinks, whatLinksHere, contributions, categoryMembers };
+  // ---------- vandalboard: permanent server-side counters ----------
+  function vandalBoard() {
+    const v = typeof SYNC !== "undefined" && SYNC.vandal ? SYNC.vandal() : {};
+    return Object.keys(v)
+      .map((t) => ({ title: t, count: v[t] }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 15);
+  }
+
+  return { PAGES, fmtAgo, recentChanges, wantedPages, lonelyPages, scanLinks, whatLinksHere, contributions, categoryMembers, vandalBoard };
 })();

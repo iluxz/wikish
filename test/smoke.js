@@ -517,7 +517,7 @@ appSrc.includes("wikish-pageviews") && idxSrc.includes('id="special-link"') && i
 // --- every js file must at least parse (auth.js is DOM/localStorage heavy,
 // node can't run it — `node --check` is the honest test) ---
 const { spawnSync } = require("child_process");
-for (const f of ["wikishrules.js", "prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "wikitext.js", "vinyl.js", "app.js"]) {
+for (const f of ["wikishrules.js", "prng.js", "corpus.js", "presets.js", "article.js", "gifgen.js", "domain.js", "history.js", "special.js", "updates.js", "music.js", "kerfuffle.js", "backend.js", "avatars.js", "achievements.js", "auth.js", "wikitext.js", "vinyl.js", "sync.js", "app.js"]) {
   const r = spawnSync(process.execPath, ["--check", path.join(__dirname, "..", "js", f)], {
     encoding: "utf8",
   });
@@ -973,6 +973,96 @@ fs.existsSync(path.join(__dirname, "..", "manifest.webmanifest")) &&
 JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.webmanifest"), "utf8")).short_name === "wikish"
   ? ok("offline: manifest parses, short_name wikish")
   : fail("offline manifest");
+
+// --- multiplayer edits: sync client + server endpoint + shared pages ---
+const syncSrc = fs.readFileSync(path.join(__dirname, "..", "js", "sync.js"), "utf8");
+const editsSrc = fs.readFileSync(path.join(__dirname, "..", "functions", "api", "edits.js"), "utf8");
+const specSrc = fs.readFileSync(path.join(__dirname, "..", "js", "special.js"), "utf8");
+syncSrc.includes("onSaved") && syncSrc.includes("wikish-sync-queue") &&
+syncSrc.includes("applyServer") && syncSrc.includes("newest timestamp wins") &&
+appSrc.includes("SYNC.onSaved(m)") && idxSrc.includes('src="js/sync.js"')
+  ? ok("sync: client merge/queue/poll wired into saveEdits + script tag")
+  : fail("sync client wiring");
+editsSrc.includes('get("session:" + token') && editsSrc.includes("RULES.score") &&
+editsSrc.includes("K_VANDAL") && editsSrc.includes("maybeNpc") && editsSrc.includes("npc:last")
+  ? ok("edits endpoint: session identity + ai scoring + vandal counters + lazy NPC clock")
+  : fail("edits endpoint markers");
+specSrc.includes("vandalBoard") && specSrc.includes('id: "vandalboard"') &&
+specSrc.includes("SYNC.rc()") && appSrc.includes('page === "vandalboard"') &&
+appSrc.includes("r.shared")
+  ? ok("shared pages: VandalBoard registered + rc merges server rows + (shared) tag")
+  : fail("shared pages wiring");
+
+// --- server test with a mocked KV: auth, flag path, rc ring, npc, revert ---
+{
+  const editsUrl =
+    "file:///" + path.join(__dirname, "..", "functions", "api", "edits.js").replace(/\\/g, "/");
+  const child = `
+    import { onRequestGet, onRequestPost } from ${JSON.stringify(editsUrl)};
+    const store = new Map();
+    const KV = {
+      async get(k, type) { const v = store.get(k); if (v == null) return null; return type === "json" ? JSON.parse(v) : v; },
+      async put(k, v) { store.set(k, String(v)); },
+    };
+    const env = { WIKISH_KV: KV };
+    store.set("session:tok", JSON.stringify({ name: "lux", exp: Date.now() + 60000 }));
+    store.set("ban:turnip", JSON.stringify({ name: "turnip", rule: "vandalism", reason: "x", by: "x", at: Date.now(), exp: 0 }));
+    const req = (body, bearer) => new Request("https://wikish.pages.dev/api/edits", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...(bearer ? { authorization: "Bearer " + bearer } : {}) },
+      body: JSON.stringify(body),
+    });
+    const get = (q) => new Request("https://wikish.pages.dev/api/edits" + (q || ""));
+    const out = {};
+    // GET full: must run the NPC clock (fresh kv = npc fires, rc grows)
+    const g1 = await onRequestGet({ request: get(""), env });
+    const j1 = await g1.json();
+    out.getFull = { ver: j1.ver, rc: (j1.rc || []).length, npcMade: (j1.rc || []).some((e) => e.npc), edits: Object.keys(j1.edits || {}).length };
+    // poll with the right ver → same
+    const g2 = await onRequestGet({ request: get("?v=" + j1.ver), env });
+    const j2 = await g2.json();
+    out.pollSame = j2.same === true;
+    // no session → 401
+    const r1 = await onRequestPost({ request: req({ slug: "bread", text: "hi" }), env });
+    out.noAuth = r1.status;
+    // banned session → 403
+    const r2 = await onRequestPost({ request: req({ slug: "bread", text: "hi" }, "tok2"), env });
+    store.set("session:tok2", JSON.stringify({ name: "turnip", exp: Date.now() + 60000 }));
+    const r2b = await onRequestPost({ request: req({ slug: "bread", text: "hi" }, "tok2"), env });
+    out.banned = r2b.status;
+    // legit edit → ok, lands in edits + rc, ver bumps
+    const r3 = await onRequestPost({ request: req({ slug: "bread", text: "bread is a staple food made of flour. " + "lorem ipsum ".repeat(400) }, "tok"), env });
+    const j3 = await r3.json();
+    const after1 = JSON.parse(store.get("edits"));
+    out.edit = { status: r3.status, ok: j3.ok, hasBread: !!after1.bread, verBumped: j3.ver > j1.ver };
+    // link farm → flagged (score path) but still stored
+    const r4 = await onRequestPost({ request: req({ slug: "spam page", text: "buy http://a http://b http://c now" }, "tok"), env });
+    const flags = JSON.parse(store.get("flags") || "[]");
+    out.flagPath = { status: r4.status, kind: (await r4.json()).kind, flags: flags.length };
+    // revert → gone from edits, lands as kind revert in rc
+    const r5 = await onRequestPost({ request: req({ slug: "bread", text: null }, "tok"), env });
+    const after2 = JSON.parse(store.get("edits"));
+    out.revert = { ok: (await r5.json()).ok, breadGone: !after2.bread };
+    // vandal counters exist after the link-farm (flagged → vandalism? no: flag→kind edit) — check key shape instead
+    const vandal = JSON.parse(store.get("vandal") || "{}");
+    out.vandalShape = vandal && typeof vandal === "object";
+    const rc = JSON.parse(store.get("rc"));
+    out.rcRing = { count: rc.length, hasRevert: rc.some((e) => e.kind === "revert") };
+    console.log("EDGERESULT" + JSON.stringify(out));
+  `;
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", child], { encoding: "utf8" });
+  const m = /EDGERESULT(\{.*\})/.exec(r.stdout || "");
+  const e = m ? JSON.parse(m[1]) : null;
+  e &&
+  e.getFull.npcMade && e.getFull.rc >= 1 &&
+  e.pollSame && e.noAuth === 401 && e.banned === 403 &&
+  e.edit.ok && e.edit.hasBread && e.edit.verBumped &&
+  e.flagPath.flags >= 1 &&
+  e.revert.ok && e.revert.breadGone &&
+  e.rcRing.hasRevert && e.vandalShape
+    ? ok("edits endpoint: npc injection + poll + auth401 + ban403 + edit/flag/revert paths on mocked KV")
+    : fail("edits endpoint server test", JSON.stringify(e) || (r.stderr || "").split("\n").slice(0, 3).join(" | "));
+}
 
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;

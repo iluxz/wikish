@@ -1983,6 +1983,9 @@
   }
   function saveEdits(m) {
     localStorage.setItem(EDIT_KEY, JSON.stringify(m));
+    // multiplayer: sync diffs this map against the last known state and pushes
+    // the change (or the revert) to the shared store — see js/sync.js
+    if (typeof SYNC !== "undefined") SYNC.onSaved(m);
   }
   function getEdit(word) {
     return loadEdits()[normalizeWord(word)] || null;
@@ -2355,10 +2358,26 @@
               `<span class="rc-sum">${escapeHtml(r.summary)}</span>` +
               `${r.minor ? ' <span class="rc-minor">(minor)</span>' : ""}` +
               `${r.vandal ? ' <span class="hist-vandtag">(vandalism)</span>' : ""}` +
+              `${r.shared ? ' <span class="rc-localtag">(shared)</span>' : ""}` +
               `${r.local ? ' <span class="rc-localtag">(this device)</span>' : ""}</div>`
           )
           .join("") +
         `</div>`;
+    } else if (page === "vandalboard" || page === "vandal") {
+      h1 = "Special:VandalBoard";
+      const rows = SPECIAL.vandalBoard();
+      body =
+        `<p class="special-desc">the articles taking the most damage, ranked. counters live on the server — they survive reverts, reboots and bad decisions.</p>` +
+        (rows.length
+          ? `<ul class="special-list">` +
+            rows
+              .map(
+                (r, i) =>
+                  `<li><span class="wl-count">#${i + 1}</span> <a href="?q=${encodeURIComponent(r.title)}">${escapeHtml(Article.titleCase(r.title))}</a> <span class="rc-delta rc-neg">${r.count} hit${r.count === 1 ? "" : "s"}</span></li>`
+              )
+              .join("") +
+            `</ul>`
+          : `<p class="special-desc">no shared vandalism yet. the counters start when the first bad edit lands — local ones don't count, only the ones the server saw.</p>`);
     } else if (page === "wantedpages" || page === "wanted") {
       h1 = "Special:WantedPages";
       const rows = SPECIAL.wantedPages();
