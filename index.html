@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wikish — the free encyclopedia anyone can edit (nobody should)</title>
   <link rel="icon" id="favicon" href="favicon.png">
+  <style id="boot-style">html{background:#000}</style>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="botgate.css">
   <link rel="stylesheet" href="intro.css">
@@ -17,6 +18,12 @@
   </script>
 </head>
 <body>
+
+  <!-- boot curtain: the site is black from the FIRST paint (inline styles, no
+       css/js dependency) — gate and intro render above it, and js/intro.js
+       removes it the moment the card starts fading out. if js dies, intro.css
+       dissolves it after 9s so the site is never trapped. -->
+  <div id="boot-curtain" style="position:fixed;inset:0;background:#000;z-index:19000"></div>
 
   <!-- bot-gate: the "Making sure you're not a bot!" screen (client-side homage, see js/botgate.js).
        shown on first visit; skipped once passed; ?botcheck=1 forces it again. -->

@@ -934,6 +934,11 @@ fs.existsSync(path.join(__dirname, "..", "media", "ecstatic.gif")) &&
 fs.statSync(path.join(__dirname, "..", "media", "sillyteam.png")).size > 50000
   ? ok("intro: assets vendored (upscaled logo + pfp gif)")
   : fail("intro assets");
+idxSrc.indexOf('id="boot-curtain"') < idxSrc.indexOf('id="anubis-gate"') &&
+idxSrc.includes('id="boot-style"') && introJsSrc.includes("boot-curtain") &&
+introJsSrc.includes("boot-style") && introCssSrc.includes("bootCurtainGone")
+  ? ok("intro: boot curtain first in body, black from first paint, dropped when the card fades + 9s js-death fallback")
+  : fail("intro boot curtain");
 
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;

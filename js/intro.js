@@ -25,6 +25,12 @@
     done = true;
     for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
     timers = [];
+    // drop the boot curtain NOW, while the card is still fully opaque — the
+    // card's fade-out then reveals the site instead of black-on-black
+    var curtain = document.getElementById("boot-curtain");
+    if (curtain && curtain.parentNode) curtain.parentNode.removeChild(curtain);
+    var bootStyle = document.getElementById("boot-style");
+    if (bootStyle && bootStyle.parentNode) bootStyle.parentNode.removeChild(bootStyle);
     intro.classList.add("is-out");
     document.removeEventListener("wikish:gate-pass", onGatePass);
     document.removeEventListener("keydown", onKey);

@@ -129,6 +129,21 @@
   border-color: #666;
 }
 
+/* ---------------------------------------------------------- boot curtain
+   the curtain itself is inline in index.html (must paint before any css
+   loads). this is only its js-death fallback: dissolve after 9s so a broken
+   script can never trap the reader behind a black screen. */
+#boot-curtain {
+  animation: bootCurtainGone 0.4s ease 9s forwards;
+}
+
+@keyframes bootCurtainGone {
+  to {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #intro-logo,
   #intro-credit,
