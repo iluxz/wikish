@@ -2,6 +2,16 @@
 // wikish has existed for one (1) day and already has this log.
 const UPDATES = [
   {
+    v: "3.31",
+    date: "2027-01-01",
+    title: "the editors are people now",
+    items: [
+      "NPC identities: every named editor in the pool (16 users +7 vandals) now has ONE true bio written into history.js — click their name in recent changes and User:definitely_not_jbo tells you he's inside the reactor and hates nyarch, instead of the generic random bio everyone used to share",
+      "user pages for natives get a (wikish native) tag and a real shared-edit count pulled from the live rc log — their stats say what they actually did, not a seeded random number",
+      "smoke: every pool name must have a bio (23 names, missing = fail) + wiring assertions",
+    ],
+  },
+  {
     v: "3.30",
     date: "2027-01-01",
     title: "the wiki is shared now",

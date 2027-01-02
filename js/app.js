@@ -2169,6 +2169,16 @@
     const isSelf = u && u.name === name;
     const map = loadEdits();
     const mine = Object.keys(map).filter((k) => map[k].by === name);
+    // NPC identity: a named editor's ONE true bio beats the generic random line
+    const npcBios = typeof HISTORY !== "undefined" && HISTORY.NPC_BIOS ? HISTORY.NPC_BIOS : {};
+    const npcBio = npcBios[name] || npcBios[String(name).toLowerCase()] ||
+      Object.keys(npcBios).filter((k) => k.toLowerCase() === String(name).toLowerCase()).map((k) => npcBios[k])[0] || null;
+    const isNpc = !!npcBio;
+    // their REAL shared edit count when the server has one (npcs edit for real now)
+    const sharedEdits =
+      typeof SYNC !== "undefined" && SYNC.isReady()
+        ? SYNC.rc().filter((e) => String(e.by) === name).length
+        : 0;
     const fill = (s) =>
       s
         .replace(/\{N\}/g, String(rng.int(2, 900)))
@@ -2196,9 +2206,9 @@
       `<div class="user-card">` +
       `<canvas class="user-avatar" width="84" height="84" data-av-name="${escapeHtml(name)}"></canvas>` +
       `<div class="user-info">` +
-      `<p class="user-name">${escapeHtml(name)} ${isSelf ? '<span class="user-you">(that is you)</span>' : ""}</p>` +
-      `<p class="user-bio">${escapeHtml(fill(rng.pick(USER_BIOS)))}</p>` +
-      `<p class="user-stats">member since ${rng.int(2014, 2026)} · ${isSelf && mine.length ? mine.length + " local edit" + (mine.length === 1 ? "" : "s") : rng.int(3, 842) + " edits"} · last seen ${rng.pick(["in the void", "on a talk page", "at3am", "nowhere good"])}</p>` +
+      `<p class="user-name">${escapeHtml(name)} ${isSelf ? '<span class="user-you">(that is you)</span>' : isNpc ? '<span class="user-you">(wikish native)</span>' : ""}</p>` +
+      `<p class="user-bio">${escapeHtml(npcBio || fill(rng.pick(USER_BIOS)))}</p>` +
+      `<p class="user-stats">${isNpc ? "wikish native" : "member since " + rng.int(2014, 2026)} · ${isSelf && mine.length ? mine.length + " local edit" + (mine.length === 1 ? "" : "s") : sharedEdits ? sharedEdits + " shared edit" + (sharedEdits === 1 ? "" : "s") : rng.int(3, 842) + " edits"} · ${sharedEdits && !isSelf ? "active in the rc log" : "last seen " + rng.pick(["in the void", "on a talk page", "at3am", "nowhere good"])}</p>` +
       (() => {
         // moderation stats — deterministic, and nobody can prove you didn't
         // earn every single one of them. no fake ban counts anymore: the

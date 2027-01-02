@@ -259,5 +259,34 @@ const HISTORY = (function () {
     return rows;
   }
 
-  return { build, revText, diff, USERS, VANDALS };
+  // ---------- NPC identities: the named editors actually get to be someone ----------
+  // one true bio per pool name (users + vandals), shown on User: pages instead
+  // of the generic random line. canon-flavored: these people live in wikish.
+  const NPC_BIOS = {
+    BreadEnjoyer87: "Owns forty percent of the bread-related articles and has never once cited a source that wasn't a bakery receipt.",
+    TheRealCelsius: "Weather terrorist, retired. Claims the3-degree incident was 'atmospheric conditions' despite the confession in the talk pages.",
+    NotAJbo: "Insists they are not jbo. Has never met jbo. jbo does not confirm or deny anything from inside the reactor.",
+    FilingClerk42: "Files everything. Articles, complaints, people. Once filed a redirect to a redirect and called it a career peak.",
+    VoidCorrespondent: "Reports live from the void. Their dispatches are mostly static, but the ones that decode are excellent.",
+    MangoPipelineFan: "Unpaid hype department for the mango-powered pipelines. Will tell you about them. Will tell you again.",
+    SidewaysStan: "First believer in sidewaysloading. Still waiting for the third direction to be recognized by the standards bodies.",
+    ObjWasRight: "Historian of obj's various correct opinions. Keeps a running tally. The tally is long.",
+    "A Guy Named Steve": "There is nothing more to say. That is the whole bio. He insisted.",
+    ThreeRaccoons: "A single, normal user who is absolutely not three raccoons in a trench coat. The badge 'definitely not three raccoons' was self-awarded.",
+    please_stop_editing: "Their username is a plea addressed to everyone else. They edit anyway. So does everyone else.",
+    bread: "The ingredient itself holds an account here. Treats the bread articles as autobiography and takes the reviews personally.",
+    NeutralityPolice: "Enforces point-of-view neutrality with extreme prejudice. Has been flagged for bias against having no bias.",
+    "TheCEO (missing)": "CEO of a company that is reportedly liquidating brains. Last seen becoming the subject of breaking news. Again.",
+    WikiGoblin42: "Lives in the back pages of the wiki, hoards citations, emerges only to fix a typo you made in2019.",
+    UndoWarChampion: "Undefeated in edit wars nobody asked for. Their revert history reads like a war diary with spellcheck.",
+    Xx_BreadBoy_xX: "Menace to bread-adjacent articles. Banned three times, each time under a slightly different bread name.",
+    Mangoz_69: "Here for mango chaos and nothing else. Their edits are technically vandalism but emotionally celebratory.",
+    definitely_not_jbo: "Definitely not jbo. Currently inside the reactor. Hates nyarch with a heat that predates this wiki. Will edit your article to say so.",
+    Sir_RVV: "Knight of the revert button. Sir RVV because typing it three times is a tradition, not a typo.",
+    BreadPhreak1998: "Bread-era phone phreaker. Claims they once made the bread foundation's switchboard play the national anthem. Cannot be disproven.",
+    void_fan_2007: "Young, loud, deeply into the void. Posts cryptic warnings in article bodies that are somehow always on topic.",
+    N0Scope_Edit0r: "Edits without previewing. Ever. Accuracy is for people who read their own work.",
+  };
+
+  return { build, revText, diff, USERS, VANDALS, NPC_BIOS };
 })();

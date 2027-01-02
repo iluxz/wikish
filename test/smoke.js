@@ -1065,5 +1065,19 @@ appSrc.includes("r.shared")
     : fail("edits endpoint server test", JSON.stringify(e) || (r.stderr || "").split("\n").slice(0, 3).join(" | "));
 }
 
+// --- NPC identities: every named editor gets one true bio ---
+{
+  const names = (HISTORY.USERS || []).concat(HISTORY.VANDALS || []);
+  const missing = names.filter((n) => !HISTORY.NPC_BIOS || !HISTORY.NPC_BIOS[n]);
+  const count = Object.keys(HISTORY.NPC_BIOS || {}).length;
+  missing.length === 0 && count >= names.length
+    ? ok(`npc identities: bios for all ${count} named editors (${names.length} names)`)
+    : fail("npc bios", "missing: " + missing.join(", "));
+  appSrc.includes("HISTORY.NPC_BIOS") && appSrc.includes("(wikish native)") &&
+  appSrc.includes("sharedEdits")
+    ? ok("npc identities: user pages resolve real bios + live shared-edit counts")
+    : fail("npc identity wiring");
+}
+
 console.log(failures === 0 ? "\nALL OK" : `\n${failures} FAILURE(S)`);
 process.exitCode = failures === 0 ? 0 : 1;
